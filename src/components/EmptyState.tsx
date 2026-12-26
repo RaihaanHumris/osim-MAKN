@@ -19,12 +19,12 @@ export function EmptyState({
   onAction,
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-[#059669]">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E2E8F0] bg-white px-6 py-12 text-center shadow-sm">
+      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#065F46]">
         <Icon className="h-6 w-6" />
       </div>
-      <h3 className="mt-4 font-heading text-base font-semibold text-slate-900">{title}</h3>
-      <p className="mt-1 max-w-md text-sm text-slate-600">{description}</p>
+      <h3 className="mt-4 font-heading text-base font-semibold text-[#0F172A]">{title}</h3>
+      <p className="mt-1 max-w-md text-sm text-[#475569]">{description}</p>
       {actionLabel && actionHref && (
         <Link href={actionHref} className="btn-primary mt-5">
           {actionLabel}

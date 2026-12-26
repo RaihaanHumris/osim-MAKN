@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { canViewOsimContent } from "@/lib/auth-rules";
 import { PublicShell } from "@/components/PublicShell";
+import { PageHeader } from "@/components/PageHeader";
 import { KegiatanClient } from "@/app/kegiatan/KegiatanClient";
 
 export const dynamic = "force-dynamic";
@@ -29,19 +30,16 @@ export default async function KegiatanPage() {
 
   return (
     <PublicShell>
-      <div className="container-osim py-10 sm:py-12">
-        <div className="mb-8 max-w-2xl">
-          <h1 className="font-heading text-3xl font-bold text-slate-900 sm:text-[36px]">
-            Kegiatan OSIM
-          </h1>
-          <p className="mt-2 text-sm text-slate-600 sm:text-base">
-            Jadwal, pengumuman, dan arsip program kerja Organisasi Siswa Intra Madrasah.
-            {isStaff
-              ? " Sebagai pengurus/admin, Anda memiliki akses ke tab Internal OSIM."
-              : ""}
-          </p>
-        </div>
-
+      <PageHeader
+        badge="Program & Agenda"
+        title="Program Kerja & Kegiatan"
+        description={
+          isStaff
+            ? "Jadwal, pengumuman, dan arsip program kerja OSIM MAKN Ende. Sebagai pengurus/admin, Anda memiliki akses ke tab Internal OSIM."
+            : "Jadwal, pengumuman, dan arsip program kerja Organisasi Siswa Intra Madrasah MAKN Ende."
+        }
+      />
+      <div className="container-osim py-10 sm:py-14">
         <KegiatanClient initialItems={initialItems} isStaff={isStaff} />
       </div>
     </PublicShell>

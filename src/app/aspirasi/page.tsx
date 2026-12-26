@@ -3,6 +3,7 @@ import { Lock, LogIn } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { PublicShell } from "@/components/PublicShell";
+import { PageHeader } from "@/components/PageHeader";
 import { AspirasiClient, type AspirasiHistoryItem } from "@/app/aspirasi/AspirasiClient";
 
 export const dynamic = "force-dynamic";
@@ -33,39 +34,35 @@ export default async function AspirasiPage() {
 
   return (
     <PublicShell>
-      <div className="container-osim py-10 sm:py-12">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-2xl">
-            <h1 className="font-heading text-3xl font-bold text-slate-900 sm:text-[36px]">
-              Portal Aspirasi Siswa
-            </h1>
-            <p className="mt-2 text-sm text-slate-600 sm:text-base">
-              Sampaikan masukan, ide kegiatan, atau laporan fasilitas madrasah langsung kepada
-              pengurus OSIM dan pantau status tindak lanjutnya.
-            </p>
-          </div>
-          {session && (session.role === "admin" || session.role === "pengurus") && (
+      <PageHeader
+        badge="Kotak Aspirasi"
+        title="Portal Aspirasi Siswa"
+        description="Sampaikan masukan, ide kegiatan, atau laporan fasilitas madrasah langsung kepada pengurus OSIM MAKN Ende dan pantau status tindak lanjutnya."
+        action={
+          session && (session.role === "admin" || session.role === "pengurus") ? (
             <Link href="/dashboard/aspirasi" className="btn-outline-brand">
               Kelola Aspirasi Masuk
             </Link>
-          )}
-        </div>
+          ) : undefined
+        }
+      />
 
+      <div className="container-osim py-10 sm:py-14">
         {!session ? (
-          <div className="card-osim mx-auto flex max-w-lg flex-col items-center p-10 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-[#059669]">
+          <div className="card-osim mx-auto flex max-w-lg flex-col items-center p-8 text-center sm:p-10">
+            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E]">
               <Lock className="h-6 w-6" />
             </div>
-            <h2 className="mt-4 font-heading text-xl font-semibold text-slate-900">
+            <h2 className="mt-5 font-heading text-xl font-bold text-[#0F172A]">
               Akses Login Khusus Pengurus &amp; Admin
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm leading-relaxed text-[#475569]">
               Saat ini login portal hanya dibuka untuk akun Pengurus dan Admin OSIM. Jika Anda
-              siswa dan ingin menyampaikan aspirasi, silakan sampaikan melalui pengurus OSIM
-              atau minta bantuan Admin untuk meneruskan aspirasi Anda.
+              siswa dan ingin menyampaikan aspirasi, silakan sampaikan melalui pengurus OSIM atau
+              minta bantuan Admin untuk meneruskan aspirasi Anda.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/login?next=/aspirasi" className="btn-primary">
+              <Link href="/login?next=/aspirasi" className="btn-amber">
                 <LogIn className="h-4 w-4" />
                 Masuk Pengurus / Admin
               </Link>

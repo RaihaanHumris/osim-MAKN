@@ -37,21 +37,21 @@ export function getInitials(name: string): string {
 }
 
 export const KATEGORI_BADGE: Record<KategoriKegiatan, { label: string; className: string }> = {
-  publik: { label: "Publik", className: "bg-[#EFF6FF] text-[#1D4ED8] border-blue-200" },
-  osim: { label: "Internal OSIM", className: "bg-[#F5F3FF] text-[#6D28D9] border-violet-200" },
+  publik: { label: "Publik", className: "bg-[#DBEAFE] text-[#1E40AF] border-transparent" },
+  osim: { label: "Internal OSIM", className: "bg-[#FEF3C7] text-[#92400E] border-transparent" },
 };
 
 export const STATUS_KEGIATAN_BADGE: Record<StatusKegiatan, { label: string; className: string }> = {
-  draft: { label: "Draft", className: "bg-[#F1F5F9] text-[#475569] border-slate-200" },
-  published: { label: "Published", className: "bg-[#ECFDF5] text-[#047857] border-emerald-200" },
-  selesai: { label: "Selesai", className: "bg-[#E0F2FE] text-[#0369A1] border-sky-200" },
+  draft: { label: "Draft", className: "bg-[#F1F5F9] text-[#475569] border-transparent" },
+  published: { label: "Sedang Berjalan", className: "bg-[#D1FAE5] text-[#065F46] border-transparent" },
+  selesai: { label: "Selesai", className: "bg-[#ECFDF5] text-[#065F46] border-emerald-200" },
 };
 
 export const STATUS_ASPIRASI_BADGE: Record<StatusAspirasi, { label: string; className: string }> = {
-  menunggu: { label: "Menunggu", className: "bg-[#FFFBEB] text-[#B45309] border-amber-200" },
-  diproses: { label: "Diproses", className: "bg-[#EFF6FF] text-[#1D4ED8] border-blue-200" },
-  selesai: { label: "Selesai", className: "bg-[#ECFDF5] text-[#047857] border-emerald-200" },
-  ditolak: { label: "Ditolak", className: "bg-[#FEF2F2] text-[#B91C1C] border-red-200" },
+  menunggu: { label: "Menunggu", className: "bg-[#FEF3C7] text-[#92400E] border-transparent" },
+  diproses: { label: "Diproses", className: "bg-[#DBEAFE] text-[#1E40AF] border-transparent" },
+  selesai: { label: "Selesai", className: "bg-[#D1FAE5] text-[#065F46] border-transparent" },
+  ditolak: { label: "Ditolak", className: "bg-red-100 text-red-800 border-transparent" },
 };
 
 export const ROLE_LABEL: Record<Role, string> = {

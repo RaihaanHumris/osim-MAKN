@@ -49,17 +49,17 @@ export function KegiatanClient({ initialItems, isStaff }: KegiatanClientProps) {
   return (
     <div>
       {/* Filter Bar */}
-      <div className="card-osim p-4">
+      <div className="card-osim p-4 sm:p-5">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           {isStaff && (
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
+            <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-1">
               <button
                 type="button"
                 onClick={() => setTab("publik")}
-                className={`rounded-md px-3.5 py-1.5 text-sm font-medium transition ${
+                className={`rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors ${
                   tab === "publik"
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-white text-[#065F46] shadow-sm"
+                    : "text-[#475569] hover:text-[#0F172A]"
                 }`}
               >
                 Kegiatan Publik
@@ -67,10 +67,10 @@ export function KegiatanClient({ initialItems, isStaff }: KegiatanClientProps) {
               <button
                 type="button"
                 onClick={() => setTab("osim")}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-medium transition ${
+                className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors ${
                   tab === "osim"
-                    ? "bg-[#6D28D9] text-white shadow-sm"
-                    : "text-[#6D28D9] hover:bg-violet-50"
+                    ? "bg-[#D97706] text-[#0F172A] shadow-sm"
+                    : "text-[#92400E] hover:bg-[#FEF3C7]"
                 }`}
               >
                 <Lock className="h-3.5 w-3.5" />
@@ -81,7 +81,7 @@ export function KegiatanClient({ initialItems, isStaff }: KegiatanClientProps) {
 
           <div className="flex flex-1 flex-col gap-2.5 sm:flex-row md:justify-end">
             <div className="relative flex-1 sm:max-w-xs">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
               <input
                 type="search"
                 value={query}
@@ -93,11 +93,11 @@ export function KegiatanClient({ initialItems, isStaff }: KegiatanClientProps) {
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="input-osim sm:w-44"
+              className="input-osim sm:w-48"
               aria-label="Filter status kegiatan"
             >
               <option value="all">Semua Status</option>
-              <option value="published">Published</option>
+              <option value="published">Sedang Berjalan</option>
               <option value="selesai">Selesai</option>
               {isStaff && <option value="draft">Draft (Milik Saya)</option>}
             </select>
@@ -111,11 +111,11 @@ export function KegiatanClient({ initialItems, isStaff }: KegiatanClientProps) {
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((n) => (
               <div key={n} className="card-osim overflow-hidden">
-                <div className="aspect-video animate-pulse bg-slate-200" />
-                <div className="space-y-3 p-5">
-                  <div className="h-4 w-28 animate-pulse rounded bg-slate-200" />
-                  <div className="h-5 w-4/5 animate-pulse rounded bg-slate-200" />
-                  <div className="h-4 w-1/2 animate-pulse rounded bg-slate-200" />
+                <div className="aspect-video animate-pulse bg-[#F1F5F9]" />
+                <div className="space-y-3 p-6">
+                  <div className="h-4 w-28 animate-pulse rounded bg-[#F1F5F9]" />
+                  <div className="h-5 w-4/5 animate-pulse rounded bg-[#F1F5F9]" />
+                  <div className="h-4 w-1/2 animate-pulse rounded bg-[#F1F5F9]" />
                 </div>
               </div>
             ))}

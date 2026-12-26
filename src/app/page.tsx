@@ -1,24 +1,77 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Images, MessageSquarePlus } from "lucide-react";
+import {
+  ArrowRight,
+  Award,
+  BadgeCheck,
+  CalendarCheck2,
+  CalendarDays,
+  Images,
+  MessageSquareText,
+  Send,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { PublicShell } from "@/components/PublicShell";
 import { ActivityCard } from "@/components/ActivityCard";
 import { EmptyState } from "@/components/EmptyState";
+import { formatDateId } from "@/lib/format";
+import { StatusKegiatanBadge } from "@/components/StatusBadges";
 
 export const dynamic = "force-dynamic";
 
-const HERO_PHOTO =
+const HERO_MAIN_PHOTO =
   "https://lh3.googleusercontent.com/aida/ALJJyrAWEZiv6yk29cgNLXMd9Qk_zQZF5iCOtJCxpIXnH-VsBxw7X3KjM9t1IvMXgbTsYJL2PT4hiZHn2WBnZrqK8YBHcQjqSFvqVvG5oOUhjdynHNDfUfVleqy_UtIIPn1-9nu6PV3AhIXjk1dEzJ-AWrUX1yxb7bcB-mFFunlYdsJjnvPyewhx84x2KPStNGL1uer2lli_e9z561q72-9pkAYOyK_wWDwyW0GCcK8nLazGrT9yQNUCBAFq6wwydiE";
 
+const HERO_INSET_PHOTO =
+  "https://lh3.googleusercontent.com/aida/ALJJyrCfopjs5TLHhSIrBh9lWAeleuT1JVbohuOQUlU85i5jgOIj2eZ0MiGsXwvdZfXMsHSAD4ptsVO2VX_bAsRZ5M9AsffcAbv9K44UsbM2_CjnPZj1dXLR6LZqR8rImLgNkWPfpqhWcapOvzjQWONXaT2JQSbgSsBREdsliS8xueguXrE4PcihvvxpzP2Q32M_JzlkybVHMX1rtCN1zpgHuyqTgxSYyKL3zViu46wh0BVpY72Z9P-l1znJ";
+
+function makeExcerpt(text: string, maxLen = 140): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  return clean.slice(0, maxLen).trimEnd() + "…";
+}
+
 export default async function HomePage() {
-  // Sesuai UI/UX Spec 6.1:
-  // 1. Highlight 3 kegiatan terbaru (kategori_kegiatan = 'publik', status = 'published')
-  // 2. Cuplikan 4-6 foto galeri terbaru (sembunyikan foto yang tertaut ke kegiatan internal osim/draft)
-  const [latestKegiatan, latestGaleri] = await Promise.all([
+  const publicGaleriWhere = {
+    OR: [
+      { id_kegiatan: null },
+      {
+        kegiatan: {
+          kategori_kegiatan: "publik" as const,
+          status: { in: ["published" as const, "selesai" as const] },
+        },
+      },
+    ],
+  };
+
+  const [
+    totalPengurus,
+    bidangRows,
+    totalKegiatanPublik,
+    kegiatanSelesai,
+    totalGaleri,
+    totalAspirasi,
+    aspirasiDitindaklanjuti,
+    featuredKegiatan,
+    sorotanItems,
+    latestGaleri,
+  ] = await Promise.all([
+    prisma.user.count({ where: { id_jabatan: { not: null } } }),
+    prisma.jabatan.findMany({ select: { bidang: true }, distinct: ["bidang"] }),
+    prisma.kegiatan.count({
+      where: { kategori_kegiatan: "publik", status: { in: ["published", "selesai"] } },
+    }),
+    prisma.kegiatan.count({
+      where: { kategori_kegiatan: "publik", status: "selesai" },
+    }),
+    prisma.galeri.count({ where: publicGaleriWhere }),
+    prisma.aspirasi.count(),
+    prisma.aspirasi.count({ where: { status: { in: ["diproses", "selesai"] } } }),
     prisma.kegiatan.findMany({
       where: {
         kategori_kegiatan: "publik",
-        status: "published",
+        status: { in: ["published", "selesai"] },
       },
       orderBy: [{ tanggal_kegiatan: "desc" }, { id_kegiatan: "desc" }],
       take: 3,
@@ -32,18 +85,26 @@ export default async function HomePage() {
         status: true,
       },
     }),
-    prisma.galeri.findMany({
+    prisma.kegiatan.findMany({
       where: {
-        OR: [
-          { id_kegiatan: null },
-          {
-            kegiatan: {
-              kategori_kegiatan: "publik",
-              status: { in: ["published", "selesai"] },
-            },
-          },
-        ],
+        kategori_kegiatan: "publik",
+        status: { in: ["published", "selesai"] },
       },
+      orderBy: [{ created_at: "desc" }, { id_kegiatan: "desc" }],
+      take: 4,
+      select: {
+        id_kegiatan: true,
+        judul: true,
+        isi: true,
+        tanggal_kegiatan: true,
+        lokasi: true,
+        thumbnail: true,
+        status: true,
+        user: { select: { nama: true } },
+      },
+    }),
+    prisma.galeri.findMany({
+      where: publicGaleriWhere,
       orderBy: { created_at: "desc" },
       take: 6,
       select: {
@@ -54,154 +115,419 @@ export default async function HomePage() {
     }),
   ]);
 
+  const totalBidang = bidangRows.length;
+  const aspirasiPct =
+    totalAspirasi > 0 ? Math.round((aspirasiDitindaklanjuti / totalAspirasi) * 100) : 0;
+
+  const [featuredNews, ...secondaryNews] = sorotanItems;
+
   return (
     <PublicShell>
-      {/* 1. Hero Section — Judul sambutan OSIM, subjudul singkat, 2 tombol aksi */}
-      <section className="border-b border-[#E2E8F0] bg-white">
-        <div className="container-osim grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#059669]">
-              OSIM MAKN Ende • 2026/2027
-            </p>
-            <h1 className="font-heading text-[28px] font-bold leading-[1.2] text-[#0F172A] sm:text-[36px]">
-              Portal Resmi Organisasi Siswa Intra Madrasah
+      {/* 1. Hero Section (Split Layout + Subtle Islamic Geometric Accent) */}
+      <section id="beranda" className="relative overflow-hidden py-14 sm:py-20 lg:py-24">
+        <svg
+          className="pointer-events-none absolute right-0 top-0 h-96 w-96 text-[#065F46] opacity-5"
+          viewBox="0 0 200 200"
+          fill="none"
+          aria-hidden="true"
+        >
+          <pattern id="islamic-geo-hero" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path
+              d="M20 0L25 15L40 20L25 25L20 40L15 25L0 20L15 15Z"
+              stroke="currentColor"
+              strokeWidth="1"
+            />
+            <circle cx="20" cy="20" r="6" stroke="currentColor" strokeWidth="0.75" />
+          </pattern>
+          <rect width="200" height="200" fill="url(#islamic-geo-hero)" />
+        </svg>
+
+        <div className="container-osim relative grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+          {/* Left: Badge, Display Headline, Subheadline, Dual CTAs */}
+          <div className="flex flex-col items-start gap-5 lg:col-span-6">
+            <span className="badge-pill" role="status">
+              <span className="h-2 w-2 rounded-full bg-[#10B981]" aria-hidden="true" />
+              <span>Periode 2026/2027</span>
+            </span>
+
+            <h1 className="font-heading text-3xl font-bold leading-tight tracking-tight text-[#0F172A] text-balance sm:text-5xl sm:leading-[58px]">
+              Bergerak Bersama, Berdaya Karya untuk MAKN Ende
             </h1>
-            <p className="max-w-lg text-sm leading-[1.6] text-[#475569] sm:text-base">
-              Informasi struktur kepengurusan, jadwal kegiatan terbaru, dokumentasi foto, dan
-              kotak aspirasi siswa MAKN Ende dalam satu platform.
+
+            <p className="max-w-prose text-base leading-relaxed text-[#475569] sm:text-lg">
+              Wadah inovasi pelajar madrasah kejuruan yang memadukan kecakapan teknologi vokasi,
+              kepemimpinan kolaboratif, dan karakter Islami yang berintegritas.
             </p>
+
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link href="/kegiatan" className="btn-primary px-5 py-2.5">
-                Lihat Kegiatan
+              <Link href="/kegiatan" className="btn-primary px-6 py-3">
+                <span>Lihat Program Kerja</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="/aspirasi" className="btn-outline-brand px-5 py-2.5">
-                <MessageSquarePlus className="h-4 w-4" />
-                Kirim Aspirasi
+              <Link href="/aspirasi" className="btn-secondary px-6 py-3">
+                <span>Sampaikan Aspirasi</span>
               </Link>
             </div>
           </div>
 
-          <figure className="lg:col-span-6">
-            <div className="aspect-[16/10] overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F1F5F9]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={HERO_PHOTO}
-                alt="Kegiatan siswa MAKN Ende"
-                className="h-full w-full object-cover"
-              />
+          {/* Right: Framed Student Collage + Floating Stat Cards */}
+          <div className="relative lg:col-span-6">
+            <div className="relative rounded-xl border border-[#E2E8F0] bg-white p-2 shadow-lg">
+              <div className="aspect-[4/3] overflow-hidden rounded-lg bg-[#F1F5F9]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={HERO_MAIN_PHOTO}
+                  alt="Pelajar MAKN Ende berkolaborasi dalam proyek teknologi dan komunitas"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+
+              {/* Secondary Inset Collage Frame */}
+              <div className="hidden aspect-video w-40 rounded-xl border border-[#E2E8F0] bg-white p-1 shadow-md sm:absolute sm:-right-4 sm:-top-4 sm:block">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={HERO_INSET_PHOTO}
+                  alt="Aktivitas laboratorium teknologi siswa MAKN Ende"
+                  className="h-full w-full rounded-lg object-cover"
+                />
+              </div>
             </div>
-          </figure>
+
+            {/* Floating Stat Card 1: Kegiatan Publik */}
+            <div className="mt-4 flex items-center gap-3.5 rounded-xl border border-[#E2E8F0] bg-white px-5 py-3.5 shadow-lg sm:absolute sm:-bottom-5 sm:left-6 sm:mt-0">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#ECFDF5] text-[#065F46]">
+                <CalendarCheck2 className="h-5 w-5" />
+              </div>
+              <div className="flex flex-col">
+                <span className="font-heading text-lg font-semibold leading-tight text-[#0F172A] tabular-nums">
+                  {totalKegiatanPublik} Program &amp; Kegiatan
+                </span>
+                <span className="text-xs font-medium text-[#64748B]">Inovasi &amp; Keagamaan</span>
+              </div>
+            </div>
+
+            {/* Floating Stat Card 2: Bidang Kepengurusan */}
+            <div className="mt-3 flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 shadow-lg sm:absolute sm:-left-4 sm:top-6 sm:mt-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#92400E]">
+                <Users className="h-5 w-5" />
+              </div>
+              <div className="flex flex-col">
+                <span className="font-heading text-sm font-semibold leading-tight text-[#0F172A] tabular-nums">
+                  {totalBidang} Seksi Bidang
+                </span>
+                <span className="text-xs font-medium text-[#64748B]">Aktif &amp; Terstruktur</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 2. Highlight Kegiatan Terbaru (3 kartu, publik + published) */}
-      <section className="py-12 sm:py-16">
+      {/* 2. Quick Stats / Highlights Bar */}
+      <section aria-label="Statistik Singkat OSIM MAKN Ende" className="pb-14 sm:pb-20">
         <div className="container-osim">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="font-heading text-[20px] font-semibold leading-[1.3] text-[#0F172A] sm:text-[24px]">
-                Kegiatan Terbaru
+          <div className="grid grid-cols-2 divide-y divide-[#E2E8F0] rounded-xl border border-[#E2E8F0] bg-white shadow-sm lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+            <div className="flex items-center gap-4 p-5 sm:p-6">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#065F46]">
+                <Award className="h-6 w-6" />
+              </div>
+              <div className="flex flex-col">
+                <span className="font-heading text-2xl font-bold text-[#0F172A] tabular-nums">
+                  {totalPengurus}
+                </span>
+                <span className="text-xs font-medium text-[#475569] sm:text-sm">Total Pengurus</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4 p-5 sm:p-6">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#D1FAE5] text-[#065F46]">
+                <BadgeCheck className="h-6 w-6" />
+              </div>
+              <div className="flex flex-col">
+                <span className="font-heading text-2xl font-bold text-[#0F172A] tabular-nums">
+                  {kegiatanSelesai}
+                </span>
+                <span className="text-xs font-medium text-[#475569] sm:text-sm">
+                  Program Terlaksana
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4 p-5 sm:p-6">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E]">
+                <Sparkles className="h-6 w-6" />
+              </div>
+              <div className="flex flex-col">
+                <span className="font-heading text-2xl font-bold text-[#0F172A] tabular-nums">
+                  {totalGaleri}
+                </span>
+                <span className="text-xs font-medium text-[#475569] sm:text-sm">
+                  Foto Dokumentasi
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4 p-5 sm:p-6">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#DBEAFE] text-[#1E40AF]">
+                <MessageSquareText className="h-6 w-6" />
+              </div>
+              <div className="flex flex-col">
+                <span className="font-heading text-2xl font-bold text-[#0F172A] tabular-nums">
+                  {aspirasiPct}%
+                </span>
+                <span className="text-xs font-medium text-[#475569] sm:text-sm">
+                  Aspirasi Ditindaklanjuti
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Featured Programs (Program Kerja & Kegiatan Unggulan) */}
+      <section className="border-y border-[#E2E8F0] bg-white py-14 sm:py-16">
+        <div className="container-osim flex flex-col gap-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="space-y-1">
+              <h2 className="font-heading text-2xl font-bold text-[#0F172A] sm:text-[32px]">
+                Program Kerja Unggulan
               </h2>
-              <p className="mt-1 text-sm text-[#475569]">
-                Agenda publik yang sedang berlangsung dan akan dilaksanakan.
+              <p className="text-sm text-[#475569] sm:text-base">
+                Inisiatif strategis lintas seksi bidang untuk mencetak pelajar berakhlak mulia dan
+                terampil.
               </p>
             </div>
             <Link
               href="/kegiatan"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#059669] hover:text-[#047857]"
+              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#065F46] hover:text-[#047857]"
             >
-              Semua Kegiatan
+              <span>Lihat Semua Program</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="mt-6">
-            {latestKegiatan.length === 0 ? (
-              <EmptyState
-                icon={CalendarDays}
-                title="Belum ada kegiatan yang dipublikasikan"
-                description="Kegiatan publik terbaru akan ditampilkan di sini setelah dipublikasikan pengurus."
-              />
-            ) : (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {latestKegiatan.map((item) => (
-                  <ActivityCard key={item.id_kegiatan} item={item} />
-                ))}
-              </div>
-            )}
-          </div>
+          {featuredKegiatan.length === 0 ? (
+            <EmptyState
+              icon={CalendarDays}
+              title="Belum ada kegiatan yang dipublikasikan"
+              description="Kegiatan publik terbaru akan ditampilkan di sini setelah dipublikasikan pengurus."
+            />
+          ) : (
+            <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+              {featuredKegiatan.map((item) => (
+                <ActivityCard key={item.id_kegiatan} item={item} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* 3. Cuplikan Galeri (grid 4-6 foto + tombol Lihat Semua Galeri) */}
-      <section className="border-y border-[#E2E8F0] bg-white py-12 sm:py-16">
-        <div className="container-osim">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="font-heading text-[20px] font-semibold leading-[1.3] text-[#0F172A] sm:text-[24px]">
+      {/* 4. Asymmetric News & Highlights (Berita & Sorotan Terbaru) */}
+      {featuredNews && (
+        <section className="py-14 sm:py-20">
+          <div className="container-osim flex flex-col gap-8">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div className="space-y-1">
+                <h2 className="font-heading text-2xl font-bold text-[#0F172A] sm:text-[32px]">
+                  Berita &amp; Pengumuman
+                </h2>
+                <p className="text-sm text-[#475569] sm:text-base">
+                  Kabar kegiatan terbaru, liputan acara, dan informasi resmi dari pengurus OSIM.
+                </p>
+              </div>
+              <Link
+                href="/kegiatan"
+                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#065F46] hover:text-[#047857]"
+              >
+                <span>Arsip Kegiatan</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+              {/* Left: Large Featured Article Card */}
+              <article className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm lg:col-span-7">
+                <div>
+                  <div className="aspect-video overflow-hidden bg-[#F1F5F9]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={featuredNews.thumbnail}
+                      alt={featuredNews.judul}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-3 p-6">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <StatusKegiatanBadge status={featuredNews.status} />
+                      <span className="text-xs font-medium text-[#64748B] tabular-nums">
+                        {formatDateId(featuredNews.tanggal_kegiatan)}
+                      </span>
+                    </div>
+                    <h3 className="font-heading text-xl font-bold leading-snug text-[#0F172A] text-balance sm:text-2xl">
+                      {featuredNews.judul}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-[#475569] sm:text-base">
+                      {makeExcerpt(featuredNews.isi, 180)}
+                    </p>
+                  </div>
+                </div>
+                <footer className="flex items-center justify-between border-t border-[#E2E8F0] px-6 py-4">
+                  <Link
+                    href={`/kegiatan/${featuredNews.id_kegiatan}`}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#065F46] hover:text-[#047857]"
+                  >
+                    <span>Baca Selengkapnya</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <span className="text-xs font-medium text-[#64748B]">
+                    Oleh {featuredNews.user.nama}
+                  </span>
+                </footer>
+              </article>
+
+              {/* Right: Stack of up to 3 compact interactive cards */}
+              <div className="flex flex-col justify-between gap-4 lg:col-span-5">
+                {secondaryNews.length === 0 ? (
+                  <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
+                    <p className="font-heading text-base font-semibold text-[#0F172A]">
+                      Lihat semua kegiatan &amp; galeri
+                    </p>
+                    <p className="mt-1 text-sm text-[#475569]">
+                      Pembaruan kegiatan lainnya akan muncul di sini saat dipublikasikan.
+                    </p>
+                    <Link href="/galeri" className="btn-outline-brand mt-4 text-sm">
+                      Jelajahi Galeri
+                    </Link>
+                  </div>
+                ) : (
+                  secondaryNews.map((item) => (
+                    <Link
+                      key={item.id_kegiatan}
+                      href={`/kegiatan/${item.id_kegiatan}`}
+                      className="flex flex-1 flex-col justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm transition-all duration-200 hover:border-[#065F46] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
+                    >
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <StatusKegiatanBadge status={item.status} />
+                          <span className="text-xs font-medium text-[#64748B] tabular-nums">
+                            {formatDateId(item.tanggal_kegiatan)}
+                          </span>
+                        </div>
+                        <h3 className="line-clamp-2 font-heading text-base font-semibold text-[#0F172A]">
+                          {item.judul}
+                        </h3>
+                      </div>
+                      <p className="line-clamp-2 text-sm text-[#475569]">
+                        {makeExcerpt(item.isi, 110)}
+                      </p>
+                    </Link>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 5. Cuplikan Galeri */}
+      <section className="border-t border-[#E2E8F0] bg-white py-14 sm:py-16">
+        <div className="container-osim flex flex-col gap-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="space-y-1">
+              <h2 className="font-heading text-2xl font-bold text-[#0F172A] sm:text-[32px]">
                 Cuplikan Galeri
               </h2>
-              <p className="mt-1 text-sm text-[#475569]">
-                Dokumentasi kegiatan terbaru OSIM MAKN Ende.
+              <p className="text-sm text-[#475569] sm:text-base">
+                Dokumentasi momen dan aktivitas terbaru OSIM MAKN Ende.
               </p>
             </div>
-            <Link href="/galeri" className="btn-secondary text-sm">
-              Lihat Semua Galeri
+            <Link href="/galeri" className="btn-secondary shrink-0 text-sm">
+              <span>Lihat Semua Galeri</span>
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="mt-6">
-            {latestGaleri.length === 0 ? (
-              <EmptyState
-                icon={Images}
-                title="Belum ada foto di galeri"
-                description="Dokumentasi kegiatan akan muncul setelah diunggah oleh pengurus."
-              />
-            ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {latestGaleri.map((photo) => (
-                  <Link
-                    key={photo.id_galeri}
-                    href="/galeri"
-                    className="group overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]"
-                  >
-                    <div className="aspect-[4/3] overflow-hidden bg-[#F1F5F9]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={photo.foto}
-                        alt={photo.judul}
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                      />
-                    </div>
-                    <p className="truncate px-3.5 py-2.5 text-sm font-medium text-[#0F172A] group-hover:text-[#059669]">
-                      {photo.judul}
-                    </p>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
+          {latestGaleri.length === 0 ? (
+            <EmptyState
+              icon={Images}
+              title="Belum ada foto di galeri"
+              description="Dokumentasi kegiatan akan muncul setelah diunggah oleh pengurus."
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {latestGaleri.map((photo) => (
+                <Link
+                  key={photo.id_galeri}
+                  href="/galeri"
+                  className="group overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] shadow-sm transition-shadow duration-200 hover:shadow-md"
+                >
+                  <div className="aspect-[4/3] overflow-hidden bg-[#F1F5F9]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={photo.foto}
+                      alt={photo.judul}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <p className="truncate px-4 py-3 text-sm font-semibold text-[#0F172A] transition-colors group-hover:text-[#065F46]">
+                    {photo.judul}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* 4. Ajakan Aspirasi (CTA Banner — Emerald lembut sesuai UI/UX Spec 6.1) */}
-      <section className="py-12 sm:py-16">
+      {/* 6. Student Aspiration Banner (Deep Emerald + Islamic Geometric Overlay) */}
+      <section className="py-14 sm:py-20">
         <div className="container-osim">
-          <div className="flex flex-col items-start justify-between gap-5 rounded-xl border border-emerald-200 bg-[#ECFDF5] p-6 sm:flex-row sm:items-center sm:p-8">
-            <div className="max-w-xl">
-              <h2 className="font-heading text-xl font-semibold text-[#0F172A] sm:text-2xl">
-                Punya ide atau masukan untuk madrasah?
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
-                Sampaikan saran, usulan kegiatan, atau kendala fasilitas lewat Portal Aspirasi.
-                Setiap aspirasi tercatat dan dapat dipantau status serta tanggapannya.
-              </p>
+          <div className="relative overflow-hidden rounded-xl bg-[#065F46] p-8 text-white shadow-md sm:p-12 lg:p-16">
+            <svg
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-10"
+              viewBox="0 0 400 200"
+              preserveAspectRatio="xMidYMid slice"
+              fill="none"
+              aria-hidden="true"
+            >
+              <pattern id="islamic-geo-banner" width="48" height="48" patternUnits="userSpaceOnUse">
+                <path
+                  d="M24 0L30 18L48 24L30 30L24 48L18 30L0 24L18 18Z"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                />
+                <rect
+                  x="16"
+                  y="16"
+                  width="16"
+                  height="16"
+                  transform="rotate(45 24 24)"
+                  stroke="currentColor"
+                  strokeWidth="0.75"
+                />
+              </pattern>
+              <rect width="400" height="200" fill="url(#islamic-geo-banner)" />
+            </svg>
+
+            <div className="relative flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+              <div className="flex max-w-2xl flex-col gap-3">
+                <h2 className="font-heading text-2xl font-bold leading-tight text-white text-balance sm:text-[32px]">
+                  Punya Ide atau Masukan untuk Madrasah?
+                </h2>
+                <p className="text-sm leading-relaxed text-[#ECFDF5] sm:text-base">
+                  Sampaikan aspirasi, usulan program kerja, maupun saran perbaikan fasilitas sekolah
+                  secara terbuka demi kemajuan MAKN Ende.
+                </p>
+              </div>
+              <div className="shrink-0">
+                <Link
+                  href="/aspirasi"
+                  className="btn-amber px-7 py-3.5 shadow-md focus-visible:ring-white focus-visible:ring-offset-[#065F46]"
+                >
+                  <Send className="h-4 w-4" />
+                  <span>Kirim Aspirasi Sekarang</span>
+                </Link>
+              </div>
             </div>
-            <Link href="/aspirasi" className="btn-primary shrink-0 px-5 py-2.5">
-              <MessageSquarePlus className="h-4 w-4" />
-              Kirim Aspirasi
-            </Link>
           </div>
         </div>
       </section>

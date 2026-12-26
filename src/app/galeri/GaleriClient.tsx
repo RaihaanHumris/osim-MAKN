@@ -63,9 +63,11 @@ export function GaleriClient({
 
   return (
     <div>
-      <div className="bento-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-slate-600">
-          Menampilkan <span className="font-bold text-slate-900">{filtered.length}</span> dokumentasi foto
+      <div className="card-osim flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <p className="text-sm text-[#475569]">
+          Menampilkan{" "}
+          <span className="font-bold text-[#0F172A] tabular-nums">{filtered.length}</span>{" "}
+          dokumentasi foto
         </p>
         <select
           value={filter}
@@ -94,13 +96,13 @@ export function GaleriClient({
             description="Coba pilih kegiatan lain atau tampilkan semua foto galeri."
           />
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((item, idx) => (
               <button
                 key={item.id_galeri}
                 type="button"
                 onClick={() => setLightboxIndex(idx)}
-                className={`group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-100 text-left shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-xl ${
+                className={`group relative overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F1F5F9] text-left shadow-sm transition-all duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46] ${
                   idx === 0 && filtered.length >= 4
                     ? "aspect-[4/3] sm:col-span-2 lg:aspect-[16/9]"
                     : "aspect-[4/3]"
@@ -110,17 +112,17 @@ export function GaleriClient({
                 <img
                   src={item.foto}
                   alt={item.judul}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent opacity-90 transition group-hover:opacity-100" />
-                <span className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white opacity-0 backdrop-blur-md transition group-hover:opacity-100">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/15 to-transparent opacity-90 transition group-hover:opacity-100" />
+                <span className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-lg bg-white/15 text-white opacity-0 backdrop-blur-md transition group-hover:opacity-100">
                   <Expand className="h-4 w-4" />
                 </span>
                 <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                  <span className="inline-flex rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-100 backdrop-blur-md">
+                  <span className="inline-flex rounded-full bg-[#065F46]/90 px-2.5 py-0.5 text-[11px] font-medium text-[#ECFDF5] backdrop-blur-sm">
                     {item.kegiatan?.judul ?? "Galeri Umum OSIM"}
                   </span>
-                  <h3 className="mt-1.5 line-clamp-1 font-heading text-base font-bold text-white">
+                  <h3 className="mt-1.5 line-clamp-1 font-heading text-base font-semibold text-white">
                     {item.judul}
                   </h3>
                 </div>
@@ -133,7 +135,7 @@ export function GaleriClient({
       {/* Lightbox Modal */}
       {activePhoto && lightboxIndex !== null && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/90 p-4 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-label={activePhoto.judul}
@@ -141,7 +143,7 @@ export function GaleriClient({
           <button
             type="button"
             onClick={closeLightbox}
-            className="absolute right-4 top-4 rounded-full bg-white/10 p-2.5 text-white transition hover:bg-white/20"
+            className="absolute right-4 top-4 rounded-lg bg-white/10 p-2.5 text-white transition hover:bg-white/20"
             aria-label="Tutup lightbox"
           >
             <X className="h-5 w-5" />
@@ -152,7 +154,7 @@ export function GaleriClient({
               <button
                 type="button"
                 onClick={showPrev}
-                className="absolute left-3 rounded-full bg-white/10 p-3 text-white transition hover:bg-white/20 sm:left-6"
+                className="absolute left-3 rounded-lg bg-white/10 p-3 text-white transition hover:bg-white/20 sm:left-6"
                 aria-label="Foto sebelumnya"
               >
                 <ChevronLeft className="h-6 w-6" />
@@ -160,7 +162,7 @@ export function GaleriClient({
               <button
                 type="button"
                 onClick={showNext}
-                className="absolute right-3 rounded-full bg-white/10 p-3 text-white transition hover:bg-white/20 sm:right-6"
+                className="absolute right-3 rounded-lg bg-white/10 p-3 text-white transition hover:bg-white/20 sm:right-6"
                 aria-label="Foto berikutnya"
               >
                 <ChevronRight className="h-6 w-6" />
@@ -173,11 +175,11 @@ export function GaleriClient({
             <img
               src={activePhoto.foto}
               alt={activePhoto.judul}
-              className="max-h-[75vh] w-auto rounded-2xl object-contain shadow-2xl"
+              className="max-h-[75vh] w-auto rounded-xl object-contain shadow-2xl"
             />
             <div className="mt-4 text-center text-white">
               <p className="font-heading text-lg font-bold">{activePhoto.judul}</p>
-              <p className="mt-0.5 text-sm text-slate-300">
+              <p className="mt-0.5 text-sm text-[#94A3B8] tabular-nums">
                 {activePhoto.kegiatan?.judul ?? "Galeri Umum OSIM"} • {lightboxIndex + 1} /{" "}
                 {filtered.length}
               </p>

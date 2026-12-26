@@ -6,7 +6,9 @@ import { useState } from "react";
 import {
   ChevronDown,
   LayoutDashboard,
+  LogIn,
   LogOut,
+  Megaphone,
   Menu,
   User as UserIcon,
   X,
@@ -20,7 +22,6 @@ const NAV_LINKS = [
   { href: "/struktur-osim", label: "Struktur OSIM" },
   { href: "/kegiatan", label: "Kegiatan" },
   { href: "/galeri", label: "Galeri" },
-  { href: "/aspirasi", label: "Aspirasi" },
 ];
 
 export function Navbar({ user }: { user: SessionUser | null }) {
@@ -47,38 +48,41 @@ export function Navbar({ user }: { user: SessionUser | null }) {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#E2E8F0] bg-white/85 backdrop-blur-md">
-      <div className="container-osim flex h-16 items-center justify-between gap-4">
-        {/* Kiri: Logo OSIM */}
-        <Link href="/" className="flex items-center gap-2.5">
+    <header className="sticky top-0 z-50 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
+      <div className="container-osim flex h-20 items-center justify-between gap-4">
+        {/* Left: Logo */}
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/logo-osim.jpg"
             alt="Logo OSIM MAKN Ende"
-            className="h-10 w-10 shrink-0 rounded-lg bg-white object-contain"
+            className="h-11 w-11 shrink-0 rounded-lg bg-white object-contain"
           />
-          <div className="leading-tight">
-            <span className="block font-heading text-sm font-bold text-[#0F172A]">
+          <div className="flex flex-col leading-tight">
+            <span className="font-heading text-base font-semibold text-[#0F172A]">
               OSIM MAKN Ende
             </span>
-            <span className="hidden text-[11px] text-[#64748B] sm:block">
-              Organisasi Siswa Intra Madrasah
+            <span className="hidden text-xs font-medium text-[#64748B] sm:block">
+              Madrasah Aliyah Kejuruan Negeri
             </span>
           </div>
         </Link>
 
-        {/* Tengah: Menu sesuai UI/UX spec */}
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi Utama">
+        {/* Center: Menu Links */}
+        <nav className="hidden items-center gap-7 md:flex" aria-label="Navigasi Utama">
           {NAV_LINKS.map((link) => {
             const active = isActive(link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+                className={`py-1.5 text-sm font-semibold transition-colors duration-150 ease-out ${
                   active
-                    ? "bg-[#ECFDF5] text-[#059669]"
-                    : "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                    ? "border-b-2 border-[#065F46] text-[#065F46]"
+                    : "text-[#475569] hover:text-[#065F46]"
                 }`}
               >
                 {link.label}
@@ -87,19 +91,24 @@ export function Navbar({ user }: { user: SessionUser | null }) {
           })}
         </nav>
 
-        {/* Kanan: Tombol Masuk / Profil User */}
-        <div className="hidden items-center gap-2 md:flex">
+        {/* Right: Prominent Amber CTA + Auth */}
+        <div className="hidden items-center gap-2.5 md:flex">
+          <Link href="/aspirasi" className="btn-amber px-4 py-2 text-sm">
+            <Megaphone className="h-4 w-4" />
+            <span>Kotak Aspirasi</span>
+          </Link>
+
           {user ? (
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white py-1 pl-1.5 pr-3 text-sm font-medium text-[#0F172A] transition hover:bg-[#F8FAFC]"
+                className="flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white py-1 pl-1.5 pr-3 text-sm font-medium text-[#0F172A] transition hover:bg-[#F1F5F9]"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#059669] text-xs font-semibold text-white">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#065F46] text-xs font-semibold text-white">
                   {getInitials(user.nama)}
                 </span>
-                <span className="max-w-[120px] truncate">{user.nama}</span>
+                <span className="max-w-[110px] truncate">{user.nama}</span>
                 <ChevronDown className="h-4 w-4 text-[#64748B]" />
               </button>
 
@@ -117,7 +126,7 @@ export function Navbar({ user }: { user: SessionUser | null }) {
                       <Link
                         href="/dashboard"
                         onClick={() => setMenuOpen(false)}
-                        className="mt-1 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[#059669] hover:bg-[#ECFDF5]"
+                        className="mt-1 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[#065F46] hover:bg-[#ECFDF5]"
                       >
                         <LayoutDashboard className="h-4 w-4" />
                         Dashboard
@@ -144,21 +153,36 @@ export function Navbar({ user }: { user: SessionUser | null }) {
               )}
             </div>
           ) : (
-            <Link href="/login" className="btn-primary px-4 py-2 text-sm">
-              Masuk
+            <Link
+              href="/login"
+              className="btn-secondary px-3.5 py-2 text-sm"
+              title="Masuk Pengurus & Admin"
+            >
+              <LogIn className="h-4 w-4 text-[#065F46]" />
+              <span>Masuk</span>
             </Link>
           )}
         </div>
 
-        {/* Mobile Hamburger */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A] md:hidden"
-          aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* Mobile actions */}
+        <div className="flex items-center gap-2 md:hidden">
+          <Link
+            href="/aspirasi"
+            className="btn-amber px-3 py-2 text-xs"
+            aria-label="Kotak Aspirasi"
+          >
+            <Megaphone className="h-4 w-4" />
+            <span className="hidden sm:inline">Aspirasi</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A]"
+            aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {mobileOpen && (
@@ -169,15 +193,26 @@ export function Navbar({ user }: { user: SessionUser | null }) {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className={`rounded-lg px-3 py-2.5 text-sm font-medium ${
+                className={`rounded-lg px-3 py-2.5 text-sm font-semibold ${
                   isActive(link.href)
-                    ? "bg-[#ECFDF5] text-[#059669]"
+                    ? "bg-[#ECFDF5] text-[#065F46]"
                     : "text-[#475569] hover:bg-[#F1F5F9]"
                 }`}
               >
                 {link.label}
               </Link>
             ))}
+            <Link
+              href="/aspirasi"
+              onClick={() => setMobileOpen(false)}
+              className={`rounded-lg px-3 py-2.5 text-sm font-semibold ${
+                isActive("/aspirasi")
+                  ? "bg-[#FEF3C7] text-[#92400E]"
+                  : "text-[#475569] hover:bg-[#F1F5F9]"
+              }`}
+            >
+              Kotak Aspirasi
+            </Link>
           </nav>
 
           <div className="mt-3 border-t border-[#E2E8F0] pt-3">
@@ -193,7 +228,7 @@ export function Navbar({ user }: { user: SessionUser | null }) {
                   <Link
                     href="/dashboard"
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[#059669] hover:bg-[#ECFDF5]"
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[#065F46] hover:bg-[#ECFDF5]"
                   >
                     <LayoutDashboard className="h-4 w-4" />
                     Dashboard
@@ -222,7 +257,8 @@ export function Navbar({ user }: { user: SessionUser | null }) {
                 onClick={() => setMobileOpen(false)}
                 className="btn-primary w-full"
               >
-                Masuk
+                <LogIn className="h-4 w-4" />
+                Masuk Pengurus
               </Link>
             )}
           </div>

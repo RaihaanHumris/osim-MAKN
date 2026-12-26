@@ -59,16 +59,17 @@ export function AspirasiClient({ initialItems }: { initialItems: AspirasiHistory
       {/* Kiri: Form Kirim Aspirasi */}
       <div className="lg:col-span-5">
         <div className="card-osim p-6">
-          <h2 className="font-heading text-xl font-semibold text-slate-900">
-            Kirim Aspirasi Baru
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <h2 className="font-heading text-xl font-bold text-[#0F172A]">Kirim Aspirasi Baru</h2>
+          <p className="mt-1 text-sm text-[#475569]">
             Sampaikan ide, saran, atau keluhan secara sopan dan jelas agar cepat ditindaklanjuti.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <div>
-              <label htmlFor="judul-aspirasi" className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="judul-aspirasi"
+                className="mb-1.5 block text-sm font-semibold text-[#0F172A]"
+              >
                 Judul Aspirasi
               </label>
               <input
@@ -84,7 +85,10 @@ export function AspirasiClient({ initialItems }: { initialItems: AspirasiHistory
             </div>
 
             <div>
-              <label htmlFor="pesan-aspirasi" className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="pesan-aspirasi"
+                className="mb-1.5 block text-sm font-semibold text-[#0F172A]"
+              >
                 Pesan / Detail
               </label>
               <textarea
@@ -99,7 +103,7 @@ export function AspirasiClient({ initialItems }: { initialItems: AspirasiHistory
               />
             </div>
 
-            <button type="submit" disabled={submitting} className="btn-primary w-full">
+            <button type="submit" disabled={submitting} className="btn-amber w-full">
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
@@ -114,10 +118,8 @@ export function AspirasiClient({ initialItems }: { initialItems: AspirasiHistory
       {/* Kanan: Riwayat Aspirasi Saya */}
       <div className="lg:col-span-7">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-heading text-xl font-semibold text-slate-900">
-            Riwayat Aspirasi Saya
-          </h2>
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+          <h2 className="font-heading text-xl font-bold text-[#0F172A]">Riwayat Aspirasi Saya</h2>
+          <span className="rounded-full bg-[#ECFDF5] px-3 py-1 text-xs font-semibold text-[#065F46] tabular-nums">
             {items.length} aspirasi
           </span>
         </div>
@@ -131,37 +133,35 @@ export function AspirasiClient({ initialItems }: { initialItems: AspirasiHistory
         ) : (
           <div className="space-y-4">
             {items.map((item) => (
-              <div key={item.id_aspirasi} className="card-osim p-5">
+              <div key={item.id_aspirasi} className="card-osim p-6">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h3 className="font-heading text-base font-semibold text-slate-900">
+                    <h3 className="font-heading text-base font-semibold text-[#0F172A]">
                       {item.judul}
                     </h3>
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="mt-0.5 text-xs text-[#64748B] tabular-nums">
                       Dikirim {formatDateTimeId(item.created_at)}
                     </p>
                   </div>
                   <StatusAspirasiBadge status={item.status} />
                 </div>
 
-                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700">
+                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#475569]">
                   {item.pesan}
                 </p>
 
                 {item.tanggapan && (
-                  <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[#047857]">
+                  <div className="mt-4 rounded-xl border border-emerald-200 bg-[#ECFDF5] p-4">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#065F46]">
                       <Reply className="h-4 w-4" />
-                      <span>
-                        Tanggapan dari {item.penanggap?.nama ?? "Pengurus OSIM"}
-                      </span>
+                      <span>Tanggapan dari {item.penanggap?.nama ?? "Pengurus OSIM"}</span>
                       {item.tanggal_tanggapan && (
-                        <span className="font-normal text-emerald-700/80">
+                        <span className="font-normal text-[#047857] tabular-nums">
                           • {formatDateTimeId(item.tanggal_tanggapan)}
                         </span>
                       )}
                     </div>
-                    <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-800">
+                    <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[#0F172A]">
                       {item.tanggapan}
                     </p>
                   </div>
