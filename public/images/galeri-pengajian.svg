@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="g6" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#059669"/>
+      <stop offset="1" stop-color="#0F766E"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g6)"/>
+  <circle cx="400" cy="145" r="110" fill="#FFFFFF" fill-opacity="0.12"/>
+  <text x="400" y="220" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="34" font-weight="700">Pengajian Akbar</text>
+  <text x="400" y="262" text-anchor="middle" fill="#D1FAE5" font-family="system-ui, sans-serif" font-size="18">Dokumentasi Lapangan Utama</text>
+</svg>

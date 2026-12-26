@@ -1,0 +1,126 @@
+// Prisma schema — Website OSIM (PostgreSQL / Neon)
+// 5 entitas sesuai ERD: jabatan, users, kegiatan, galeri, aspirasi
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  admin
+  pengurus
+  siswa
+}
+
+enum KategoriKegiatan {
+  publik
+  osim
+}
+
+enum StatusKegiatan {
+  draft
+  published
+  selesai
+}
+
+enum StatusAspirasi {
+  menunggu
+  diproses
+  selesai
+  ditolak
+}
+
+model Jabatan {
+  id_jabatan   Int     @id @default(autoincrement())
+  nama_jabatan String  @db.VarChar(100)
+  bidang       String  @db.VarChar(100)
+  deskripsi    String? @db.Text
+  users        User[]
+
+  @@map("jabatan")
+}
+
+model User {
+  id_user            Int        @id @default(autoincrement())
+  id_jabatan         Int?
+  nama               String     @db.VarChar(100)
+  username           String     @unique @db.VarChar(50)
+  password           String     @db.VarChar(255)
+  kelas              String?    @db.VarChar(20)
+  role               Role       @default(siswa)
+  created_at         DateTime   @default(now())
+  updated_at         DateTime   @updatedAt
+
+  jabatan            Jabatan?   @relation(fields: [id_jabatan], references: [id_jabatan], onDelete: SetNull)
+  kegiatan           Kegiatan[]
+  galeri             Galeri[]
+  aspirasi_dikirim   Aspirasi[] @relation("AspirasiPengirim")
+  aspirasi_tanggapan Aspirasi[] @relation("AspirasiPenanggap")
+
+  @@index([id_jabatan])
+  @@index([role])
+  @@map("users")
+}
+
+model Kegiatan {
+  id_kegiatan       Int              @id @default(autoincrement())
+  id_user           Int
+  judul             String           @db.VarChar(150)
+  isi               String           @db.Text
+  tanggal_kegiatan  DateTime         @db.Date
+  kategori_kegiatan KategoriKegiatan @default(publik)
+  lokasi            String           @db.VarChar(150)
+  thumbnail         String           @db.VarChar(255)
+  status            StatusKegiatan   @default(draft)
+  created_at        DateTime         @default(now())
+  updated_at        DateTime         @updatedAt
+
+  user              User             @relation(fields: [id_user], references: [id_user], onDelete: Restrict)
+  galeri            Galeri[]
+
+  @@index([id_user])
+  @@index([kategori_kegiatan, status])
+  @@index([tanggal_kegiatan])
+  @@map("kegiatan")
+}
+
+model Galeri {
+  id_galeri   Int       @id @default(autoincrement())
+  id_kegiatan Int?
+  id_user     Int
+  judul       String    @db.VarChar(150)
+  foto        String    @db.VarChar(255)
+  created_at  DateTime  @default(now())
+
+  kegiatan    Kegiatan? @relation(fields: [id_kegiatan], references: [id_kegiatan], onDelete: SetNull)
+  user        User      @relation(fields: [id_user], references: [id_user], onDelete: Restrict)
+
+  @@index([id_kegiatan])
+  @@index([id_user])
+  @@map("galeri")
+}
+
+model Aspirasi {
+  id_aspirasi       Int            @id @default(autoincrement())
+  id_user           Int
+  judul             String         @db.VarChar(150)
+  pesan             String         @db.Text
+  status            StatusAspirasi @default(menunggu)
+  tanggapan         String?        @db.Text
+  ditanggapi_oleh   Int?
+  tanggal_tanggapan DateTime?
+  created_at        DateTime       @default(now())
+
+  pengirim          User           @relation("AspirasiPengirim", fields: [id_user], references: [id_user], onDelete: Cascade)
+  penanggap         User?          @relation("AspirasiPenanggap", fields: [ditanggapi_oleh], references: [id_user], onDelete: SetNull)
+
+  @@index([id_user])
+  @@index([ditanggapi_oleh])
+  @@index([status])
+  @@map("aspirasi")
+}

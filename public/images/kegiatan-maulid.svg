@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#047857"/>
+      <stop offset="1" stop-color="#065F46"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g1)"/>
+  <circle cx="680" cy="90" r="160" fill="#10B981" fill-opacity="0.22"/>
+  <circle cx="130" cy="390" r="190" fill="#F59E0B" fill-opacity="0.16"/>
+  <path d="M220 310c0-66 54-120 180-120s180 54 180 120v140H220V310z" fill="#FFFFFF" fill-opacity="0.12"/>
+  <circle cx="400" cy="145" r="36" fill="#F59E0B" fill-opacity="0.9"/>
+  <circle cx="414" cy="138" r="30" fill="#047857"/>
+  <text x="400" y="295" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="34" font-weight="700">Maulid Nabi 1448 H</text>
+  <text x="400" y="335" text-anchor="middle" fill="#D1FAE5" font-family="system-ui, sans-serif" font-size="18">Sekbid Keagamaan • OSIM Madrasah</text>
+</svg>

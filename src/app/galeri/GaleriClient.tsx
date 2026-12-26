@@ -1,0 +1,190 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight, Expand, Images, X } from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
+
+export interface GaleriItem {
+  id_galeri: number;
+  judul: string;
+  foto: string;
+  id_kegiatan: number | null;
+  kegiatan: {
+    id_kegiatan: number;
+    judul: string;
+  } | null;
+}
+
+interface GaleriClientProps {
+  items: GaleriItem[];
+  kegiatanOptions: { id_kegiatan: number; judul: string }[];
+  initialKegiatanFilter: string;
+}
+
+export function GaleriClient({
+  items,
+  kegiatanOptions,
+  initialKegiatanFilter,
+}: GaleriClientProps) {
+  const [filter, setFilter] = useState(initialKegiatanFilter);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const filtered = useMemo(() => {
+    if (filter === "all") return items;
+    if (filter === "none") return items.filter((item) => item.id_kegiatan === null);
+    const id = Number(filter);
+    return items.filter((item) => item.id_kegiatan === id);
+  }, [items, filter]);
+
+  const closeLightbox = useCallback(() => setLightboxIndex(null), []);
+
+  const showPrev = useCallback(() => {
+    setLightboxIndex((prev) =>
+      prev === null ? null : (prev - 1 + filtered.length) % filtered.length
+    );
+  }, [filtered.length]);
+
+  const showNext = useCallback(() => {
+    setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % filtered.length));
+  }, [filtered.length]);
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") showPrev();
+      if (e.key === "ArrowRight") showNext();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxIndex, closeLightbox, showPrev, showNext]);
+
+  const activePhoto = lightboxIndex !== null ? filtered[lightboxIndex] : null;
+
+  return (
+    <div>
+      <div className="bento-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-slate-600">
+          Menampilkan <span className="font-bold text-slate-900">{filtered.length}</span> dokumentasi foto
+        </p>
+        <select
+          value={filter}
+          onChange={(e) => {
+            setFilter(e.target.value);
+            setLightboxIndex(null);
+          }}
+          className="input-osim sm:w-80"
+          aria-label="Filter galeri berdasarkan kegiatan"
+        >
+          <option value="all">Semua Foto</option>
+          <option value="none">Galeri Umum (Tanpa Kegiatan)</option>
+          {kegiatanOptions.map((keg) => (
+            <option key={keg.id_kegiatan} value={String(keg.id_kegiatan)}>
+              {keg.judul}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="mt-7">
+        {filtered.length === 0 ? (
+          <EmptyState
+            icon={Images}
+            title="Belum ada foto untuk filter ini"
+            description="Coba pilih kegiatan lain atau tampilkan semua foto galeri."
+          />
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((item, idx) => (
+              <button
+                key={item.id_galeri}
+                type="button"
+                onClick={() => setLightboxIndex(idx)}
+                className={`group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-100 text-left shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-xl ${
+                  idx === 0 && filtered.length >= 4
+                    ? "aspect-[4/3] sm:col-span-2 lg:aspect-[16/9]"
+                    : "aspect-[4/3]"
+                }`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={item.foto}
+                  alt={item.judul}
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent opacity-90 transition group-hover:opacity-100" />
+                <span className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white opacity-0 backdrop-blur-md transition group-hover:opacity-100">
+                  <Expand className="h-4 w-4" />
+                </span>
+                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                  <span className="inline-flex rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-100 backdrop-blur-md">
+                    {item.kegiatan?.judul ?? "Galeri Umum OSIM"}
+                  </span>
+                  <h3 className="mt-1.5 line-clamp-1 font-heading text-base font-bold text-white">
+                    {item.judul}
+                  </h3>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Lightbox Modal */}
+      {activePhoto && lightboxIndex !== null && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activePhoto.judul}
+        >
+          <button
+            type="button"
+            onClick={closeLightbox}
+            className="absolute right-4 top-4 rounded-full bg-white/10 p-2.5 text-white transition hover:bg-white/20"
+            aria-label="Tutup lightbox"
+          >
+            <X className="h-5 w-5" />
+          </button>
+
+          {filtered.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={showPrev}
+                className="absolute left-3 rounded-full bg-white/10 p-3 text-white transition hover:bg-white/20 sm:left-6"
+                aria-label="Foto sebelumnya"
+              >
+                <ChevronLeft className="h-6 w-6" />
+              </button>
+              <button
+                type="button"
+                onClick={showNext}
+                className="absolute right-3 rounded-full bg-white/10 p-3 text-white transition hover:bg-white/20 sm:right-6"
+                aria-label="Foto berikutnya"
+              >
+                <ChevronRight className="h-6 w-6" />
+              </button>
+            </>
+          )}
+
+          <div className="flex max-h-[90vh] max-w-4xl flex-col items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={activePhoto.foto}
+              alt={activePhoto.judul}
+              className="max-h-[75vh] w-auto rounded-2xl object-contain shadow-2xl"
+            />
+            <div className="mt-4 text-center text-white">
+              <p className="font-heading text-lg font-bold">{activePhoto.judul}</p>
+              <p className="mt-0.5 text-sm text-slate-300">
+                {activePhoto.kegiatan?.judul ?? "Galeri Umum OSIM"} • {lightboxIndex + 1} /{" "}
+                {filtered.length}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

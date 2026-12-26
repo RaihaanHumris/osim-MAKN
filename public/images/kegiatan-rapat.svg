@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="g4" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5B21B6"/>
+      <stop offset="1" stop-color="#3730A3"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g4)"/>
+  <circle cx="660" cy="80" r="170" fill="#A78BFA" fill-opacity="0.22"/>
+  <circle cx="150" cy="380" r="160" fill="#C4B5FD" fill-opacity="0.15"/>
+  <rect x="364" y="128" width="72" height="58" rx="12" fill="#FFFFFF" fill-opacity="0.9"/>
+  <path d="M380 128v-14a20 20 0 0 1 40 0v14" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+  <text x="400" y="265" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="32" font-weight="700">Rapat Kerja Internal OSIM</text>
+  <text x="400" y="305" text-anchor="middle" fill="#EDE9FE" font-family="system-ui, sans-serif" font-size="18">Akses Khusus Pengurus &amp; Admin</text>
+</svg>

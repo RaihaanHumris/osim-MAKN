@@ -1,0 +1,36 @@
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB (dalam batas PRD 2-5 MB)
+
+export const ALLOWED_IMAGE_MIME = new Map<string, string>([
+  ["image/jpeg", ".jpg"],
+  ["image/png", ".png"],
+  ["image/webp", ".webp"],
+]);
+
+/** Validasi magic bytes file gambar agar tidak tertipu ekstensi/MIME palsu */
+export function detectImageExtension(buffer: Uint8Array): string | null {
+  if (buffer.length < 12) return null;
+  // JPEG: FF D8 FF
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return ".jpg";
+  }
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a
+  ) {
+    return ".png";
+  }
+  // WebP: RIFF....WEBP
+  const riff = String.fromCharCode(buffer[0], buffer[1], buffer[2], buffer[3]);
+  const webp = String.fromCharCode(buffer[8], buffer[9], buffer[10], buffer[11]);
+  if (riff === "RIFF" && webp === "WEBP") {
+    return ".webp";
+  }
+  return null;
+}

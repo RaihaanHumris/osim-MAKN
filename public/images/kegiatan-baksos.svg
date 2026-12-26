@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="g3" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0F766E"/>
+      <stop offset="1" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g3)"/>
+  <circle cx="650" cy="120" r="160" fill="#FDE68A" fill-opacity="0.2"/>
+  <circle cx="160" cy="350" r="180" fill="#FFFFFF" fill-opacity="0.1"/>
+  <path d="M400 175c-18-32-68-30-68 12 0 36 68 78 68 78s68-42 68-78c0-42-50-44-68-12z" fill="#F59E0B"/>
+  <text x="400" y="318" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="34" font-weight="700">Bakti Sosial &amp; Santunan</text>
+  <text x="400" y="356" text-anchor="middle" fill="#D1FAE5" font-family="system-ui, sans-serif" font-size="18">Berbagi Kebaikan Bersama OSIM</text>
+</svg>

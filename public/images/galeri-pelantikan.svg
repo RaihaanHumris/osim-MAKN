@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="g7" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#065F46"/>
+      <stop offset="1" stop-color="#1E293B"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g7)"/>
+  <circle cx="620" cy="120" r="150" fill="#F59E0B" fill-opacity="0.22"/>
+  <text x="400" y="218" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="34" font-weight="700">Pelantikan Pengurus</text>
+  <text x="400" y="260" text-anchor="middle" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="18">Periode Kepengurusan 2026/2027</text>
+</svg>

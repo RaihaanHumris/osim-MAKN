@@ -1,0 +1,107 @@
+import { z } from "zod";
+import { isSafeImageUrl } from "@/lib/auth-rules";
+
+const safeImageSchema = z
+  .string()
+  .trim()
+  .min(1, "Gambar wajib diisi.")
+  .max(255, "Path/URL gambar maksimal 255 karakter.")
+  .refine(isSafeImageUrl, "URL gambar harus berupa path lokal (/...) atau http/https.");
+
+export const loginSchema = z.object({
+  username: z.string().trim().min(3, "Username minimal 3 karakter.").max(50),
+  password: z.string().min(1, "Password wajib diisi.").max(100),
+});
+
+export const registerSchema = z
+  .object({
+    nama: z.string().trim().min(2, "Nama minimal 2 karakter.").max(100),
+    kelas: z.string().trim().min(1, "Kelas wajib diisi.").max(20),
+    username: z
+      .string()
+      .trim()
+      .min(3, "Username minimal 3 karakter.")
+      .max(50)
+      .regex(/^[a-zA-Z0-9._-]+$/, "Username hanya boleh huruf, angka, titik, garis bawah, atau strip."),
+    password: z.string().min(6, "Password minimal 6 karakter.").max(100),
+    confirmPassword: z.string().min(1, "Konfirmasi password wajib diisi."),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Konfirmasi password tidak cocok.",
+  });
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Password saat ini wajib diisi."),
+    newPassword: z.string().min(6, "Password baru minimal 6 karakter.").max(100),
+    confirmPassword: z.string().min(1, "Konfirmasi password wajib diisi."),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Konfirmasi password baru tidak cocok.",
+  });
+
+export const jabatanSchema = z.object({
+  nama_jabatan: z.string().trim().min(2, "Nama jabatan minimal 2 karakter.").max(100),
+  bidang: z.string().trim().min(2, "Bidang minimal 2 karakter.").max(100),
+  deskripsi: z.string().trim().max(2000).optional().nullable(),
+});
+
+export const userCreateSchema = z.object({
+  nama: z.string().trim().min(2, "Nama minimal 2 karakter.").max(100),
+  username: z
+    .string()
+    .trim()
+    .min(3, "Username minimal 3 karakter.")
+    .max(50)
+    .regex(/^[a-zA-Z0-9._-]+$/, "Username hanya boleh huruf, angka, titik, garis bawah, atau strip."),
+  password: z.string().min(6, "Password minimal 6 karakter.").max(100),
+  kelas: z.string().trim().max(20).optional().nullable(),
+  role: z.enum(["admin", "pengurus"]),
+  id_jabatan: z.number().int().positive().optional().nullable(),
+});
+
+export const userUpdateSchema = z.object({
+  nama: z.string().trim().min(2, "Nama minimal 2 karakter.").max(100),
+  username: z
+    .string()
+    .trim()
+    .min(3, "Username minimal 3 karakter.")
+    .max(50)
+    .regex(/^[a-zA-Z0-9._-]+$/, "Username hanya boleh huruf, angka, titik, garis bawah, atau strip."),
+  password: z.string().min(6, "Password minimal 6 karakter.").max(100).optional().or(z.literal("")),
+  kelas: z.string().trim().max(20).optional().nullable(),
+  role: z.enum(["admin", "pengurus"]),
+  id_jabatan: z.number().int().positive().optional().nullable(),
+});
+
+export const kegiatanSchema = z.object({
+  judul: z.string().trim().min(3, "Judul minimal 3 karakter.").max(150),
+  isi: z.string().trim().min(10, "Isi kegiatan minimal 10 karakter.").max(20000),
+  tanggal_kegiatan: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal harus YYYY-MM-DD."),
+  kategori_kegiatan: z.enum(["publik", "osim"]),
+  lokasi: z.string().trim().min(2, "Lokasi minimal 2 karakter.").max(150),
+  thumbnail: safeImageSchema,
+  status: z.enum(["draft", "published", "selesai"]),
+});
+
+export const galeriSchema = z.object({
+  judul: z.string().trim().min(2, "Judul foto minimal 2 karakter.").max(150),
+  foto: safeImageSchema,
+  id_kegiatan: z.number().int().positive().optional().nullable(),
+});
+
+export const aspirasiCreateSchema = z.object({
+  judul: z.string().trim().min(3, "Judul aspirasi minimal 3 karakter.").max(150),
+  pesan: z.string().trim().min(10, "Pesan aspirasi minimal 10 karakter.").max(5000),
+});
+
+export const aspirasiRespondSchema = z.object({
+  status: z.enum(["menunggu", "diproses", "selesai", "ditolak"]),
+  tanggapan: z.string().trim().min(3, "Tanggapan minimal 3 karakter.").max(5000),
+});
+
+export function firstZodError(error: z.ZodError): string {
+  return error.issues[0]?.message ?? "Input tidak valid.";
+}

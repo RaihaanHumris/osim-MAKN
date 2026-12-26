@@ -1,0 +1,404 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Loader2, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import type { Role } from "@prisma/client";
+import { ConfirmModal } from "@/components/ConfirmModal";
+import { useToast } from "@/components/ToastProvider";
+import { ROLE_LABEL } from "@/lib/format";
+
+export interface UserRow {
+  id_user: number;
+  id_jabatan: number | null;
+  nama: string;
+  username: string;
+  kelas: string | null;
+  role: Role;
+  jabatan: { id_jabatan: number; nama_jabatan: string; bidang: string } | null;
+}
+
+interface JabatanOption {
+  id_jabatan: number;
+  nama_jabatan: string;
+  bidang: string;
+}
+
+export function UsersManager({
+  initialItems,
+  jabatanOptions,
+  currentUserId,
+}: {
+  initialItems: UserRow[];
+  jabatanOptions: JabatanOption[];
+  currentUserId: number;
+}) {
+  const { showToast } = useToast();
+  const [items, setItems] = useState<UserRow[]>(initialItems);
+  const [query, setQuery] = useState("");
+  const [filterRole, setFilterRole] = useState("all");
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [nama, setNama] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [kelas, setKelas] = useState("");
+  const [role, setRole] = useState<Role>("pengurus");
+  const [idJabatan, setIdJabatan] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const [deleteTarget, setDeleteTarget] = useState<UserRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return items.filter((item) => {
+      if (filterRole !== "all" && item.role !== filterRole) return false;
+      if (
+        q &&
+        !item.nama.toLowerCase().includes(q) &&
+        !item.username.toLowerCase().includes(q) &&
+        !(item.kelas ?? "").toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [items, query, filterRole]);
+
+  function openCreate() {
+    setEditingId(null);
+    setNama("");
+    setUsername("");
+    setPassword("");
+    setKelas("");
+    setRole("pengurus");
+    setIdJabatan("");
+    setModalOpen(true);
+  }
+
+  function openEdit(item: UserRow) {
+    setEditingId(item.id_user);
+    setNama(item.nama);
+    setUsername(item.username);
+    setPassword("");
+    setKelas(item.kelas ?? "");
+    setRole(item.role === "siswa" ? "pengurus" : item.role);
+    setIdJabatan(item.id_jabatan ? String(item.id_jabatan) : "");
+    setModalOpen(true);
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const payload = {
+        nama,
+        username,
+        password: password || undefined,
+        kelas: kelas || null,
+        role,
+        id_jabatan: role === "siswa" || !idJabatan ? null : Number(idJabatan),
+      };
+      const url = editingId ? `/api/users/${editingId}` : "/api/users";
+      const method = editingId ? "PATCH" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        showToast(json.error || "Gagal menyimpan pengguna.", "error");
+        return;
+      }
+      if (editingId) {
+        setItems((prev) => prev.map((it) => (it.id_user === editingId ? json.data : it)));
+        showToast("Data pengguna berhasil diperbarui.");
+      } else {
+        setItems((prev) => [json.data, ...prev]);
+        showToast("Pengguna baru berhasil ditambahkan.");
+      }
+      setModalOpen(false);
+    } catch {
+      showToast("Terjadi kesalahan koneksi.", "error");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/users/${deleteTarget.id_user}`, { method: "DELETE" });
+      const json = await res.json();
+      if (!res.ok) {
+        showToast(json.error || "Gagal menghapus pengguna.", "error");
+        return;
+      }
+      setItems((prev) => prev.filter((it) => it.id_user !== deleteTarget.id_user));
+      setDeleteTarget(null);
+      showToast("Pengguna berhasil dihapus.");
+    } catch {
+      showToast("Terjadi kesalahan koneksi.", "error");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-heading text-2xl font-bold text-slate-900">Kelola Users</h1>
+          <p className="text-sm text-slate-600">
+            Atur akun admin, pengurus OSIM, siswa, serta penetapan jabatan (khusus Admin).
+          </p>
+        </div>
+        <button type="button" onClick={openCreate} className="btn-primary">
+          <Plus className="h-4 w-4" />
+          Tambah User
+        </button>
+      </div>
+
+      <div className="card-osim flex flex-col gap-3 p-4 sm:flex-row">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Cari nama, username, atau kelas..."
+            className="input-osim pl-9"
+          />
+        </div>
+        <select
+          value={filterRole}
+          onChange={(e) => setFilterRole(e.target.value)}
+          className="input-osim sm:w-44"
+        >
+          <option value="all">Semua Role</option>
+          <option value="admin">Admin</option>
+          <option value="pengurus">Pengurus</option>
+        </select>
+      </div>
+
+      <div className="card-osim overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[680px] text-left text-sm">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <tr>
+                <th className="px-4 py-3">Nama &amp; Username</th>
+                <th className="px-4 py-3">Kelas</th>
+                <th className="px-4 py-3">Role</th>
+                <th className="px-4 py-3">Jabatan</th>
+                <th className="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
+                    Tidak ada data pengguna.
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((item) => (
+                  <tr key={item.id_user} className="hover:bg-slate-50/70">
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-slate-900">{item.nama}</p>
+                      <p className="text-xs text-slate-500">@{item.username}</p>
+                    </td>
+                    <td className="px-4 py-3 text-slate-600">{item.kelas || "-"}</td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                          item.role === "admin"
+                            ? "border-violet-200 bg-violet-50 text-violet-700"
+                            : item.role === "pengurus"
+                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                              : "border-slate-200 bg-slate-50 text-slate-700"
+                        }`}
+                      >
+                        {ROLE_LABEL[item.role]}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-slate-600">
+                      {item.jabatan ? (
+                        <span>
+                          {item.jabatan.nama_jabatan}{" "}
+                          <span className="text-xs text-slate-400">({item.jabatan.bidang})</span>
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">-</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(item)}
+                          className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-emerald-50 hover:text-[#059669]"
+                          title="Edit"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        {item.id_user !== currentUserId && (
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(item)}
+                            className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-red-50 hover:text-red-600"
+                            title="Hapus"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
+            <div className="flex items-center justify-between">
+              <h2 className="font-heading text-xl font-semibold text-slate-900">
+                {editingId ? "Edit Pengguna" : "Tambah Pengguna Baru"}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSave} className="mt-5 space-y-4">
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                  Nama Lengkap
+                </label>
+                <input
+                  type="text"
+                  value={nama}
+                  onChange={(e) => setNama(e.target.value)}
+                  className="input-osim"
+                  maxLength={100}
+                  required
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Username</label>
+                  <input
+                    type="text"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    className="input-osim"
+                    maxLength={50}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    Kelas (Opsional)
+                  </label>
+                  <input
+                    type="text"
+                    value={kelas}
+                    onChange={(e) => setKelas(e.target.value)}
+                    placeholder="Contoh: XI IPA 1"
+                    className="input-osim"
+                    maxLength={20}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                  Password {editingId ? "(Kosongkan jika tidak diubah)" : ""}
+                </label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minimal 6 karakter"
+                  className="input-osim"
+                  required={!editingId}
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Role</label>
+                  <select
+                    value={role}
+                    onChange={(e) => {
+                      const next = e.target.value as Role;
+                      setRole(next);
+                    }}
+                    className="input-osim"
+                  >
+                    <option value="pengurus">Pengurus</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    Jabatan OSIM
+                  </label>
+                  <select
+                    value={idJabatan}
+                    onChange={(e) => setIdJabatan(e.target.value)}
+                    className="input-osim"
+                    disabled={role === "siswa"}
+                  >
+                    <option value="">Tidak ada jabatan</option>
+                    {jabatanOptions.map((jab) => (
+                      <option key={jab.id_jabatan} value={String(jab.id_jabatan)}>
+                        {jab.nama_jabatan} ({jab.bidang})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="btn-secondary"
+                  disabled={saving}
+                >
+                  Batal
+                </button>
+                <button type="submit" className="btn-primary" disabled={saving}>
+                  {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {editingId ? "Simpan Perubahan" : "Simpan User"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Hapus Pengguna?"
+        description={`Apakah Anda yakin ingin menghapus akun "${deleteTarget?.nama}" (@${deleteTarget?.username})?`}
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="g8" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#047857"/>
+      <stop offset="1" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g8)"/>
+  <circle cx="170" cy="110" r="150" fill="#FFFFFF" fill-opacity="0.14"/>
+  <circle cx="640" cy="360" r="150" fill="#FDE68A" fill-opacity="0.18"/>
+  <text x="400" y="218" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="34" font-weight="700">Keluarga Besar OSIM</text>
+  <text x="400" y="260" text-anchor="middle" fill="#E0F2FE" font-family="system-ui, sans-serif" font-size="18">Sinergi &amp; Kebersamaan Madrasah</text>
+</svg>
