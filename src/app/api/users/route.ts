@@ -69,7 +69,7 @@ export async function POST(req: Request) {
         password: passwordHash,
         kelas: parsed.data.kelas || null,
         role: parsed.data.role,
-        id_jabatan: parsed.data.role === "siswa" ? null : (parsed.data.id_jabatan ?? null),
+        id_jabatan: parsed.data.id_jabatan ?? null,
       },
       select: {
         id_user: true,

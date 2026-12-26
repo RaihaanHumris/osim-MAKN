@@ -29,10 +29,9 @@ export async function PATCH(
       username: parsed.data.username,
       kelas: parsed.data.kelas || null,
       role: parsed.data.role,
-      jabatan:
-        parsed.data.role === "siswa" || !parsed.data.id_jabatan
-          ? { disconnect: true }
-          : { connect: { id_jabatan: parsed.data.id_jabatan } },
+      jabatan: !parsed.data.id_jabatan
+        ? { disconnect: true }
+        : { connect: { id_jabatan: parsed.data.id_jabatan } },
     };
 
     if (parsed.data.password && parsed.data.password.length >= 6) {
