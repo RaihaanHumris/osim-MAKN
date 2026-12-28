@@ -79,14 +79,37 @@ export async function DELETE(
   }
 
   try {
-    await prisma.user.delete({ where: { id_user: id } });
+    const result = await prisma.$transaction(async (tx) => {
+      const existing = await tx.user.findUnique({
+        where: { id_user: id },
+        select: { id_user: true },
+      });
+      if (!existing) {
+        return { notFound: true as const };
+      }
+
+      // Alihkan kepemilikan kegiatan & galeri ke admin yang menghapus agar penghapusan tidak terblokir onDelete: Restrict
+      await tx.kegiatan.updateMany({
+        where: { id_user: id },
+        data: { id_user: auth.user.id_user },
+      });
+      await tx.galeri.updateMany({
+        where: { id_user: id },
+        data: { id_user: auth.user.id_user },
+      });
+      await tx.user.delete({ where: { id_user: id } });
+      return { notFound: false as const };
+    });
+    if (result.notFound) {
+      return NextResponse.json({ error: "Pengguna tidak ditemukan." }, { status: 404 });
+    }
     return NextResponse.json({ ok: true });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError) {
       if (err.code === "P2025") return NextResponse.json({ error: "Pengguna tidak ditemukan." }, { status: 404 });
-      if (err.code === "P2003") {
+      if (err.code === "P2003" || err.code === "P2014") {
         return NextResponse.json(
-          { error: "Pengguna masih memiliki relasi kegiatan atau galeri yang tidak dapat dihapus otomatis." },
+          { error: "Pengguna masih memiliki relasi data yang tidak dapat dihapus otomatis." },
           { status: 409 }
         );
       }

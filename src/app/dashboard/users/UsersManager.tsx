@@ -394,7 +394,7 @@ export function UsersManager({
       <ConfirmModal
         open={Boolean(deleteTarget)}
         title="Hapus Pengguna?"
-        description={`Apakah Anda yakin ingin menghapus akun "${deleteTarget?.nama}" (@${deleteTarget?.username})?`}
+        description={`Apakah Anda yakin ingin menghapus akun "${deleteTarget?.nama}" (@${deleteTarget?.username})? Kegiatan dan galeri yang pernah dibuat pengguna ini akan dialihkan ke akun Anda.`}
         loading={deleting}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
