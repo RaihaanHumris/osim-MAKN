@@ -25,11 +25,7 @@ import { StatusKegiatanBadge } from "@/components/StatusBadges";
 
 export const dynamic = "force-dynamic";
 
-const HERO_MAIN_PHOTO =
-  "https://lh3.googleusercontent.com/aida/ALJJyrAWEZiv6yk29cgNLXMd9Qk_zQZF5iCOtJCxpIXnH-VsBxw7X3KjM9t1IvMXgbTsYJL2PT4hiZHn2WBnZrqK8YBHcQjqSFvqVvG5oOUhjdynHNDfUfVleqy_UtIIPn1-9nu6PV3AhIXjk1dEzJ-AWrUX1yxb7bcB-mFFunlYdsJjnvPyewhx84x2KPStNGL1uer2lli_e9z561q72-9pkAYOyK_wWDwyW0GCcK8nLazGrT9yQNUCBAFq6wwydiE";
-
-const HERO_INSET_PHOTO =
-  "https://lh3.googleusercontent.com/aida/ALJJyrCfopjs5TLHhSIrBh9lWAeleuT1JVbohuOQUlU85i5jgOIj2eZ0MiGsXwvdZfXMsHSAD4ptsVO2VX_bAsRZ5M9AsffcAbv9K44UsbM2_CjnPZj1dXLR6LZqR8rImLgNkWPfpqhWcapOvzjQWONXaT2JQSbgSsBREdsliS8xueguXrE4PcihvvxpzP2Q32M_JzlkybVHMX1rtCN1zpgHuyqTgxSYyKL3zViu46wh0BVpY72Z9P-l1znJ";
+const HERO_MAIN_PHOTO = "/images/hero-osim.jpg";
 
 const SEKBID_LIST = [
   {
@@ -222,25 +218,15 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Right: Framed Student Collage + Floating Stat Cards */}
+          {/* Right: Framed Real Student Photo + Floating Stat Cards */}
           <div className="relative lg:col-span-6">
             <div className="relative rounded-xl border border-[#E2E8F0] bg-white p-2 shadow-lg">
               <div className="aspect-[4/3] overflow-hidden rounded-lg bg-[#F1F5F9]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={HERO_MAIN_PHOTO}
-                  alt="Pelajar MAKN Ende berkolaborasi dalam proyek teknologi dan komunitas"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-
-              {/* Secondary Inset Collage Frame */}
-              <div className="hidden aspect-video w-40 rounded-xl border border-[#E2E8F0] bg-white p-1 shadow-md sm:absolute sm:-right-4 sm:-top-4 sm:block">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={HERO_INSET_PHOTO}
-                  alt="Aktivitas laboratorium teknologi siswa MAKN Ende"
-                  className="h-full w-full rounded-lg object-cover"
+                  alt="Pengurus OSIM MAKN Ende berkolaborasi dalam kegiatan madrasah"
+                  className="h-full w-full object-cover object-top"
                 />
               </div>
             </div>
