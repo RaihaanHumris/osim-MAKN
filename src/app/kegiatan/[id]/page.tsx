@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarDays, Images, MapPin, User } from "lucide-react";
+import { ArrowLeft, CalendarDays, ChevronRight, Images, MapPin, User } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { canViewKegiatanItem, parsePositiveInt } from "@/lib/auth-rules";
 import { PublicShell } from "@/components/PublicShell";
+import { ShareButton } from "@/components/ShareButton";
 import { KategoriBadge, StatusKegiatanBadge } from "@/components/StatusBadges";
 import { formatDateId } from "@/lib/format";
 
@@ -45,13 +46,30 @@ export default async function KegiatanDetailPage({
   return (
     <PublicShell>
       <article className="container-osim py-8 sm:py-12">
-        <Link
-          href="/kegiatan"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#475569] transition-colors hover:text-[#065F46]"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Kembali ke daftar kegiatan
-        </Link>
+        {/* Breadcrumb + Actions */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm text-[#64748B]">
+            <Link href="/" className="shrink-0 hover:text-[#065F46]">
+              Beranda
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
+            <Link href="/kegiatan" className="shrink-0 hover:text-[#065F46]">
+              Kegiatan
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
+            <span className="truncate font-medium text-[#0F172A]">{item.judul}</span>
+          </nav>
+          <div className="flex items-center gap-2">
+            <ShareButton title={item.judul} />
+            <Link
+              href="/kegiatan"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold text-[#475569] transition-colors hover:text-[#065F46]"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span className="hidden sm:inline">Kembali</span>
+            </Link>
+          </div>
+        </div>
 
         <div className="mt-6 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
           <div className="aspect-[16/9] max-h-[460px] w-full overflow-hidden bg-[#F1F5F9]">
@@ -117,17 +135,17 @@ export default async function KegiatanDetailPage({
                 <Link
                   key={photo.id_galeri}
                   href={`/galeri?kegiatan=${item.id_kegiatan}`}
-                  className="card-osim group overflow-hidden transition-shadow duration-200 hover:shadow-md"
+                  className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F1F5F9] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
                 >
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#F1F5F9]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={photo.foto}
-                      alt={photo.judul}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  </div>
-                  <p className="truncate px-4 py-3 text-sm font-semibold text-[#0F172A] transition-colors group-hover:text-[#065F46]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={photo.foto}
+                    alt={photo.judul}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/10 to-transparent" />
+                  <p className="absolute inset-x-0 bottom-0 truncate px-4 py-3 text-sm font-semibold text-white">
                     {photo.judul}
                   </p>
                 </Link>

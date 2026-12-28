@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { GraduationCap, Info, Users } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Briefcase, GraduationCap, Info, Users, X } from "lucide-react";
 import { getInitials } from "@/lib/format";
 import { EmptyState } from "@/components/EmptyState";
 
@@ -43,7 +43,16 @@ export function StrukturClient({ members }: { members: PengurusItem[] }) {
   }, [members]);
 
   const [selectedBidang, setSelectedBidang] = useState<string>("Semua");
-  const [activeMemberId, setActiveMemberId] = useState<number | null>(null);
+  const [selectedMember, setSelectedMember] = useState<PengurusItem | null>(null);
+
+  useEffect(() => {
+    if (!selectedMember) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setSelectedMember(null);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedMember]);
 
   const filtered = useMemo(() => {
     if (selectedBidang === "Semua") return members;
@@ -111,18 +120,12 @@ export function StrukturClient({ members }: { members: PengurusItem[] }) {
               </div>
 
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {list.map((member) => {
-                  const isExpanded = activeMemberId === member.id_user;
-                  return (
+                {list.map((member) => (
                     <button
                       key={member.id_user}
                       type="button"
-                      onClick={() =>
-                        setActiveMemberId((prev) =>
-                          prev === member.id_user ? null : member.id_user
-                        )
-                      }
-                      className="card-osim group flex flex-col p-5 text-left transition-all duration-200 hover:border-[#065F46] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
+                      onClick={() => setSelectedMember(member)}
+                      className="card-osim group flex flex-col p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#065F46] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
                     >
                       <div className="flex items-center gap-3.5">
                         <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#ECFDF5] font-heading text-base font-bold text-[#065F46]">
@@ -131,6 +134,7 @@ export function StrukturClient({ members }: { members: PengurusItem[] }) {
                             <img
                               src={member.foto_profil}
                               alt={`Foto ${member.nama}`}
+                              loading="lazy"
                               className="h-full w-full object-cover"
                             />
                           ) : (
@@ -138,7 +142,7 @@ export function StrukturClient({ members }: { members: PengurusItem[] }) {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <h3 className="truncate font-heading text-base font-semibold text-[#0F172A]">
+                          <h3 className="truncate font-heading text-base font-semibold text-[#0F172A] transition-colors group-hover:text-[#065F46]">
                             {member.nama}
                           </h3>
                           <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-[#64748B]">
@@ -157,30 +161,130 @@ export function StrukturClient({ members }: { members: PengurusItem[] }) {
                         </span>
                       </div>
 
-                      {member.jabatan.deskripsi && (
-                        <div className="mt-3.5 border-t border-[#E2E8F0] pt-3">
-                          <p
-                            className={`text-xs leading-relaxed text-[#475569] ${
-                              isExpanded ? "" : "line-clamp-2 group-hover:line-clamp-none"
-                            }`}
-                          >
-                            {member.jabatan.deskripsi}
-                          </p>
-                          <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#065F46]">
-                            <Info className="h-3 w-3" />
-                            {isExpanded ? "Sembunyikan tugas" : "Klik untuk lihat tugas"}
-                          </span>
-                        </div>
-                      )}
+                      <div className="mt-3.5 border-t border-[#E2E8F0] pt-3">
+                        <p className="line-clamp-2 text-xs leading-relaxed text-[#475569]">
+                          {member.jabatan.deskripsi || "Pengurus aktif OSIM MAKN Ende periode 2026/2027."}
+                        </p>
+                        <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#065F46]">
+                          <Info className="h-3 w-3" />
+                          Klik untuk lihat profil
+                        </span>
+                      </div>
                     </button>
-                  );
-                })}
+                ))}
               </div>
             </section>
             );
           })
         )}
       </div>
+
+      {/* Modal Profil Anggota */}
+      {selectedMember && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#0F172A]/60 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Profil ${selectedMember.nama}`}
+          onClick={() => setSelectedMember(null)}
+        >
+          <div
+            className="relative my-auto w-full max-w-md overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              className={`h-24 w-full ${
+                selectedMember.jabatan.bidang.trim().toLowerCase() === "bph"
+                  ? "bg-gradient-to-r from-[#065F46] via-[#047857] to-[#D97706]"
+                  : "bg-gradient-to-r from-[#065F46] to-[#10B981]"
+              }`}
+            />
+            <button
+              type="button"
+              onClick={() => setSelectedMember(null)}
+              className="absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              aria-label="Tutup profil"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <div className="px-6 pb-6">
+              <div className="-mt-16 flex justify-center">
+                <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-[#ECFDF5] font-heading text-3xl font-bold text-[#065F46] shadow-md">
+                  {selectedMember.foto_profil ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={selectedMember.foto_profil}
+                      alt={`Foto ${selectedMember.nama}`}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    getInitials(selectedMember.nama)
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-4 text-center">
+                <h2 className="font-heading text-xl font-bold text-[#0F172A]">
+                  {selectedMember.nama}
+                </h2>
+                <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+                  <span className="rounded-full bg-[#D1FAE5] px-3 py-0.5 text-xs font-semibold text-[#065F46]">
+                    {selectedMember.jabatan.nama_jabatan}
+                  </span>
+                  <span
+                    className={`rounded-full px-3 py-0.5 text-xs font-semibold ${
+                      selectedMember.jabatan.bidang.trim().toLowerCase() === "bph"
+                        ? "bg-[#FEF3C7] text-[#92400E]"
+                        : "bg-[#F1F5F9] text-[#475569]"
+                    }`}
+                  >
+                    {selectedMember.jabatan.bidang}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-5 space-y-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-sm">
+                <div className="flex items-center gap-2.5 text-[#475569]">
+                  <GraduationCap className="h-4 w-4 shrink-0 text-[#D97706]" />
+                  <span>
+                    Kelas:{" "}
+                    <strong className="font-semibold text-[#0F172A]">
+                      {selectedMember.kelas || "Pengurus Madrasah"}
+                    </strong>
+                  </span>
+                </div>
+                <div className="flex items-center gap-2.5 text-[#475569]">
+                  <Briefcase className="h-4 w-4 shrink-0 text-[#065F46]" />
+                  <span>
+                    Bidang:{" "}
+                    <strong className="font-semibold text-[#0F172A]">
+                      {selectedMember.jabatan.bidang}
+                    </strong>
+                  </span>
+                </div>
+                <div className="border-t border-[#E2E8F0] pt-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                    Keterangan &amp; Tugas
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                    {selectedMember.jabatan.deskripsi ||
+                      "Pengurus aktif OSIM MAKN Ende periode 2026/2027."}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedMember(null)}
+                className="btn-secondary mt-5 w-full"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Expand, Images, X } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Expand, Images, X } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 
 export interface GaleriItem {
@@ -139,6 +140,7 @@ export function GaleriClient({
           role="dialog"
           aria-modal="true"
           aria-label={activePhoto.judul}
+          onClick={closeLightbox}
         >
           <button
             type="button"
@@ -153,7 +155,10 @@ export function GaleriClient({
             <>
               <button
                 type="button"
-                onClick={showPrev}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showPrev();
+                }}
                 className="absolute left-3 rounded-lg bg-white/10 p-3 text-white transition hover:bg-white/20 sm:left-6"
                 aria-label="Foto sebelumnya"
               >
@@ -161,7 +166,10 @@ export function GaleriClient({
               </button>
               <button
                 type="button"
-                onClick={showNext}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showNext();
+                }}
                 className="absolute right-3 rounded-lg bg-white/10 p-3 text-white transition hover:bg-white/20 sm:right-6"
                 aria-label="Foto berikutnya"
               >
@@ -170,19 +178,32 @@ export function GaleriClient({
             </>
           )}
 
-          <div className="flex max-h-[90vh] max-w-4xl flex-col items-center">
+          <div
+            className="flex max-h-[90vh] max-w-4xl flex-col items-center"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={activePhoto.foto}
               alt={activePhoto.judul}
-              className="max-h-[75vh] w-auto rounded-xl object-contain shadow-2xl"
+              className="max-h-[70vh] w-auto rounded-xl object-contain shadow-2xl"
             />
-            <div className="mt-4 text-center text-white">
+            <div className="mt-4 flex flex-col items-center gap-2 text-center text-white">
               <p className="font-heading text-lg font-bold">{activePhoto.judul}</p>
-              <p className="mt-0.5 text-sm text-[#94A3B8] tabular-nums">
+              <p className="text-sm text-[#94A3B8] tabular-nums">
                 {activePhoto.kegiatan?.judul ?? "Galeri Umum OSIM"} • {lightboxIndex + 1} /{" "}
                 {filtered.length}
               </p>
+              {activePhoto.kegiatan && (
+                <Link
+                  href={`/kegiatan/${activePhoto.kegiatan.id_kegiatan}`}
+                  onClick={closeLightbox}
+                  className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-[#065F46] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#047857]"
+                >
+                  <span>Lihat Detail Kegiatan</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              )}
             </div>
           </div>
         </div>
