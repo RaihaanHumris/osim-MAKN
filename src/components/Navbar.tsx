@@ -105,8 +105,17 @@ export function Navbar({ user }: { user: SessionUser | null }) {
                 onClick={() => setMenuOpen((prev) => !prev)}
                 className="flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white py-1 pl-1.5 pr-3 text-sm font-medium text-[#0F172A] transition hover:bg-[#F1F5F9]"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#065F46] text-xs font-semibold text-white">
-                  {getInitials(user.nama)}
+                <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-[#065F46] text-xs font-semibold text-white">
+                  {user.foto_profil ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={user.foto_profil}
+                      alt={user.nama}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    getInitials(user.nama)
+                  )}
                 </span>
                 <span className="max-w-[110px] truncate">{user.nama}</span>
                 <ChevronDown className="h-4 w-4 text-[#64748B]" />

@@ -9,6 +9,7 @@ export interface PengurusItem {
   id_user: number;
   nama: string;
   kelas: string | null;
+  foto_profil: string | null;
   jabatan: {
     id_jabatan: number;
     nama_jabatan: string;
@@ -124,8 +125,17 @@ export function StrukturClient({ members }: { members: PengurusItem[] }) {
                       className="card-osim group flex flex-col p-5 text-left transition-all duration-200 hover:border-[#065F46] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
                     >
                       <div className="flex items-center gap-3.5">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] font-heading text-base font-bold text-[#065F46]">
-                          {getInitials(member.nama)}
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#ECFDF5] font-heading text-base font-bold text-[#065F46]">
+                          {member.foto_profil ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={member.foto_profil}
+                              alt={`Foto ${member.nama}`}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            getInitials(member.nama)
+                          )}
                         </div>
                         <div className="min-w-0">
                           <h3 className="truncate font-heading text-base font-semibold text-[#0F172A]">

@@ -213,7 +213,7 @@ export function JabatanManager({ initialItems }: { initialItems: JabatanRow[] })
                   type="text"
                   value={bidang}
                   onChange={(e) => setBidang(e.target.value)}
-                  placeholder="Contoh: BPH, Sekbid Keagamaan, Humas"
+                  placeholder="Contoh: BPH, Sekbid Pendidikan, Sekbid Humas"
                   className="input-osim"
                   maxLength={100}
                   required

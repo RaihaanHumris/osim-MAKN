@@ -4,8 +4,9 @@ import { useMemo, useState } from "react";
 import { Loader2, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import type { Role } from "@prisma/client";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { ProfilePhotoUploader } from "@/components/ProfilePhotoUploader";
 import { useToast } from "@/components/ToastProvider";
-import { ROLE_LABEL } from "@/lib/format";
+import { getInitials, ROLE_LABEL } from "@/lib/format";
 
 export interface UserRow {
   id_user: number;
@@ -13,6 +14,7 @@ export interface UserRow {
   nama: string;
   username: string;
   kelas: string | null;
+  foto_profil: string | null;
   role: Role;
   jabatan: { id_jabatan: number; nama_jabatan: string; bidang: string } | null;
 }
@@ -46,6 +48,7 @@ export function UsersManager({
   const [kelas, setKelas] = useState("");
   const [role, setRole] = useState<Role>("pengurus");
   const [idJabatan, setIdJabatan] = useState("");
+  const [editingFotoUrl, setEditingFotoUrl] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const [deleteTarget, setDeleteTarget] = useState<UserRow | null>(null);
@@ -88,6 +91,7 @@ export function UsersManager({
     setKelas("");
     setRole("pengurus");
     setIdJabatan("");
+    setEditingFotoUrl(null);
     setModalOpen(true);
     void refreshJabatanOptions();
   }
@@ -100,6 +104,7 @@ export function UsersManager({
     setKelas(item.kelas ?? "");
     setRole(item.role === "siswa" ? "pengurus" : item.role);
     setIdJabatan(item.id_jabatan ? String(item.id_jabatan) : "");
+    setEditingFotoUrl(item.foto_profil);
     setModalOpen(true);
     void refreshJabatanOptions();
   }
@@ -223,8 +228,24 @@ export function UsersManager({
                 filtered.map((item) => (
                   <tr key={item.id_user} className="hover:bg-slate-50/70">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900">{item.nama}</p>
-                      <p className="text-xs text-slate-500">@{item.username}</p>
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-[#ECFDF5] text-xs font-semibold text-[#065F46]">
+                          {item.foto_profil ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={item.foto_profil}
+                              alt={item.nama}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            getInitials(item.nama)
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-slate-900">{item.nama}</p>
+                          <p className="text-xs text-slate-500">@{item.username}</p>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-slate-600">{item.kelas || "-"}</td>
                     <td className="px-4 py-3">
@@ -297,6 +318,30 @@ export function UsersManager({
             </div>
 
             <form onSubmit={handleSave} className="mt-5 space-y-4">
+              {editingId ? (
+                <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+                  <ProfilePhotoUploader
+                    key={editingId}
+                    userId={editingId}
+                    nama={nama || "Pengurus"}
+                    initialUrl={editingFotoUrl}
+                    onUpdated={(nextUrl) => {
+                      setEditingFotoUrl(nextUrl);
+                      setItems((prev) =>
+                        prev.map((it) =>
+                          it.id_user === editingId ? { ...it, foto_profil: nextUrl } : it
+                        )
+                      );
+                    }}
+                  />
+                </div>
+              ) : (
+                <p className="rounded-lg border border-dashed border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs text-[#64748B]">
+                  Foto profil (maks. 3 MB) dapat diunggah setelah akun disimpan melalui tombol{" "}
+                  <strong>Edit</strong>.
+                </p>
+              )}
+
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-slate-700">
                   Nama Lengkap

@@ -27,6 +27,7 @@ export default async function StrukturOsimPage() {
       id_user: u.id_user,
       nama: u.nama,
       kelas: u.kelas,
+      foto_profil: u.foto_profil,
       jabatan: u.jabatan,
     }));
 

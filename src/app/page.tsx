@@ -58,7 +58,11 @@ export default async function HomePage() {
     latestGaleri,
   ] = await Promise.all([
     prisma.user.count({ where: { id_jabatan: { not: null } } }),
-    prisma.jabatan.findMany({ select: { bidang: true }, distinct: ["bidang"] }),
+    prisma.jabatan.findMany({
+      where: { NOT: { bidang: { equals: "BPH", mode: "insensitive" } } },
+      select: { bidang: true },
+      distinct: ["bidang"],
+    }),
     prisma.kegiatan.count({
       where: { kategori_kegiatan: "publik", status: { in: ["published", "selesai"] } },
     }),

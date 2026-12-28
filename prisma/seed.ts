@@ -35,19 +35,29 @@ async function main() {
       deskripsi: "Mengatur anggaran, pencatatan kas masuk-keluar, dan laporan keuangan kegiatan.",
     },
     {
+      nama_jabatan: "Koordinator Pendidikan",
+      bidang: "Sekbid Pendidikan",
+      deskripsi: "Mengembangkan kegiatan literasi, diskusi akademik, lomba keilmuan, dan bimbingan belajar siswa.",
+    },
+    {
+      nama_jabatan: "Koordinator Keamanan",
+      bidang: "Sekbid Keamanan",
+      deskripsi: "Menjaga ketertiban, kedisiplinan, serta mendukung keamanan pelaksanaan seluruh kegiatan madrasah.",
+    },
+    {
       nama_jabatan: "Koordinator Keagamaan",
       bidang: "Sekbid Keagamaan",
       deskripsi: "Menyelenggarakan peringatan hari besar Islam, kajian rutin, dan pembinaan ibadah siswa.",
     },
     {
-      nama_jabatan: "Koordinator Humas & TIK",
-      bidang: "Sekbid Humas & TIK",
+      nama_jabatan: "Koordinator Humas",
+      bidang: "Sekbid Humas",
       deskripsi: "Mengelola dokumentasi, publikasi media sosial, website OSIM, dan informasi sekolah.",
     },
     {
-      nama_jabatan: "Koordinator Olahraga & Seni",
-      bidang: "Sekbid Olahraga & Seni",
-      deskripsi: "Mengoordinasikan class meeting, lomba minat bakat, dan pentas seni madrasah.",
+      nama_jabatan: "Koordinator Olahraga",
+      bidang: "Sekbid Olahraga",
+      deskripsi: "Mengoordinasikan class meeting, kegiatan olahraga rutin, dan pengembangan minat bakat atletik siswa.",
     },
   ];
 
@@ -117,6 +127,28 @@ async function main() {
     },
   });
 
+  await prisma.user.create({
+    data: {
+      nama: "Rina Wulandari",
+      username: "pendidikan",
+      password: pengurusPassword,
+      kelas: "XI IPA 2",
+      role: Role.pengurus,
+      id_jabatan: jabatanMap["Koordinator Pendidikan"],
+    },
+  });
+
+  await prisma.user.create({
+    data: {
+      nama: "Farhan Akbar",
+      username: "keamanan",
+      password: pengurusPassword,
+      kelas: "XI IPS 1",
+      role: Role.pengurus,
+      id_jabatan: jabatanMap["Koordinator Keamanan"],
+    },
+  });
+
   const agama = await prisma.user.create({
     data: {
       nama: "Siti Khadijah",
@@ -135,7 +167,7 @@ async function main() {
       password: pengurusPassword,
       kelas: "X IPA 1",
       role: Role.pengurus,
-      id_jabatan: jabatanMap["Koordinator Humas & TIK"],
+      id_jabatan: jabatanMap["Koordinator Humas"],
     },
   });
 
@@ -146,7 +178,7 @@ async function main() {
       password: pengurusPassword,
       kelas: "X IPS 1",
       role: Role.pengurus,
-      id_jabatan: jabatanMap["Koordinator Olahraga & Seni"],
+      id_jabatan: jabatanMap["Koordinator Olahraga"],
     },
   });
 
@@ -190,7 +222,7 @@ async function main() {
     data: {
       id_user: humas.id_user,
       judul: "Class Meeting & Pentas Seni Akhir Semester",
-      isi: "Ajang tahunan untuk menyalurkan bakat olahraga, seni, dan kreativitas seluruh siswa setelah menempuh penilaian akhir semester.\n\nCabang perlombaan meliputi futsal antar kelas, voli, cerdas cermat Islami, baca puisi, dan acoustic showcase. Pendaftaran dilakukan melalui ketua kelas masing-masing kepada panitia Sekbid Olahraga & Seni.",
+      isi: "Ajang tahunan untuk menyalurkan bakat olahraga, seni, dan kreativitas seluruh siswa setelah menempuh penilaian akhir semester.\n\nCabang perlombaan meliputi futsal antar kelas, voli, cerdas cermat Islami, baca puisi, dan acoustic showcase. Pendaftaran dilakukan melalui ketua kelas masing-masing kepada panitia Sekbid Olahraga.",
       tanggal_kegiatan: new Date("2026-12-18"),
       kategori_kegiatan: KategoriKegiatan.publik,
       lokasi: "GOR & Aula Madrasah",
@@ -297,7 +329,7 @@ async function main() {
         judul: "Usulan Lomba Desain Poster Digital di Class Meeting",
         pesan: "Bagaimana kalau di class meeting tahun ini ditambahkan cabang lomba poster digital Islami supaya siswa yang hobi desain grafis juga bisa ikut berpartisipasi?",
         status: StatusAspirasi.diproses,
-        tanggapan: "Ide yang sangat bagus! Saat ini Sekbid Humas & TIK sedang berkoordinasi dengan panitia Olahraga & Seni untuk menyiapkan juknis lomba poster digital.",
+        tanggapan: "Ide yang sangat bagus! Saat ini Sekbid Humas sedang berkoordinasi dengan panitia Olahraga untuk menyiapkan juknis lomba poster digital.",
         ditanggapi_oleh: humas.id_user,
         tanggal_tanggapan: new Date("2026-12-02T14:15:00Z"),
       },

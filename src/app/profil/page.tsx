@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { getInitials, ROLE_LABEL } from "@/lib/format";
+import { ROLE_LABEL } from "@/lib/format";
 import { PublicShell } from "@/components/PublicShell";
 import { PageHeader } from "@/components/PageHeader";
 import { ProfilForm } from "@/app/profil/ProfilForm";
+import { ProfilePhotoUploader } from "@/components/ProfilePhotoUploader";
 
 export const dynamic = "force-dynamic";
 
@@ -22,11 +23,13 @@ export default async function ProfilPage() {
       />
       <div className="container-osim py-10 sm:py-14">
         <div className="mx-auto max-w-2xl space-y-6">
-          <div className="card-osim flex flex-col gap-4 p-6 sm:flex-row sm:items-center">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] font-heading text-xl font-bold text-[#065F46]">
-              {getInitials(user.nama)}
-            </div>
-            <div>
+          <div className="card-osim space-y-5 p-6">
+            <ProfilePhotoUploader
+              userId={user.id_user}
+              nama={user.nama}
+              initialUrl={user.foto_profil}
+            />
+            <div className="border-t border-[#E2E8F0] pt-4">
               <h2 className="font-heading text-xl font-bold text-[#0F172A]">{user.nama}</h2>
               <p className="text-sm text-[#64748B]">@{user.username}</p>
               <div className="mt-2 flex flex-wrap gap-2 text-xs">

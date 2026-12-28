@@ -144,8 +144,17 @@ export function DashboardSidebar({
 
       <div className="border-t border-[#E2E8F0] p-3">
         <div className="mb-2 flex items-center gap-2.5 rounded-xl bg-[#F8FAFC] px-3 py-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#065F46] text-xs font-semibold text-white">
-            {getInitials(user.nama)}
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#065F46] text-xs font-semibold text-white">
+            {user.foto_profil ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={user.foto_profil}
+                alt={user.nama}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              getInitials(user.nama)
+            )}
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-[#0F172A]">{user.nama}</p>

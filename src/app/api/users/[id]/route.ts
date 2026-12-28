@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { parsePositiveInt } from "@/lib/auth-rules";
 import { firstZodError, userUpdateSchema } from "@/lib/validation";
+import { extractProfilePhotoKey } from "@/lib/upload";
+import { deleteS3Object } from "@/lib/s3";
 
 export async function PATCH(
   req: Request,
@@ -47,6 +49,7 @@ export async function PATCH(
         nama: true,
         username: true,
         kelas: true,
+        foto_profil: true,
         role: true,
         jabatan: { select: { id_jabatan: true, nama_jabatan: true, bidang: true } },
       },
@@ -82,10 +85,10 @@ export async function DELETE(
     const result = await prisma.$transaction(async (tx) => {
       const existing = await tx.user.findUnique({
         where: { id_user: id },
-        select: { id_user: true },
+        select: { id_user: true, foto_profil: true },
       });
       if (!existing) {
-        return { notFound: true as const };
+        return { notFound: true as const, fotoProfil: null as string | null };
       }
 
       // Alihkan kepemilikan kegiatan & galeri ke admin yang menghapus agar penghapusan tidak terblokir onDelete: Restrict
@@ -98,10 +101,16 @@ export async function DELETE(
         data: { id_user: auth.user.id_user },
       });
       await tx.user.delete({ where: { id_user: id } });
-      return { notFound: false as const };
+      return { notFound: false as const, fotoProfil: existing.foto_profil };
     });
     if (result.notFound) {
       return NextResponse.json({ error: "Pengguna tidak ditemukan." }, { status: 404 });
+    }
+    const oldKey = extractProfilePhotoKey(result.fotoProfil);
+    if (oldKey) {
+      await deleteS3Object(oldKey).catch((err) => {
+        console.error("Gagal menghapus foto profil user yang dihapus:", err);
+      });
     }
     return NextResponse.json({ ok: true });
   } catch (err) {

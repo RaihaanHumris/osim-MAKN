@@ -20,6 +20,7 @@ export default async function DashboardUsersPage() {
         nama: true,
         username: true,
         kelas: true,
+        foto_profil: true,
         role: true,
         jabatan: { select: { id_jabatan: true, nama_jabatan: true, bidang: true } },
       },

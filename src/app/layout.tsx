@@ -18,11 +18,22 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://osim-makn.vercel.app"),
   title: "OSIM MAKN Ende — Beranda Resmi Periode 2026/2027",
   description:
     "Portal resmi Organisasi Siswa Intra Madrasah — Madrasah Aliyah Kejuruan Negeri Ende untuk program kerja, berita, galeri dokumentasi, dan kotak aspirasi siswa.",
   icons: {
     icon: "/images/logo-osim.jpg",
+    shortcut: "/images/logo-osim.jpg",
+    apple: "/images/logo-osim.jpg",
+  },
+  openGraph: {
+    title: "OSIM MAKN Ende — Portal Resmi",
+    description:
+      "Portal resmi Organisasi Siswa Intra Madrasah — Madrasah Aliyah Kejuruan Negeri Ende.",
+    images: [{ url: "/images/logo-osim.jpg", alt: "Logo OSIM MAKN Ende" }],
+    locale: "id_ID",
+    type: "website",
   },
 };
 

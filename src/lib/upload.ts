@@ -1,4 +1,14 @@
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB (dalam batas PRD 2-5 MB)
+export const MAX_PROFILE_PHOTO_BYTES = 3 * 1024 * 1024; // 3 MB khusus foto profil pengurus
+
+export const PROFILE_PHOTO_ROUTE_PREFIX = "/api/foto-pengurus/";
+export const PROFILE_PHOTO_KEY_REGEX = /^pengurus-\d+-[a-f0-9-]+\.(jpg|png|webp)$/;
+
+export function extractProfilePhotoKey(fotoProfil: string | null | undefined): string | null {
+  if (!fotoProfil || !fotoProfil.startsWith(PROFILE_PHOTO_ROUTE_PREFIX)) return null;
+  const key = fotoProfil.slice(PROFILE_PHOTO_ROUTE_PREFIX.length);
+  return PROFILE_PHOTO_KEY_REGEX.test(key) ? key : null;
+}
 
 export const ALLOWED_IMAGE_MIME = new Map<string, string>([
   ["image/jpeg", ".jpg"],
