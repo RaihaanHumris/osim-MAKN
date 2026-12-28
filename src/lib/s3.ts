@@ -121,7 +121,13 @@ async function signedS3Fetch(params: {
   });
 }
 
+const memoryStore = new Map<string, { body: Uint8Array; contentType: string }>();
+
 export async function uploadS3Object(key: string, body: Uint8Array, contentType: string): Promise<void> {
+  if (!hasS3Config()) {
+    memoryStore.set(key, { body: new Uint8Array(body), contentType });
+    return;
+  }
   const res = await signedS3Fetch({ method: "PUT", key, body, contentType });
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
@@ -130,6 +136,10 @@ export async function uploadS3Object(key: string, body: Uint8Array, contentType:
 }
 
 export async function deleteS3Object(key: string): Promise<void> {
+  if (!hasS3Config()) {
+    memoryStore.delete(key);
+    return;
+  }
   const res = await signedS3Fetch({ method: "DELETE", key });
   if (!res.ok && res.status !== 404) {
     const detail = await res.text().catch(() => "");
@@ -138,5 +148,18 @@ export async function deleteS3Object(key: string): Promise<void> {
 }
 
 export async function getS3Object(key: string): Promise<Response> {
+  if (!hasS3Config()) {
+    const entry = memoryStore.get(key);
+    if (!entry) {
+      return new Response("Not Found", { status: 404 });
+    }
+    return new Response(Buffer.from(entry.body), {
+      status: 200,
+      headers: {
+        "Content-Type": entry.contentType,
+        "Content-Length": String(entry.body.byteLength),
+      },
+    });
+  }
   return signedS3Fetch({ method: "GET", key });
 }

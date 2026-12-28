@@ -16,6 +16,7 @@ import {
 import type { SessionUser } from "@/lib/auth";
 import { getInitials, ROLE_LABEL } from "@/lib/format";
 import { useToast } from "@/components/ToastProvider";
+import { PWAInstallButton } from "@/components/PWAInstallButton";
 
 const NAV_LINKS = [
   { href: "/", label: "Beranda" },
@@ -92,8 +93,9 @@ export function Navbar({ user }: { user: SessionUser | null }) {
           })}
         </nav>
 
-        {/* Right: Prominent Amber CTA + Auth */}
+        {/* Right: PWA Install + Prominent Amber CTA + Auth */}
         <div className="hidden items-center gap-2.5 md:flex">
+          <PWAInstallButton variant="navbar" />
           <Link href="/aspirasi" className="btn-amber px-4 py-2 text-sm">
             <Megaphone className="h-4 w-4" />
             <span>Kotak Aspirasi</span>
@@ -225,7 +227,8 @@ export function Navbar({ user }: { user: SessionUser | null }) {
             </Link>
           </nav>
 
-          <div className="mt-3 border-t border-[#E2E8F0] pt-3">
+          <div className="mt-3 space-y-2.5 border-t border-[#E2E8F0] pt-3">
+            <PWAInstallButton variant="mobile" />
             {user ? (
               <div className="space-y-1">
                 <div className="px-3 py-1">

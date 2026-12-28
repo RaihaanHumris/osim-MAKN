@@ -1,7 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ToastProvider";
+import { PWARegister } from "@/components/PWARegister";
+import { OfflineIndicator } from "@/components/OfflineIndicator";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -17,15 +19,29 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#065F46",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://osim-makn.vercel.app"),
   title: "OSIM MAKN Ende — Beranda Resmi Periode 2026/2027",
   description:
     "Portal resmi Organisasi Siswa Intra Madrasah — Madrasah Aliyah Kejuruan Negeri Ende untuk program kerja, berita, galeri dokumentasi, dan kotak aspirasi siswa.",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "OSIM MAKN",
+  },
   icons: {
-    icon: [{ url: "/images/logo-osim.jpg?v=2", type: "image/jpeg" }],
-    shortcut: [{ url: "/images/logo-osim.jpg?v=2", type: "image/jpeg" }],
-    apple: [{ url: "/images/logo-osim.jpg?v=2", type: "image/jpeg" }],
+    icon: [
+      { url: "/pwa-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/images/logo-osim.jpg?v=2", type: "image/jpeg" },
+    ],
+    shortcut: [{ url: "/pwa-192x192.png", type: "image/png" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     title: "OSIM MAKN Ende — Portal Resmi",
@@ -45,7 +61,11 @@ export default function RootLayout({
   return (
     <html lang="id" className={`${inter.variable} ${jakarta.variable}`}>
       <body className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
-        <ToastProvider>{children}</ToastProvider>
+        <PWARegister />
+        <ToastProvider>
+          {children}
+          <OfflineIndicator />
+        </ToastProvider>
       </body>
     </html>
   );
