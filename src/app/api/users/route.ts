@@ -13,6 +13,7 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const q = searchParams.get("q")?.trim() || "";
     const role = searchParams.get("role");
+    const periode = searchParams.get("periode")?.trim() || "";
 
     const where: Prisma.UserWhereInput = {};
     if (q) {
@@ -25,16 +26,20 @@ export async function GET(req: Request) {
     if (role === "admin" || role === "pengurus" || role === "siswa") {
       where.role = role;
     }
+    if (periode && /^\d{4}\/\d{4}$/.test(periode)) {
+      where.periode = periode;
+    }
 
     const data = await prisma.user.findMany({
       where,
-      orderBy: [{ role: "asc" }, { nama: "asc" }],
+      orderBy: [{ periode: "desc" }, { role: "asc" }, { nama: "asc" }],
       select: {
         id_user: true,
         id_jabatan: true,
         nama: true,
         username: true,
         kelas: true,
+        periode: true,
         foto_profil: true,
         role: true,
         created_at: true,
@@ -69,6 +74,7 @@ export async function POST(req: Request) {
         username: parsed.data.username,
         password: passwordHash,
         kelas: parsed.data.kelas || null,
+        periode: parsed.data.periode,
         role: parsed.data.role,
         id_jabatan: parsed.data.id_jabatan ?? null,
       },
@@ -78,6 +84,7 @@ export async function POST(req: Request) {
         nama: true,
         username: true,
         kelas: true,
+        periode: true,
         foto_profil: true,
         role: true,
         jabatan: { select: { id_jabatan: true, nama_jabatan: true, bidang: true } },

@@ -13,13 +13,14 @@ export default async function DashboardUsersPage() {
 
   const [users, jabatanOptions] = await Promise.all([
     prisma.user.findMany({
-      orderBy: [{ role: "asc" }, { nama: "asc" }],
+      orderBy: [{ periode: "desc" }, { role: "asc" }, { nama: "asc" }],
       select: {
         id_user: true,
         id_jabatan: true,
         nama: true,
         username: true,
         kelas: true,
+        periode: true,
         foto_profil: true,
         role: true,
         jabatan: { select: { id_jabatan: true, nama_jabatan: true, bidang: true } },

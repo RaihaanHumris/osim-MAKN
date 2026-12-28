@@ -52,6 +52,7 @@ model User {
   username           String     @unique @db.VarChar(50)
   password           String     @db.VarChar(255)
   kelas              String?    @db.VarChar(20)
+  periode            String     @default("2026/2027") @db.VarChar(20)
   foto_profil        String?    @db.VarChar(255)
   role               Role       @default(siswa)
   created_at         DateTime   @default(now())
@@ -65,6 +66,7 @@ model User {
 
   @@index([id_jabatan])
   @@index([role])
+  @@index([periode])
   @@map("users")
 }
 

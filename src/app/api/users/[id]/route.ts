@@ -30,6 +30,7 @@ export async function PATCH(
       nama: parsed.data.nama,
       username: parsed.data.username,
       kelas: parsed.data.kelas || null,
+      periode: parsed.data.periode,
       role: parsed.data.role,
       jabatan: !parsed.data.id_jabatan
         ? { disconnect: true }
@@ -49,6 +50,7 @@ export async function PATCH(
         nama: true,
         username: true,
         kelas: true,
+        periode: true,
         foto_profil: true,
         role: true,
         jabatan: { select: { id_jabatan: true, nama_jabatan: true, bidang: true } },

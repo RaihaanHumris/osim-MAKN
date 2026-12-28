@@ -83,6 +83,13 @@ export default async function HomePage() {
     ],
   };
 
+  const latestPeriodeRow = await prisma.user.findFirst({
+    where: { id_jabatan: { not: null } },
+    orderBy: { periode: "desc" },
+    select: { periode: true },
+  });
+  const activePeriode = latestPeriodeRow?.periode ?? "2026/2027";
+
   const [
     totalPengurus,
     bidangRows,
@@ -95,7 +102,7 @@ export default async function HomePage() {
     sorotanItems,
     latestGaleri,
   ] = await Promise.all([
-    prisma.user.count({ where: { id_jabatan: { not: null } } }),
+    prisma.user.count({ where: { id_jabatan: { not: null }, periode: activePeriode } }),
     prisma.jabatan.findMany({
       where: { NOT: { bidang: { equals: "BPH", mode: "insensitive" } } },
       select: { bidang: true },

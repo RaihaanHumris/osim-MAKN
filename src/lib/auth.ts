@@ -13,6 +13,7 @@ export interface SessionUser {
   nama: string;
   username: string;
   kelas: string | null;
+  periode: string;
   foto_profil: string | null;
   role: Role;
   jabatan: {
@@ -83,6 +84,7 @@ export async function getSession(): Promise<SessionUser | null> {
         nama: true,
         username: true,
         kelas: true,
+        periode: true,
         foto_profil: true,
         role: true,
         jabatan: {

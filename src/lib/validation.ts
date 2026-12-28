@@ -48,6 +48,14 @@ export const jabatanSchema = z.object({
   deskripsi: z.string().trim().max(2000).optional().nullable(),
 });
 
+export const DEFAULT_PERIODE = "2026/2027";
+
+const periodeSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{4}\/\d{4}$/, "Format periode harus YYYY/YYYY (contoh: 2025/2026).")
+  .default(DEFAULT_PERIODE);
+
 export const userCreateSchema = z.object({
   nama: z.string().trim().min(2, "Nama minimal 2 karakter.").max(100),
   username: z
@@ -58,6 +66,7 @@ export const userCreateSchema = z.object({
     .regex(/^[a-zA-Z0-9._-]+$/, "Username hanya boleh huruf, angka, titik, garis bawah, atau strip."),
   password: z.string().min(6, "Password minimal 6 karakter.").max(100),
   kelas: z.string().trim().max(20).optional().nullable(),
+  periode: periodeSchema,
   role: z.enum(["admin", "pengurus"]),
   id_jabatan: z.number().int().positive().optional().nullable(),
 });
@@ -72,6 +81,7 @@ export const userUpdateSchema = z.object({
     .regex(/^[a-zA-Z0-9._-]+$/, "Username hanya boleh huruf, angka, titik, garis bawah, atau strip."),
   password: z.string().min(6, "Password minimal 6 karakter.").max(100).optional().or(z.literal("")),
   kelas: z.string().trim().max(20).optional().nullable(),
+  periode: periodeSchema,
   role: z.enum(["admin", "pengurus"]),
   id_jabatan: z.number().int().positive().optional().nullable(),
 });

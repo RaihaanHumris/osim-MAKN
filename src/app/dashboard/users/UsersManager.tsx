@@ -14,10 +14,14 @@ export interface UserRow {
   nama: string;
   username: string;
   kelas: string | null;
+  periode: string;
   foto_profil: string | null;
   role: Role;
   jabatan: { id_jabatan: number; nama_jabatan: string; bidang: string } | null;
 }
+
+const DEFAULT_PERIODE = "2026/2027";
+const PERIODE_SUGGESTIONS = ["2027/2028", "2026/2027", "2025/2026", "2024/2025", "2023/2024"];
 
 const BIDANG_ORDER = [
   "bph",
@@ -64,6 +68,7 @@ export function UsersManager({
   const [jabatanList, setJabatanList] = useState<JabatanOption[]>(jabatanOptions);
   const [query, setQuery] = useState("");
   const [filterRole, setFilterRole] = useState("all");
+  const [filterPeriode, setFilterPeriode] = useState("all");
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -71,6 +76,7 @@ export function UsersManager({
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [kelas, setKelas] = useState("");
+  const [periode, setPeriode] = useState(DEFAULT_PERIODE);
   const [role, setRole] = useState<Role>("pengurus");
   const [idJabatan, setIdJabatan] = useState("");
   const [editingFotoUrl, setEditingFotoUrl] = useState<string | null>(null);
@@ -102,21 +108,28 @@ export function UsersManager({
       ] as const);
   }, [jabatanList]);
 
+  const periodeOptions = useMemo(() => {
+    const unique = new Set(items.map((it) => it.periode));
+    return Array.from(unique).sort((a, b) => b.localeCompare(a));
+  }, [items]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((item) => {
       if (filterRole !== "all" && item.role !== filterRole) return false;
+      if (filterPeriode !== "all" && item.periode !== filterPeriode) return false;
       if (
         q &&
         !item.nama.toLowerCase().includes(q) &&
         !item.username.toLowerCase().includes(q) &&
-        !(item.kelas ?? "").toLowerCase().includes(q)
+        !(item.kelas ?? "").toLowerCase().includes(q) &&
+        !item.periode.toLowerCase().includes(q)
       ) {
         return false;
       }
       return true;
     });
-  }, [items, query, filterRole]);
+  }, [items, query, filterRole, filterPeriode]);
 
   async function refreshJabatanOptions() {
     try {
@@ -137,6 +150,7 @@ export function UsersManager({
     setUsername("");
     setPassword("");
     setKelas("");
+    setPeriode(DEFAULT_PERIODE);
     setRole("pengurus");
     setIdJabatan("");
     setEditingFotoUrl(null);
@@ -150,6 +164,7 @@ export function UsersManager({
     setUsername(item.username);
     setPassword("");
     setKelas(item.kelas ?? "");
+    setPeriode(item.periode || DEFAULT_PERIODE);
     setRole(item.role === "siswa" ? "pengurus" : item.role);
     setIdJabatan(item.id_jabatan ? String(item.id_jabatan) : "");
     setEditingFotoUrl(item.foto_profil);
@@ -166,6 +181,7 @@ export function UsersManager({
         username,
         password: password || undefined,
         kelas: kelas || null,
+        periode,
         role,
         id_jabatan: role === "siswa" || !idJabatan ? null : Number(idJabatan),
       };
@@ -251,6 +267,19 @@ export function UsersManager({
           <option value="admin">Admin</option>
           <option value="pengurus">Pengurus</option>
         </select>
+        <select
+          value={filterPeriode}
+          onChange={(e) => setFilterPeriode(e.target.value)}
+          className="input-osim sm:w-44"
+          aria-label="Filter periode"
+        >
+          <option value="all">Semua Periode</option>
+          {periodeOptions.map((p) => (
+            <option key={p} value={p}>
+              Periode {p}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="card-osim overflow-hidden">
@@ -260,6 +289,7 @@ export function UsersManager({
               <tr>
                 <th className="px-4 py-3">Nama &amp; Username</th>
                 <th className="px-4 py-3">Kelas</th>
+                <th className="px-4 py-3">Periode</th>
                 <th className="px-4 py-3">Role</th>
                 <th className="px-4 py-3">Jabatan</th>
                 <th className="px-4 py-3 text-right">Aksi</th>
@@ -268,7 +298,7 @@ export function UsersManager({
             <tbody className="divide-y divide-slate-100">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
                     Tidak ada data pengguna.
                   </td>
                 </tr>
@@ -296,6 +326,11 @@ export function UsersManager({
                       </div>
                     </td>
                     <td className="px-4 py-3 text-slate-600">{item.kelas || "-"}</td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[#475569]">
+                        {item.periode}
+                      </span>
+                    </td>
                     <td className="px-4 py-3">
                       <span
                         className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
@@ -443,6 +478,34 @@ export function UsersManager({
                   className="input-osim"
                   required={!editingId}
                 />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                  Periode Kepengurusan
+                </label>
+                <input
+                  type="text"
+                  list="periode-osim-options"
+                  value={periode}
+                  onChange={(e) => setPeriode(e.target.value)}
+                  placeholder="Contoh: 2026/2027 atau 2025/2026"
+                  pattern="\d{4}/\d{4}"
+                  className="input-osim tabular-nums"
+                  maxLength={20}
+                  required
+                />
+                <datalist id="periode-osim-options">
+                  {Array.from(new Set([...PERIODE_SUGGESTIONS, ...periodeOptions]))
+                    .sort((a, b) => b.localeCompare(a))
+                    .map((p) => (
+                      <option key={p} value={p} />
+                    ))}
+                </datalist>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Format YYYY/YYYY. Ubah ke periode lama (mis. 2025/2026) untuk arsip pengurus
+                  sebelumnya.
+                </p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
