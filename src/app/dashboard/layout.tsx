@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { canAccessDashboard } from "@/lib/auth-rules";
 import { DashboardSidebar } from "@/components/DashboardSidebar";
@@ -18,5 +19,13 @@ export default async function DashboardLayout({
     redirect("/");
   }
 
-  return <DashboardSidebar user={user}>{children}</DashboardSidebar>;
+  const pendingAspirasiCount = await prisma.aspirasi.count({
+    where: { status: "menunggu" },
+  });
+
+  return (
+    <DashboardSidebar user={user} pendingAspirasiCount={pendingAspirasiCount}>
+      {children}
+    </DashboardSidebar>
+  );
 }

@@ -1,7 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { CalendarDays, Lock, Search } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  LayoutGrid,
+  Lock,
+  Search,
+} from "lucide-react";
 import { ActivityCard, type ActivityCardItem } from "@/components/ActivityCard";
 import { EmptyState } from "@/components/EmptyState";
 
@@ -10,11 +19,35 @@ interface KegiatanClientProps {
   isStaff: boolean;
 }
 
+function getCountdownLabel(dateInput: string | Date): string | null {
+  const target = new Date(dateInput);
+  if (Number.isNaN(target.getTime())) return null;
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfTarget = new Date(
+    target.getFullYear(),
+    target.getMonth(),
+    target.getDate()
+  ).getTime();
+  const diffDays = Math.round((startOfTarget - startOfToday) / (1000 * 60 * 60 * 24));
+  if (diffDays < 0) return null;
+  if (diffDays === 0) return "Hari ini";
+  if (diffDays === 1) return "Besok";
+  return `${diffDays} hari lagi`;
+}
+
+const DAY_NAMES = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+
 export function KegiatanClient({ initialItems, isStaff }: KegiatanClientProps) {
   const [items, setItems] = useState<ActivityCardItem[]>(initialItems);
   const [tab, setTab] = useState<"publik" | "osim">("publik");
   const [status, setStatus] = useState<string>("all");
   const [query, setQuery] = useState("");
+  const [viewMode, setViewMode] = useState<"grid" | "calendar">("grid");
+  const [calMonth, setCalMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -46,40 +79,99 @@ export function KegiatanClient({ initialItems, isStaff }: KegiatanClientProps) {
     };
   }, [tab, status, query, isStaff]);
 
+  const calendarCells = useMemo(() => {
+    const year = calMonth.getFullYear();
+    const month = calMonth.getMonth();
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const byDay = new Map<number, ActivityCardItem[]>();
+    for (const item of items) {
+      const d = new Date(item.tanggal_kegiatan);
+      if (d.getFullYear() === year && d.getMonth() === month) {
+        const day = d.getDate();
+        const list = byDay.get(day) ?? [];
+        list.push(item);
+        byDay.set(day, list);
+      }
+    }
+
+    const cells: ({ day: number; events: ActivityCardItem[] } | null)[] = [];
+    for (let i = 0; i < firstDay; i++) cells.push(null);
+    for (let day = 1; day <= daysInMonth; day++) {
+      cells.push({ day, events: byDay.get(day) ?? [] });
+    }
+    return cells;
+  }, [calMonth, items]);
+
+  const monthLabel = new Intl.DateTimeFormat("id-ID", {
+    month: "long",
+    year: "numeric",
+  }).format(calMonth);
+
   return (
     <div>
       {/* Filter Bar */}
       <div className="card-osim p-4 sm:p-5">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          {isStaff && (
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {isStaff && (
+              <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-1">
+                <button
+                  type="button"
+                  onClick={() => setTab("publik")}
+                  className={`rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+                    tab === "publik"
+                      ? "bg-white text-[#065F46] shadow-sm"
+                      : "text-[#475569] hover:text-[#0F172A]"
+                  }`}
+                >
+                  Kegiatan Publik
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab("osim")}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+                    tab === "osim"
+                      ? "bg-[#D97706] text-[#0F172A] shadow-sm"
+                      : "text-[#92400E] hover:bg-[#FEF3C7]"
+                  }`}
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                  Internal OSIM
+                </button>
+              </div>
+            )}
+
             <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-1">
               <button
                 type="button"
-                onClick={() => setTab("publik")}
-                className={`rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors ${
-                  tab === "publik"
+                onClick={() => setViewMode("grid")}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                  viewMode === "grid"
                     ? "bg-white text-[#065F46] shadow-sm"
                     : "text-[#475569] hover:text-[#0F172A]"
                 }`}
               >
-                Kegiatan Publik
+                <LayoutGrid className="h-3.5 w-3.5" />
+                Kartu
               </button>
               <button
                 type="button"
-                onClick={() => setTab("osim")}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors ${
-                  tab === "osim"
-                    ? "bg-[#D97706] text-[#0F172A] shadow-sm"
-                    : "text-[#92400E] hover:bg-[#FEF3C7]"
+                onClick={() => setViewMode("calendar")}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                  viewMode === "calendar"
+                    ? "bg-white text-[#065F46] shadow-sm"
+                    : "text-[#475569] hover:text-[#0F172A]"
                 }`}
               >
-                <Lock className="h-3.5 w-3.5" />
-                Internal OSIM
+                <CalendarDays className="h-3.5 w-3.5" />
+                Kalender
               </button>
             </div>
-          )}
+          </div>
 
-          <div className="flex flex-1 flex-col gap-2.5 sm:flex-row md:justify-end">
+          <div className="flex flex-1 flex-col gap-2.5 sm:flex-row lg:justify-end">
             <div className="relative flex-1 sm:max-w-xs">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
               <input
@@ -105,7 +197,7 @@ export function KegiatanClient({ initialItems, isStaff }: KegiatanClientProps) {
         </div>
       </div>
 
-      {/* List */}
+      {/* Content */}
       <div className="mt-7">
         {loading ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -120,6 +212,73 @@ export function KegiatanClient({ initialItems, isStaff }: KegiatanClientProps) {
               </div>
             ))}
           </div>
+        ) : viewMode === "calendar" ? (
+          <div className="card-osim overflow-hidden">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4">
+              <button
+                type="button"
+                onClick={() =>
+                  setCalMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))
+                }
+                className="btn-secondary px-3 py-1.5"
+                aria-label="Bulan sebelumnya"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <h2 className="font-heading text-base font-bold capitalize text-[#0F172A] sm:text-lg">
+                {monthLabel}
+              </h2>
+              <button
+                type="button"
+                onClick={() =>
+                  setCalMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))
+                }
+                className="btn-secondary px-3 py-1.5"
+                aria-label="Bulan berikutnya"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-7 border-b border-[#E2E8F0] bg-[#F8FAFC] text-center text-xs font-semibold text-[#64748B]">
+              {DAY_NAMES.map((day) => (
+                <div key={day} className="py-2.5">
+                  {day}
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-7 divide-x divide-y divide-[#E2E8F0]">
+              {calendarCells.map((cell, idx) => (
+                <div
+                  key={idx}
+                  className={`min-h-[84px] p-1.5 sm:min-h-[108px] sm:p-2 ${
+                    cell ? "bg-white" : "bg-[#F8FAFC]/60"
+                  }`}
+                >
+                  {cell && (
+                    <>
+                      <span className="text-xs font-semibold tabular-nums text-[#475569]">
+                        {cell.day}
+                      </span>
+                      <div className="mt-1 space-y-1">
+                        {cell.events.map((ev) => (
+                          <Link
+                            key={ev.id_kegiatan}
+                            href={`/kegiatan/${ev.id_kegiatan}`}
+                            className="block truncate rounded bg-[#ECFDF5] px-1.5 py-0.5 text-[10px] font-semibold text-[#065F46] hover:bg-[#065F46] hover:text-white sm:text-[11px]"
+                            title={ev.judul}
+                          >
+                            {ev.judul}
+                          </Link>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
         ) : items.length === 0 ? (
           <EmptyState
             icon={CalendarDays}
@@ -128,9 +287,21 @@ export function KegiatanClient({ initialItems, isStaff }: KegiatanClientProps) {
           />
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((item) => (
-              <ActivityCard key={item.id_kegiatan} item={item} />
-            ))}
+            {items.map((item) => {
+              const countdown =
+                item.status === "published" ? getCountdownLabel(item.tanggal_kegiatan) : null;
+              return (
+                <div key={item.id_kegiatan} className="relative flex flex-col">
+                  {countdown && (
+                    <span className="pointer-events-none absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-[#D97706] px-2.5 py-1 text-[11px] font-bold text-[#0F172A] shadow-sm">
+                      <Clock className="h-3 w-3" />
+                      {countdown}
+                    </span>
+                  )}
+                  <ActivityCard item={item} />
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

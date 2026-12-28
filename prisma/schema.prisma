@@ -35,6 +35,11 @@ enum StatusAspirasi {
   ditolak
 }
 
+enum JenisKas {
+  masuk
+  keluar
+}
+
 model Jabatan {
   id_jabatan   Int     @id @default(autoincrement())
   nama_jabatan String  @db.VarChar(100)
@@ -61,8 +66,10 @@ model User {
   jabatan            Jabatan?   @relation(fields: [id_jabatan], references: [id_jabatan], onDelete: SetNull)
   kegiatan           Kegiatan[]
   galeri             Galeri[]
-  aspirasi_dikirim   Aspirasi[] @relation("AspirasiPengirim")
-  aspirasi_tanggapan Aspirasi[] @relation("AspirasiPenanggap")
+  aspirasi_dikirim   Aspirasi[]     @relation("AspirasiPengirim")
+  aspirasi_tanggapan Aspirasi[]     @relation("AspirasiPenanggap")
+  dokumen            Dokumen[]
+  kas_transaksi      KasTransaksi[]
 
   @@index([id_jabatan])
   @@index([role])
@@ -110,7 +117,10 @@ model Galeri {
 
 model Aspirasi {
   id_aspirasi       Int            @id @default(autoincrement())
-  id_user           Int
+  id_user           Int?
+  kode_lacak        String?        @unique @db.VarChar(24)
+  nama_pengirim     String?        @db.VarChar(100)
+  kelas_pengirim    String?        @db.VarChar(30)
   judul             String         @db.VarChar(150)
   pesan             String         @db.Text
   status            StatusAspirasi @default(menunggu)
@@ -119,11 +129,46 @@ model Aspirasi {
   tanggal_tanggapan DateTime?
   created_at        DateTime       @default(now())
 
-  pengirim          User           @relation("AspirasiPengirim", fields: [id_user], references: [id_user], onDelete: Cascade)
+  pengirim          User?          @relation("AspirasiPengirim", fields: [id_user], references: [id_user], onDelete: SetNull)
   penanggap         User?          @relation("AspirasiPenanggap", fields: [ditanggapi_oleh], references: [id_user], onDelete: SetNull)
 
   @@index([id_user])
   @@index([ditanggapi_oleh])
   @@index([status])
   @@map("aspirasi")
+}
+
+model Dokumen {
+  id_dokumen   Int      @id @default(autoincrement())
+  id_user      Int
+  judul        String   @db.VarChar(150)
+  kategori     String   @db.VarChar(50)
+  file_key     String   @db.VarChar(255)
+  nama_file    String   @db.VarChar(150)
+  ukuran_bytes Int
+  publik       Boolean  @default(true)
+  created_at   DateTime @default(now())
+
+  user         User     @relation(fields: [id_user], references: [id_user], onDelete: Restrict)
+
+  @@index([id_user])
+  @@index([publik, kategori])
+  @@map("dokumen")
+}
+
+model KasTransaksi {
+  id_kas     Int      @id @default(autoincrement())
+  id_user    Int
+  jenis      JenisKas
+  tanggal    DateTime @db.Date
+  keterangan String   @db.VarChar(200)
+  kategori   String   @db.VarChar(80)
+  nominal    Int
+  created_at DateTime @default(now())
+
+  user       User     @relation(fields: [id_user], references: [id_user], onDelete: Restrict)
+
+  @@index([id_user])
+  @@index([jenis, tanggal])
+  @@map("kas_transaksi")
 }

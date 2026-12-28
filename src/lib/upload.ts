@@ -7,6 +7,21 @@ export const PROFILE_PHOTO_KEY_REGEX = /^pengurus-\d+-[a-f0-9-]+\.(jpg|png|webp)
 export const MEDIA_ROUTE_PREFIX = "/api/media/";
 export const MEDIA_KEY_REGEX = /^media-[a-f0-9-]+\.(jpg|png|webp)$/;
 
+export const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB untuk PDF dokumen/juknis
+export const DOKUMEN_KEY_REGEX = /^doc-[a-f0-9-]+\.pdf$/;
+
+/** Validasi magic bytes file PDF (%PDF-) */
+export function isPdfBuffer(buffer: Uint8Array): boolean {
+  if (buffer.length < 5) return false;
+  return (
+    buffer[0] === 0x25 && // %
+    buffer[1] === 0x50 && // P
+    buffer[2] === 0x44 && // D
+    buffer[3] === 0x46 && // F
+    buffer[4] === 0x2d // -
+  );
+}
+
 export function extToImageContentType(ext: string): string {
   if (ext === ".png") return "image/png";
   if (ext === ".webp") return "image/webp";

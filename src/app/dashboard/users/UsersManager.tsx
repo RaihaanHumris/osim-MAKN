@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Loader2, Pencil, Plus, Printer, Search, Trash2, X } from "lucide-react";
+import { Download, Loader2, Pencil, Plus, Printer, Search, Trash2, X } from "lucide-react";
 import type { Role } from "@prisma/client";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { ProfilePhotoUploader } from "@/components/ProfilePhotoUploader";
 import { useToast } from "@/components/ToastProvider";
+import { downloadCsv } from "@/lib/csv";
 import { getInitials, ROLE_LABEL } from "@/lib/format";
 
 export interface UserRow {
@@ -242,10 +243,43 @@ export function UsersManager({
             Atur akun admin, pengurus OSIM, serta penetapan jabatan (khusus Admin).
           </p>
         </div>
-        <button type="button" onClick={openCreate} className="btn-primary">
-          <Plus className="h-4 w-4" />
-          Tambah User
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/struktur-osim/cetak-massal${
+              filterPeriode !== "all" ? `?periode=${encodeURIComponent(filterPeriode)}` : ""
+            }`}
+            className="btn-secondary"
+          >
+            <Printer className="h-4 w-4" />
+            Cetak Massal
+          </Link>
+          <button
+            type="button"
+            onClick={() =>
+              downloadCsv(
+                `pengurus-osim-${filterPeriode === "all" ? "semua" : filterPeriode.replace("/", "-")}`,
+                ["Nama", "Username", "Kelas", "Periode", "Role", "Jabatan", "Bidang"],
+                filtered.map((it) => [
+                  it.nama,
+                  it.username,
+                  it.kelas ?? "",
+                  it.periode,
+                  ROLE_LABEL[it.role],
+                  it.jabatan?.nama_jabatan ?? "",
+                  it.jabatan?.bidang ?? "",
+                ])
+              )
+            }
+            className="btn-secondary"
+          >
+            <Download className="h-4 w-4" />
+            Export CSV
+          </button>
+          <button type="button" onClick={openCreate} className="btn-primary">
+            <Plus className="h-4 w-4" />
+            Tambah User
+          </button>
+        </div>
       </div>
 
       <div className="card-osim flex flex-col gap-3 p-4 sm:flex-row">

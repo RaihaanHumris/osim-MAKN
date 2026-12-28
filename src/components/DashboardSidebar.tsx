@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   Briefcase,
   CalendarDays,
+  FileText,
   Home,
   Images,
   LayoutDashboard,
@@ -14,6 +15,7 @@ import {
   MessageSquareText,
   UserCog,
   Users,
+  Wallet,
   X,
 } from "lucide-react";
 import type { SessionUser } from "@/lib/auth";
@@ -31,6 +33,8 @@ const SIDEBAR_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Ringkasan", icon: LayoutDashboard },
   { href: "/dashboard/kegiatan", label: "Kelola Kegiatan", icon: CalendarDays },
   { href: "/dashboard/galeri", label: "Kelola Galeri", icon: Images },
+  { href: "/dashboard/dokumen", label: "Dokumen & Juknis", icon: FileText },
+  { href: "/dashboard/kas", label: "Buku Kas", icon: Wallet },
   { href: "/dashboard/aspirasi", label: "Aspirasi Masuk", icon: MessageSquareText },
   { href: "/dashboard/jabatan", label: "Kelola Jabatan", icon: Briefcase, adminOnly: true },
   { href: "/dashboard/users", label: "Kelola Users", icon: Users, adminOnly: true },
@@ -38,9 +42,11 @@ const SIDEBAR_ITEMS: NavItem[] = [
 
 export function DashboardSidebar({
   user,
+  pendingAspirasiCount = 0,
   children,
 }: {
   user: SessionUser;
+  pendingAspirasiCount?: number;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -113,7 +119,12 @@ export function DashboardSidebar({
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
-              <span>{item.label}</span>
+              <span className="flex-1">{item.label}</span>
+              {item.href === "/dashboard/aspirasi" && pendingAspirasiCount > 0 && (
+                <span className="rounded-full bg-[#D97706] px-2 py-0.5 text-[11px] font-bold tabular-nums text-[#0F172A]">
+                  {pendingAspirasiCount}
+                </span>
+              )}
             </Link>
           );
         })}

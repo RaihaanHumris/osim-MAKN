@@ -1,23 +1,35 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Loader2, MessageSquareReply, Search, Trash2, X } from "lucide-react";
+import { Download, Loader2, MessageSquareReply, Search, Trash2, X } from "lucide-react";
 import type { Role, StatusAspirasi } from "@prisma/client";
 import { StatusAspirasiBadge } from "@/components/StatusBadges";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { useToast } from "@/components/ToastProvider";
+import { downloadCsv } from "@/lib/csv";
 import { formatDateTimeId } from "@/lib/format";
 
 export interface AspirasiAdminRow {
   id_aspirasi: number;
+  kode_lacak?: string | null;
+  nama_pengirim?: string | null;
+  kelas_pengirim?: string | null;
   judul: string;
   pesan: string;
   status: StatusAspirasi;
   tanggapan: string | null;
   tanggal_tanggapan: string | null;
   created_at: string;
-  pengirim: { id_user: number; nama: string; kelas: string | null; username: string };
+  pengirim: { id_user: number; nama: string; kelas: string | null; username: string } | null;
   penanggap: { id_user: number; nama: string; role: Role } | null;
+}
+
+function getPengirimNama(item: AspirasiAdminRow): string {
+  return item.pengirim?.nama ?? item.nama_pengirim ?? "Anonim";
+}
+
+function getPengirimKelas(item: AspirasiAdminRow): string | null {
+  return item.pengirim?.kelas ?? item.kelas_pengirim ?? null;
 }
 
 export function AspirasiManager({
@@ -47,7 +59,8 @@ export function AspirasiManager({
       if (
         q &&
         !item.judul.toLowerCase().includes(q) &&
-        !item.pengirim.nama.toLowerCase().includes(q) &&
+        !getPengirimNama(item).toLowerCase().includes(q) &&
+        !(item.kode_lacak ?? "").toLowerCase().includes(q) &&
         !item.pesan.toLowerCase().includes(q)
       ) {
         return false;
@@ -111,11 +124,37 @@ export function AspirasiManager({
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="font-heading text-2xl font-bold text-slate-900">Aspirasi Masuk</h1>
-        <p className="text-sm text-slate-600">
-          Tinjau, ubah status, dan berikan tanggapan resmi atas aspirasi yang dikirim siswa.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-heading text-2xl font-bold text-slate-900">Aspirasi Masuk</h1>
+          <p className="text-sm text-slate-600">
+            Tinjau, ubah status, dan berikan tanggapan resmi atas aspirasi yang dikirim siswa.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() =>
+            downloadCsv(
+              "aspirasi-osim",
+              ["Kode Lacak", "Judul", "Pesan", "Pengirim", "Kelas", "Status", "Tanggapan", "Penanggap", "Tanggal Masuk"],
+              filtered.map((it) => [
+                it.kode_lacak ?? "",
+                it.judul,
+                it.pesan,
+                getPengirimNama(it),
+                getPengirimKelas(it) ?? "",
+                it.status,
+                it.tanggapan ?? "",
+                it.penanggap?.nama ?? "",
+                formatDateTimeId(it.created_at),
+              ])
+            )
+          }
+          className="btn-secondary"
+        >
+          <Download className="h-4 w-4" />
+          Export CSV
+        </button>
       </div>
 
       <div className="card-osim flex flex-col gap-3 p-4 sm:flex-row">
@@ -165,13 +204,18 @@ export function AspirasiManager({
                 filtered.map((item) => (
                   <tr key={item.id_aspirasi} className="hover:bg-slate-50/70">
                     <td className="max-w-xs px-4 py-3">
+                      {item.kode_lacak && (
+                        <span className="mb-0.5 inline-block rounded bg-[#ECFDF5] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#065F46]">
+                          {item.kode_lacak}
+                        </span>
+                      )}
                       <p className="line-clamp-1 font-medium text-slate-900">{item.judul}</p>
                       <p className="line-clamp-1 text-xs text-slate-500">{item.pesan}</p>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3">
-                      <p className="font-medium text-slate-800">{item.pengirim.nama}</p>
+                      <p className="font-medium text-slate-800">{getPengirimNama(item)}</p>
                       <p className="text-xs text-slate-500">
-                        {item.pengirim.kelas || "-"} • {formatDateTimeId(item.created_at)}
+                        {getPengirimKelas(item) || "-"} • {formatDateTimeId(item.created_at)}
                       </p>
                     </td>
                     <td className="px-4 py-3">
@@ -240,8 +284,8 @@ export function AspirasiManager({
                 <StatusAspirasiBadge status={activeItem.status} />
               </div>
               <p className="mt-1 text-xs text-slate-500">
-                Oleh {activeItem.pengirim.nama}{" "}
-                {activeItem.pengirim.kelas ? `(${activeItem.pengirim.kelas})` : ""} •{" "}
+                Oleh {getPengirimNama(activeItem)}{" "}
+                {getPengirimKelas(activeItem) ? `(${getPengirimKelas(activeItem)})` : ""} •{" "}
                 {formatDateTimeId(activeItem.created_at)}
               </p>
               <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700">

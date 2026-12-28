@@ -196,10 +196,24 @@ export function MemberCardPrint({ member }: { member: MemberCardData }) {
                   </ol>
                 </div>
 
-                <div className="border-t border-dashed border-[#CBD5E1] pt-2">
-                  <p className="text-[7.5px] text-[#64748B]">Mengetahui,</p>
-                  <div className="h-8" />
-                  <p className="text-[8px] font-bold text-[#0F172A]">Pembina OSIM MAKN Ende</p>
+                <div className="flex flex-col items-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=140x140&margin=4&data=${encodeURIComponent(
+                      `https://osim-makn.vercel.app/struktur-osim/${member.id_user}`
+                    )}`}
+                    alt={`QR verifikasi ${member.nama}`}
+                    className="h-14 w-14 rounded-md border border-[#E2E8F0] bg-white p-0.5"
+                  />
+                  <p className="mt-1 text-[6.5px] font-semibold uppercase tracking-wide text-[#065F46]">
+                    Scan Verifikasi Pengurus
+                  </p>
+                </div>
+
+                <div className="border-t border-dashed border-[#CBD5E1] pt-1.5">
+                  <p className="text-[7px] text-[#64748B]">Mengetahui,</p>
+                  <div className="h-6" />
+                  <p className="text-[7.5px] font-bold text-[#0F172A]">Pembina OSIM MAKN Ende</p>
                 </div>
               </div>
 

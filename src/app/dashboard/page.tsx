@@ -54,6 +54,7 @@ export default async function DashboardOverviewPage() {
         status: true,
         created_at: true,
         pengirim: { select: { nama: true, kelas: true } },
+        nama_pengirim: true,
       },
     }),
   ]);
@@ -228,7 +229,7 @@ export default async function DashboardOverviewPage() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-[#0F172A]">{item.judul}</p>
                     <p className="text-xs text-[#64748B] tabular-nums">
-                      {item.pengirim.nama} • {formatDateTimeId(item.created_at)}
+                      {item.pengirim?.nama ?? item.nama_pengirim ?? "Anonim"} • {formatDateTimeId(item.created_at)}
                     </p>
                   </div>
                   <StatusAspirasiBadge status={item.status} />

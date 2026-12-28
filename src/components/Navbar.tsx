@@ -22,6 +22,7 @@ const NAV_LINKS = [
   { href: "/struktur-osim", label: "Struktur OSIM" },
   { href: "/kegiatan", label: "Kegiatan" },
   { href: "/galeri", label: "Galeri" },
+  { href: "/dokumen", label: "Dokumen" },
 ];
 
 export function Navbar({ user }: { user: SessionUser | null }) {

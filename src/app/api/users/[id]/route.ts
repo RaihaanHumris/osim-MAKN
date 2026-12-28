@@ -93,12 +93,20 @@ export async function DELETE(
         return { notFound: true as const, fotoProfil: null as string | null };
       }
 
-      // Alihkan kepemilikan kegiatan & galeri ke admin yang menghapus agar penghapusan tidak terblokir onDelete: Restrict
+      // Alihkan kepemilikan kegiatan, galeri, dokumen, dan kas ke admin yang menghapus agar tidak terblokir onDelete: Restrict
       await tx.kegiatan.updateMany({
         where: { id_user: id },
         data: { id_user: auth.user.id_user },
       });
       await tx.galeri.updateMany({
+        where: { id_user: id },
+        data: { id_user: auth.user.id_user },
+      });
+      await tx.dokumen.updateMany({
+        where: { id_user: id },
+        data: { id_user: auth.user.id_user },
+      });
+      await tx.kasTransaksi.updateMany({
         where: { id_user: id },
         data: { id_user: auth.user.id_user },
       });

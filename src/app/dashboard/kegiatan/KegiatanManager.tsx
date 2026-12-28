@@ -1,12 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Loader2, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { Download, Loader2, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import type { KategoriKegiatan, Role, StatusKegiatan } from "@prisma/client";
 import { KategoriBadge, StatusKegiatanBadge } from "@/components/StatusBadges";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { ImageField } from "@/components/ImageField";
 import { useToast } from "@/components/ToastProvider";
+import { downloadCsv } from "@/lib/csv";
 import { formatDateId, toDateInputValue } from "@/lib/format";
 
 export interface KegiatanRow {
@@ -173,10 +174,34 @@ export function KegiatanManager({
             Buat, ubah, dan atur publikasi agenda publik maupun internal OSIM.
           </p>
         </div>
-        <button type="button" onClick={openCreate} className="btn-primary">
-          <Plus className="h-4 w-4" />
-          Tambah Kegiatan
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              downloadCsv(
+                "kegiatan-osim",
+                ["Judul", "Tanggal", "Lokasi", "Kategori", "Status", "Penulis", "Jumlah Foto"],
+                filtered.map((it) => [
+                  it.judul,
+                  toDateInputValue(it.tanggal_kegiatan),
+                  it.lokasi,
+                  it.kategori_kegiatan,
+                  it.status,
+                  it.user.nama,
+                  it._count.galeri,
+                ])
+              )
+            }
+            className="btn-secondary"
+          >
+            <Download className="h-4 w-4" />
+            Export CSV
+          </button>
+          <button type="button" onClick={openCreate} className="btn-primary">
+            <Plus className="h-4 w-4" />
+            Tambah Kegiatan
+          </button>
+        </div>
       </div>
 
       {/* Filters */}

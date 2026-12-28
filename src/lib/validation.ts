@@ -107,6 +107,26 @@ export const aspirasiCreateSchema = z.object({
   pesan: z.string().trim().min(10, "Pesan aspirasi minimal 10 karakter.").max(5000),
 });
 
+export const aspirasiPublikSchema = z.object({
+  nama_pengirim: z.string().trim().max(100).optional().nullable(),
+  kelas_pengirim: z.string().trim().max(30).optional().nullable(),
+  judul: z.string().trim().min(3, "Judul aspirasi minimal 3 karakter.").max(150),
+  pesan: z.string().trim().min(10, "Pesan aspirasi minimal 10 karakter.").max(5000),
+  website: z.string().optional(), // honeypot anti-spam
+});
+
+export const kasCreateSchema = z.object({
+  jenis: z.enum(["masuk", "keluar"]),
+  tanggal: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal harus YYYY-MM-DD."),
+  keterangan: z.string().trim().min(3, "Keterangan minimal 3 karakter.").max(200),
+  kategori: z.string().trim().min(2, "Kategori wajib diisi.").max(80),
+  nominal: z.coerce
+    .number()
+    .int("Nominal harus berupa angka bulat.")
+    .positive("Nominal harus lebih dari 0.")
+    .max(1000000000, "Nominal terlalu besar."),
+});
+
 export const aspirasiRespondSchema = z.object({
   status: z.enum(["menunggu", "diproses", "selesai", "ditolak"]),
   tanggapan: z.string().trim().min(3, "Tanggapan minimal 3 karakter.").max(5000),

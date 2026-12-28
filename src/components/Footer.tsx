@@ -72,6 +72,14 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/dokumen"
+                  className="transition-colors duration-150 hover:text-[#F8FAFC]"
+                >
+                  Dokumen &amp; Juknis
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/aspirasi"
                   className="transition-colors duration-150 hover:text-[#F8FAFC]"
                 >

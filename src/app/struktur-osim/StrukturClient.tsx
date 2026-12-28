@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ArrowRight, GraduationCap, History, Users } from "lucide-react";
+import { ArrowRight, GraduationCap, History, Printer, Users } from "lucide-react";
 import { getInitials } from "@/lib/format";
 import { EmptyState } from "@/components/EmptyState";
 
@@ -109,7 +109,7 @@ export function StrukturClient({
           ))}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <History className="h-4 w-4 text-[#065F46]" aria-hidden="true" />
           <label htmlFor="select-periode" className="text-xs font-semibold text-[#475569]">
             Periode
@@ -126,6 +126,14 @@ export function StrukturClient({
               </option>
             ))}
           </select>
+          <Link
+            href={`/struktur-osim/cetak-massal?periode=${encodeURIComponent(selectedPeriode)}`}
+            className="btn-secondary px-3 py-1.5 text-xs"
+            title="Cetak semua kartu anggota periode ini"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            <span>Cetak Semua</span>
+          </Link>
         </div>
       </div>
 
