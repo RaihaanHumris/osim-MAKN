@@ -19,6 +19,31 @@ export interface UserRow {
   jabatan: { id_jabatan: number; nama_jabatan: string; bidang: string } | null;
 }
 
+const BIDANG_ORDER = [
+  "bph",
+  "sekbid pendidikan",
+  "sekbid keamanan",
+  "sekbid keagamaan",
+  "sekbid humas",
+  "sekbid olahraga",
+];
+
+function getBidangRank(bidang: string): number {
+  const idx = BIDANG_ORDER.indexOf(bidang.trim().toLowerCase());
+  return idx === -1 ? BIDANG_ORDER.length : idx;
+}
+
+function getJabatanRank(nama: string): number {
+  const lower = nama.trim().toLowerCase();
+  if (lower.startsWith("ketua")) return 0;
+  if (lower.startsWith("wakil")) return 1;
+  if (lower.startsWith("sekretaris")) return 2;
+  if (lower.startsWith("bendahara")) return 3;
+  if (lower.startsWith("koordinator")) return 4;
+  if (lower.startsWith("anggota")) return 5;
+  return 6;
+}
+
 interface JabatanOption {
   id_jabatan: number;
   nama_jabatan: string;
@@ -53,6 +78,29 @@ export function UsersManager({
 
   const [deleteTarget, setDeleteTarget] = useState<UserRow | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  const groupedJabatan = useMemo(() => {
+    const map = new Map<string, JabatanOption[]>();
+    for (const jab of jabatanList) {
+      const list = map.get(jab.bidang) ?? [];
+      list.push(jab);
+      map.set(jab.bidang, list);
+    }
+    return Array.from(map.entries())
+      .sort(([a], [b]) => {
+        const rankDiff = getBidangRank(a) - getBidangRank(b);
+        if (rankDiff !== 0) return rankDiff;
+        return a.localeCompare(b, "id");
+      })
+      .map(([bidang, list]) => [
+        bidang,
+        [...list].sort((a, b) => {
+          const rankDiff = getJabatanRank(a.nama_jabatan) - getJabatanRank(b.nama_jabatan);
+          if (rankDiff !== 0) return rankDiff;
+          return a.nama_jabatan.localeCompare(b.nama_jabatan, "id");
+        }),
+      ] as const);
+  }, [jabatanList]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -423,16 +471,24 @@ export function UsersManager({
                     className="input-osim"
                     disabled={role === "siswa"}
                   >
-                    <option value="">Tidak ada jabatan</option>
-                    {jabatanList.map((jab) => (
-                      <option key={jab.id_jabatan} value={String(jab.id_jabatan)}>
-                        {jab.nama_jabatan} ({jab.bidang})
-                      </option>
+                    <option value="">— Tanpa jabatan —</option>
+                    {groupedJabatan.map(([bidang, list]) => (
+                      <optgroup key={bidang} label={bidang}>
+                        {list.map((jab) => (
+                          <option key={jab.id_jabatan} value={String(jab.id_jabatan)}>
+                            {jab.nama_jabatan}
+                          </option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
-                  {jabatanList.length === 0 && (
+                  {jabatanList.length === 0 ? (
                     <p className="mt-1 text-xs text-amber-700">
                       Belum ada data jabatan. Tambahkan dulu di menu Kelola Jabatan.
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-[11px] text-slate-500">
+                      Dikelompokkan per bidang (Koordinator &amp; Anggota).
                     </p>
                   )}
                 </div>

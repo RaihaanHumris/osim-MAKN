@@ -40,9 +40,19 @@ async function main() {
       deskripsi: "Mengembangkan kegiatan literasi, diskusi akademik, lomba keilmuan, dan bimbingan belajar siswa.",
     },
     {
+      nama_jabatan: "Anggota Pendidikan",
+      bidang: "Sekbid Pendidikan",
+      deskripsi: "Membantu pelaksanaan program literasi, diskusi akademik, dan kegiatan keilmuan siswa.",
+    },
+    {
       nama_jabatan: "Koordinator Keamanan",
       bidang: "Sekbid Keamanan",
       deskripsi: "Menjaga ketertiban, kedisiplinan, serta mendukung keamanan pelaksanaan seluruh kegiatan madrasah.",
+    },
+    {
+      nama_jabatan: "Anggota Keamanan",
+      bidang: "Sekbid Keamanan",
+      deskripsi: "Membantu menjaga ketertiban, kedisiplinan, dan kelancaran keamanan selama kegiatan madrasah.",
     },
     {
       nama_jabatan: "Koordinator Keagamaan",
@@ -50,14 +60,29 @@ async function main() {
       deskripsi: "Menyelenggarakan peringatan hari besar Islam, kajian rutin, dan pembinaan ibadah siswa.",
     },
     {
+      nama_jabatan: "Anggota Keagamaan",
+      bidang: "Sekbid Keagamaan",
+      deskripsi: "Membantu pelaksanaan peringatan hari besar Islam, kajian rutin, dan pembinaan ibadah siswa.",
+    },
+    {
       nama_jabatan: "Koordinator Humas",
       bidang: "Sekbid Humas",
       deskripsi: "Mengelola dokumentasi, publikasi media sosial, website OSIM, dan informasi sekolah.",
     },
     {
+      nama_jabatan: "Anggota Humas",
+      bidang: "Sekbid Humas",
+      deskripsi: "Membantu dokumentasi, pengelolaan media sosial, dan penyebaran informasi kegiatan OSIM.",
+    },
+    {
       nama_jabatan: "Koordinator Olahraga",
       bidang: "Sekbid Olahraga",
       deskripsi: "Mengoordinasikan class meeting, kegiatan olahraga rutin, dan pengembangan minat bakat atletik siswa.",
+    },
+    {
+      nama_jabatan: "Anggota Olahraga",
+      bidang: "Sekbid Olahraga",
+      deskripsi: "Membantu penyelenggaraan class meeting, latihan olahraga rutin, dan lomba minat bakat.",
     },
   ];
 

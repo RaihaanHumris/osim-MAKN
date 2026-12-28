@@ -211,6 +211,7 @@ export function JabatanManager({ initialItems }: { initialItems: JabatanRow[] })
                 <label className="mb-1.5 block text-sm font-medium text-slate-700">Bidang</label>
                 <input
                   type="text"
+                  list="bidang-osim-options"
                   value={bidang}
                   onChange={(e) => setBidang(e.target.value)}
                   placeholder="Contoh: BPH, Sekbid Pendidikan, Sekbid Humas"
@@ -218,6 +219,14 @@ export function JabatanManager({ initialItems }: { initialItems: JabatanRow[] })
                   maxLength={100}
                   required
                 />
+                <datalist id="bidang-osim-options">
+                  <option value="BPH" />
+                  <option value="Sekbid Pendidikan" />
+                  <option value="Sekbid Keamanan" />
+                  <option value="Sekbid Keagamaan" />
+                  <option value="Sekbid Humas" />
+                  <option value="Sekbid Olahraga" />
+                </datalist>
               </div>
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-slate-700">
