@@ -141,14 +141,6 @@ export function LoginForm() {
           <p className="mt-5 text-center text-xs text-[#64748B]">
             Belum punya akun? Hubungi Admin/Pembina OSIM MAKN Ende.
           </p>
-
-          <div className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs text-[#475569]">
-            <p className="font-semibold text-[#0F172A]">Akun uji coba (setelah seed):</p>
-            <p className="mt-1">
-              Admin: <code>admin</code> / <code>admin123</code> • Pengurus: <code>ketua_osim</code> /{" "}
-              <code>osim123</code>
-            </p>
-          </div>
         </div>
       </div>
 
