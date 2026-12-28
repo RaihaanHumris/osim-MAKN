@@ -17,10 +17,28 @@ export interface PengurusItem {
   };
 }
 
+const BIDANG_ORDER = [
+  "bph",
+  "sekbid pendidikan",
+  "sekbid keamanan",
+  "sekbid keagamaan",
+  "sekbid humas",
+  "sekbid olahraga",
+];
+
+function getBidangRank(bidang: string): number {
+  const idx = BIDANG_ORDER.indexOf(bidang.trim().toLowerCase());
+  return idx === -1 ? BIDANG_ORDER.length : idx;
+}
+
 export function StrukturClient({ members }: { members: PengurusItem[] }) {
   const bidangList = useMemo(() => {
     const unique = Array.from(new Set(members.map((m) => m.jabatan.bidang)));
-    return unique;
+    return unique.sort((a, b) => {
+      const rankDiff = getBidangRank(a) - getBidangRank(b);
+      if (rankDiff !== 0) return rankDiff;
+      return a.localeCompare(b, "id");
+    });
   }, [members]);
 
   const [selectedBidang, setSelectedBidang] = useState<string>("Semua");
@@ -38,7 +56,11 @@ export function StrukturClient({ members }: { members: PengurusItem[] }) {
       list.push(item);
       map.set(item.jabatan.bidang, list);
     }
-    return Array.from(map.entries());
+    return Array.from(map.entries()).sort(([a], [b]) => {
+      const rankDiff = getBidangRank(a) - getBidangRank(b);
+      if (rankDiff !== 0) return rankDiff;
+      return a.localeCompare(b, "id");
+    });
   }, [filtered]);
 
   return (
@@ -69,13 +91,21 @@ export function StrukturClient({ members }: { members: PengurusItem[] }) {
             description="Data struktur kepengurusan OSIM belum ditambahkan oleh admin."
           />
         ) : (
-          grouped.map(([bidang, list]) => (
+          grouped.map(([bidang, list]) => {
+            const isBph = bidang.trim().toLowerCase() === "bph";
+            return (
             <section key={bidang}>
-              <div className="mb-4 flex items-center gap-2.5 border-b border-[#E2E8F0] pb-3">
-                <span className="h-5 w-1.5 rounded-full bg-[#065F46]" />
+              <div className="mb-4 flex flex-wrap items-center gap-2.5 border-b border-[#E2E8F0] pb-3">
+                <span
+                  className={`h-5 w-1.5 rounded-full ${isBph ? "bg-[#D97706]" : "bg-[#065F46]"}`}
+                />
                 <h2 className="font-heading text-xl font-bold text-[#0F172A]">{bidang}</h2>
-                <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-xs font-semibold text-[#065F46] tabular-nums">
-                  {list.length} anggota
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
+                    isBph ? "bg-[#FEF3C7] text-[#92400E]" : "bg-[#ECFDF5] text-[#065F46]"
+                  }`}
+                >
+                  {isBph ? "Pengurus Inti" : "Seksi Bidang"} • {list.length} anggota
                 </span>
               </div>
 
@@ -137,7 +167,8 @@ export function StrukturClient({ members }: { members: PengurusItem[] }) {
                 })}
               </div>
             </section>
-          ))
+            );
+          })
         )}
       </div>
     </div>

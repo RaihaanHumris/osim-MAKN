@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   MessageSquareText,
+  UserCog,
   Users,
   X,
 } from "lucide-react";
@@ -118,6 +119,19 @@ export function DashboardSidebar({
         })}
 
         <div className="my-3 border-t border-[#E2E8F0]" />
+
+        <Link
+          href="/profil"
+          onClick={() => setOpen(false)}
+          className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors duration-150 ${
+            isActive("/profil")
+              ? "bg-[#ECFDF5] text-[#065F46]"
+              : "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+          }`}
+        >
+          <UserCog className="h-4 w-4 shrink-0" />
+          <span>Profil &amp; Password</span>
+        </Link>
 
         <Link
           href="/"

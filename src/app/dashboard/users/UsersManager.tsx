@@ -34,6 +34,7 @@ export function UsersManager({
 }) {
   const { showToast } = useToast();
   const [items, setItems] = useState<UserRow[]>(initialItems);
+  const [jabatanList, setJabatanList] = useState<JabatanOption[]>(jabatanOptions);
   const [query, setQuery] = useState("");
   const [filterRole, setFilterRole] = useState("all");
 
@@ -66,6 +67,19 @@ export function UsersManager({
     });
   }, [items, query, filterRole]);
 
+  async function refreshJabatanOptions() {
+    try {
+      const res = await fetch("/api/jabatan", { cache: "no-store" });
+      if (!res.ok) return;
+      const json = await res.json();
+      if (Array.isArray(json.data)) {
+        setJabatanList(json.data);
+      }
+    } catch {
+      // gunakan data jabatan awal jika refresh gagal
+    }
+  }
+
   function openCreate() {
     setEditingId(null);
     setNama("");
@@ -75,6 +89,7 @@ export function UsersManager({
     setRole("pengurus");
     setIdJabatan("");
     setModalOpen(true);
+    void refreshJabatanOptions();
   }
 
   function openEdit(item: UserRow) {
@@ -86,6 +101,7 @@ export function UsersManager({
     setRole(item.role === "siswa" ? "pengurus" : item.role);
     setIdJabatan(item.id_jabatan ? String(item.id_jabatan) : "");
     setModalOpen(true);
+    void refreshJabatanOptions();
   }
 
   async function handleSave(e: React.FormEvent) {
@@ -153,7 +169,7 @@ export function UsersManager({
         <div>
           <h1 className="font-heading text-2xl font-bold text-slate-900">Kelola Users</h1>
           <p className="text-sm text-slate-600">
-            Atur akun admin, pengurus OSIM, siswa, serta penetapan jabatan (khusus Admin).
+            Atur akun admin, pengurus OSIM, serta penetapan jabatan (khusus Admin).
           </p>
         </div>
         <button type="button" onClick={openCreate} className="btn-primary">
@@ -265,8 +281,8 @@ export function UsersManager({
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4">
+          <div className="relative my-auto w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-xl font-semibold text-slate-900">
                 {editingId ? "Edit Pengguna" : "Tambah Pengguna Baru"}
@@ -363,12 +379,17 @@ export function UsersManager({
                     disabled={role === "siswa"}
                   >
                     <option value="">Tidak ada jabatan</option>
-                    {jabatanOptions.map((jab) => (
+                    {jabatanList.map((jab) => (
                       <option key={jab.id_jabatan} value={String(jab.id_jabatan)}>
                         {jab.nama_jabatan} ({jab.bidang})
                       </option>
                     ))}
                   </select>
+                  {jabatanList.length === 0 && (
+                    <p className="mt-1 text-xs text-amber-700">
+                      Belum ada data jabatan. Tambahkan dulu di menu Kelola Jabatan.
+                    </p>
+                  )}
                 </div>
               </div>
 
