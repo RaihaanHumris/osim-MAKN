@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Loader2, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { Loader2, Pencil, Plus, Printer, Search, Trash2, X } from "lucide-react";
 import type { Role } from "@prisma/client";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { ProfilePhotoUploader } from "@/components/ProfilePhotoUploader";
@@ -356,6 +357,15 @@ export function UsersManager({
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1.5">
+                        {item.jabatan && (
+                          <Link
+                            href={`/struktur-osim/${item.id_user}/kartu`}
+                            className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-amber-50 hover:text-[#92400E]"
+                            title="Cetak Kartu Anggota"
+                          >
+                            <Printer className="h-4 w-4" />
+                          </Link>
+                        )}
                         <button
                           type="button"
                           onClick={() => openEdit(item)}

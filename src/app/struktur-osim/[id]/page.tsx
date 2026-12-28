@@ -6,6 +6,7 @@ import {
   CalendarDays,
   ChevronRight,
   GraduationCap,
+  Printer,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { parsePositiveInt } from "@/lib/auth-rules";
@@ -83,41 +84,70 @@ export default async function DetailAnggotaOsimPage({
             <span className="font-semibold text-[#0F172A]">detail anggota osim</span>
           </nav>
 
-          <Link
-            href={backHref}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#475569] transition-colors hover:text-[#065F46]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Kembali</span>
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <Link
+              href={`/struktur-osim/${member.id_user}/kartu`}
+              className="btn-primary px-4 py-2 text-xs"
+            >
+              <Printer className="h-4 w-4" />
+              <span>Cetak Kartu Anggota</span>
+            </Link>
+            <Link
+              href={backHref}
+              className="btn-secondary px-3.5 py-2 text-xs"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Kembali</span>
+            </Link>
+          </div>
         </div>
 
         {/* Kartu Profil Utama */}
         <article className="mt-6 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-sm">
-          <div
-            className={`h-28 w-full sm:h-36 ${
-              isBph
-                ? "bg-gradient-to-r from-[#065F46] via-[#047857] to-[#D97706]"
-                : "bg-gradient-to-r from-[#065F46] to-[#10B981]"
-            }`}
-          />
+          {/* Banner Slate gelap netral + motif geometris Islami agar serasi dengan pasfoto merah/biru */}
+          <div className="relative h-28 w-full overflow-hidden bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#0F172A] sm:h-32">
+            <svg
+              className="pointer-events-none absolute inset-0 h-full w-full text-white opacity-[0.07]"
+              viewBox="0 0 400 120"
+              preserveAspectRatio="xMidYMid slice"
+              fill="none"
+              aria-hidden="true"
+            >
+              <pattern id="islamic-geo-profile" width="36" height="36" patternUnits="userSpaceOnUse">
+                <path
+                  d="M18 0L22.5 13.5L36 18L22.5 22.5L18 36L13.5 22.5L0 18L13.5 13.5Z"
+                  stroke="currentColor"
+                  strokeWidth="0.9"
+                />
+                <circle cx="18" cy="18" r="5" stroke="currentColor" strokeWidth="0.6" />
+              </pattern>
+              <rect width="400" height="120" fill="url(#islamic-geo-profile)" />
+            </svg>
+            <div
+              className={`absolute inset-x-0 bottom-0 h-1 ${
+                isBph
+                  ? "bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#D97706]"
+                  : "bg-gradient-to-r from-[#065F46] via-[#10B981] to-[#065F46]"
+              }`}
+            />
+          </div>
 
           <div className="px-6 pb-8 sm:px-10 sm:pb-10">
-            <div className="-mt-16 flex flex-col gap-5 sm:-mt-20 sm:flex-row sm:items-end sm:gap-6">
-              <div className="flex h-32 w-32 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-[#ECFDF5] font-heading text-4xl font-bold text-[#065F46] shadow-lg sm:h-40 sm:w-40">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
+              <div className="relative z-10 -mt-16 flex h-32 w-32 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-[#ECFDF5] font-heading text-4xl font-bold text-[#065F46] shadow-lg sm:-mt-20 sm:h-40 sm:w-40">
                 {member.foto_profil ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={member.foto_profil}
                     alt={`Foto ${member.nama}`}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover object-top"
                   />
                 ) : (
                   getInitials(member.nama)
                 )}
               </div>
 
-              <div className="min-w-0 pb-1">
+              <div className="min-w-0 pt-1 sm:pt-4">
                 <span className="badge-pill px-3 py-0.5 text-xs">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" aria-hidden="true" />
                   {isBph ? "Pengurus Inti" : "Seksi Bidang"} • Periode {member.periode}

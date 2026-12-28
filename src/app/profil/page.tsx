@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Printer } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { ROLE_LABEL } from "@/lib/format";
 import { PublicShell } from "@/components/PublicShell";
@@ -47,6 +49,17 @@ export default async function ProfilPage() {
                   </span>
                 )}
               </div>
+              {user.jabatan && (
+                <div className="mt-4">
+                  <Link
+                    href={`/struktur-osim/${user.id_user}/kartu`}
+                    className="btn-outline-brand px-4 py-2 text-xs"
+                  >
+                    <Printer className="h-4 w-4" />
+                    <span>Cetak Kartu Anggota</span>
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
 
