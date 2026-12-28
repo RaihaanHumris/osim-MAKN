@@ -3,12 +3,17 @@ import {
   ArrowRight,
   Award,
   BadgeCheck,
+  BookOpen,
   CalendarCheck2,
   CalendarDays,
   Images,
+  Megaphone,
   MessageSquareText,
+  MoonStar,
   Send,
+  ShieldCheck,
   Sparkles,
+  Trophy,
   Users,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -25,6 +30,39 @@ const HERO_MAIN_PHOTO =
 
 const HERO_INSET_PHOTO =
   "https://lh3.googleusercontent.com/aida/ALJJyrCfopjs5TLHhSIrBh9lWAeleuT1JVbohuOQUlU85i5jgOIj2eZ0MiGsXwvdZfXMsHSAD4ptsVO2VX_bAsRZ5M9AsffcAbv9K44UsbM2_CjnPZj1dXLR6LZqR8rImLgNkWPfpqhWcapOvzjQWONXaT2JQSbgSsBREdsliS8xueguXrE4PcihvvxpzP2Q32M_JzlkybVHMX1rtCN1zpgHuyqTgxSYyKL3zViu46wh0BVpY72Z9P-l1znJ";
+
+const SEKBID_LIST = [
+  {
+    nama: "Pendidikan",
+    ringkas: "Literasi, diskusi akademik, dan pengembangan keilmuan siswa.",
+    icon: BookOpen,
+    accent: "bg-[#ECFDF5] text-[#065F46]",
+  },
+  {
+    nama: "Keamanan",
+    ringkas: "Ketertiban, kedisiplinan, dan dukungan keamanan kegiatan.",
+    icon: ShieldCheck,
+    accent: "bg-[#FEF3C7] text-[#92400E]",
+  },
+  {
+    nama: "Keagamaan",
+    ringkas: "Pembinaan ibadah, kajian rutin, dan peringatan hari besar Islam.",
+    icon: MoonStar,
+    accent: "bg-[#ECFDF5] text-[#065F46]",
+  },
+  {
+    nama: "Humas",
+    ringkas: "Dokumentasi, publikasi informasi resmi, dan media sosial OSIM.",
+    icon: Megaphone,
+    accent: "bg-[#FEF3C7] text-[#92400E]",
+  },
+  {
+    nama: "Olahraga",
+    ringkas: "Class meeting, kegiatan kebugaran, dan pengembangan bakat atletik.",
+    icon: Trophy,
+    accent: "bg-[#ECFDF5] text-[#065F46]",
+  },
+];
 
 function makeExcerpt(text: string, maxLen = 140): string {
   const clean = text.replace(/\s+/g, " ").trim();
@@ -127,8 +165,11 @@ export default async function HomePage() {
 
   return (
     <PublicShell>
-      {/* 1. Hero Section (Split Layout + Subtle Islamic Geometric Accent) */}
-      <section id="beranda" className="relative overflow-hidden py-14 sm:py-20 lg:py-24">
+      {/* 1. Hero Section (Soft Emerald Gradient + Split Layout + Subtle Islamic Geometric Accent) */}
+      <section
+        id="beranda"
+        className="relative overflow-hidden bg-gradient-to-b from-[#ECFDF5]/70 via-[#F8FAFC] to-[#F8FAFC] py-14 sm:py-20 lg:py-24"
+      >
         <svg
           className="pointer-events-none absolute right-0 top-0 h-96 w-96 text-[#065F46] opacity-5"
           viewBox="0 0 200 200"
@@ -197,29 +238,34 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Floating Stat Card 1: Kegiatan Publik */}
-            <div className="mt-4 flex items-center gap-3.5 rounded-xl border border-[#E2E8F0] bg-white px-5 py-3.5 shadow-lg sm:absolute sm:-bottom-5 sm:left-6 sm:mt-0">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#ECFDF5] text-[#065F46]">
-                <CalendarCheck2 className="h-5 w-5" />
+            {/* Floating Stat Cards: 2-column grid on mobile, floating on desktop */}
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-0 sm:block">
+              <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-3 shadow-md transition-transform duration-200 hover:-translate-y-0.5 sm:absolute sm:-bottom-5 sm:left-6 sm:gap-3.5 sm:px-5 sm:py-3.5 sm:shadow-lg">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#ECFDF5] text-[#065F46] sm:h-10 sm:w-10">
+                  <CalendarCheck2 className="h-4 w-4 sm:h-5 sm:w-5" />
+                </div>
+                <div className="flex min-w-0 flex-col">
+                  <span className="truncate font-heading text-sm font-semibold leading-tight text-[#0F172A] tabular-nums sm:text-lg">
+                    {totalKegiatanPublik} Kegiatan
+                  </span>
+                  <span className="truncate text-[11px] font-medium text-[#64748B] sm:text-xs">
+                    Inovasi &amp; Keagamaan
+                  </span>
+                </div>
               </div>
-              <div className="flex flex-col">
-                <span className="font-heading text-lg font-semibold leading-tight text-[#0F172A] tabular-nums">
-                  {totalKegiatanPublik} Program &amp; Kegiatan
-                </span>
-                <span className="text-xs font-medium text-[#64748B]">Inovasi &amp; Keagamaan</span>
-              </div>
-            </div>
 
-            {/* Floating Stat Card 2: Bidang Kepengurusan */}
-            <div className="mt-3 flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 shadow-lg sm:absolute sm:-left-4 sm:top-6 sm:mt-0">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#92400E]">
-                <Users className="h-5 w-5" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-heading text-sm font-semibold leading-tight text-[#0F172A] tabular-nums">
-                  {totalBidang} Seksi Bidang
-                </span>
-                <span className="text-xs font-medium text-[#64748B]">Aktif &amp; Terstruktur</span>
+              <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-3 shadow-md transition-transform duration-200 hover:-translate-y-0.5 sm:absolute sm:-left-4 sm:top-6 sm:px-4 sm:shadow-lg">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#92400E]">
+                  <Users className="h-4 w-4 sm:h-5 sm:w-5" />
+                </div>
+                <div className="flex min-w-0 flex-col">
+                  <span className="truncate font-heading text-sm font-semibold leading-tight text-[#0F172A] tabular-nums">
+                    {totalBidang} Seksi Bidang
+                  </span>
+                  <span className="truncate text-[11px] font-medium text-[#64748B] sm:text-xs">
+                    Aktif &amp; Terstruktur
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -229,25 +275,25 @@ export default async function HomePage() {
       {/* 2. Quick Stats / Highlights Bar */}
       <section aria-label="Statistik Singkat OSIM MAKN Ende" className="pb-14 sm:pb-20">
         <div className="container-osim">
-          <div className="grid grid-cols-2 divide-y divide-[#E2E8F0] rounded-xl border border-[#E2E8F0] bg-white shadow-sm lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-            <div className="flex items-center gap-4 p-5 sm:p-6">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#065F46]">
-                <Award className="h-6 w-6" />
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#E2E8F0] lg:rounded-xl lg:border lg:border-[#E2E8F0] lg:bg-white lg:shadow-sm">
+            <div className="flex items-center gap-3.5 rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-sm sm:gap-4 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-6 lg:shadow-none">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#065F46] sm:h-12 sm:w-12">
+                <Award className="h-5 w-5 sm:h-6 sm:w-6" />
               </div>
               <div className="flex flex-col">
-                <span className="font-heading text-2xl font-bold text-[#0F172A] tabular-nums">
+                <span className="font-heading text-xl font-bold text-[#0F172A] tabular-nums sm:text-2xl">
                   {totalPengurus}
                 </span>
                 <span className="text-xs font-medium text-[#475569] sm:text-sm">Total Pengurus</span>
               </div>
             </div>
 
-            <div className="flex items-center gap-4 p-5 sm:p-6">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#D1FAE5] text-[#065F46]">
-                <BadgeCheck className="h-6 w-6" />
+            <div className="flex items-center gap-3.5 rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-sm sm:gap-4 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-6 lg:shadow-none">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D1FAE5] text-[#065F46] sm:h-12 sm:w-12">
+                <BadgeCheck className="h-5 w-5 sm:h-6 sm:w-6" />
               </div>
               <div className="flex flex-col">
-                <span className="font-heading text-2xl font-bold text-[#0F172A] tabular-nums">
+                <span className="font-heading text-xl font-bold text-[#0F172A] tabular-nums sm:text-2xl">
                   {kegiatanSelesai}
                 </span>
                 <span className="text-xs font-medium text-[#475569] sm:text-sm">
@@ -256,12 +302,12 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-4 p-5 sm:p-6">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E]">
-                <Sparkles className="h-6 w-6" />
+            <div className="flex items-center gap-3.5 rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-sm sm:gap-4 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-6 lg:shadow-none">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E] sm:h-12 sm:w-12">
+                <Sparkles className="h-5 w-5 sm:h-6 sm:w-6" />
               </div>
               <div className="flex flex-col">
-                <span className="font-heading text-2xl font-bold text-[#0F172A] tabular-nums">
+                <span className="font-heading text-xl font-bold text-[#0F172A] tabular-nums sm:text-2xl">
                   {totalGaleri}
                 </span>
                 <span className="text-xs font-medium text-[#475569] sm:text-sm">
@@ -270,12 +316,12 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-4 p-5 sm:p-6">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#DBEAFE] text-[#1E40AF]">
-                <MessageSquareText className="h-6 w-6" />
+            <div className="flex items-center gap-3.5 rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-sm sm:gap-4 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-6 lg:shadow-none">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E] sm:h-12 sm:w-12">
+                <MessageSquareText className="h-5 w-5 sm:h-6 sm:w-6" />
               </div>
               <div className="flex flex-col">
-                <span className="font-heading text-2xl font-bold text-[#0F172A] tabular-nums">
+                <span className="font-heading text-xl font-bold text-[#0F172A] tabular-nums sm:text-2xl">
                   {aspirasiPct}%
                 </span>
                 <span className="text-xs font-medium text-[#475569] sm:text-sm">
@@ -287,8 +333,56 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3. Featured Programs (Program Kerja & Kegiatan Unggulan) */}
+      {/* 3. Lima Seksi Bidang */}
       <section className="border-y border-[#E2E8F0] bg-white py-14 sm:py-16">
+        <div className="container-osim flex flex-col gap-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="space-y-1">
+              <h2 className="font-heading text-2xl font-bold text-[#0F172A] sm:text-[32px]">
+                5 Seksi Bidang OSIM
+              </h2>
+              <p className="text-sm text-[#475569] sm:text-base">
+                Lima pilar kerja yang bersinergi menghadirkan kegiatan bermanfaat bagi seluruh siswa.
+              </p>
+            </div>
+            <Link
+              href="/struktur-osim"
+              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#065F46] hover:text-[#047857]"
+            >
+              <span>Lihat Struktur Pengurus</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {SEKBID_LIST.map((sekbid) => {
+              const Icon = sekbid.icon;
+              return (
+                <Link
+                  key={sekbid.nama}
+                  href="/struktur-osim"
+                  className="group flex flex-col gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#065F46] hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
+                >
+                  <div
+                    className={`flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${sekbid.accent}`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="font-heading text-base font-semibold text-[#0F172A] transition-colors group-hover:text-[#065F46]">
+                      Sekbid {sekbid.nama}
+                    </h3>
+                    <p className="text-xs leading-relaxed text-[#475569]">{sekbid.ringkas}</p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Featured Programs (Program Kerja & Kegiatan Unggulan) */}
+      <section className="py-14 sm:py-16">
         <div className="container-osim flex flex-col gap-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="space-y-1">
@@ -325,9 +419,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 4. Asymmetric News & Highlights (Berita & Sorotan Terbaru) */}
+      {/* 5. Asymmetric News & Highlights (Berita & Sorotan Terbaru) */}
       {featuredNews && (
-        <section className="py-14 sm:py-20">
+        <section className="border-y border-[#E2E8F0] bg-white py-14 sm:py-20">
           <div className="container-osim flex flex-col gap-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div className="space-y-1">
@@ -356,7 +450,8 @@ export default async function HomePage() {
                     <img
                       src={featuredNews.thumbnail}
                       alt={featuredNews.judul}
-                      className="h-full w-full object-cover"
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
                     />
                   </div>
                   <div className="flex flex-col gap-3 p-6">
@@ -407,7 +502,7 @@ export default async function HomePage() {
                     <Link
                       key={item.id_kegiatan}
                       href={`/kegiatan/${item.id_kegiatan}`}
-                      className="flex flex-1 flex-col justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm transition-all duration-200 hover:border-[#065F46] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
+                      className="flex flex-1 flex-col justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#065F46] hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
                     >
                       <div className="flex flex-col gap-2">
                         <div className="flex items-center justify-between gap-2">
@@ -432,8 +527,8 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 5. Cuplikan Galeri */}
-      <section className="border-t border-[#E2E8F0] bg-white py-14 sm:py-16">
+      {/* 6. Cuplikan Galeri */}
+      <section className="py-14 sm:py-16">
         <div className="container-osim flex flex-col gap-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="space-y-1">
@@ -462,17 +557,17 @@ export default async function HomePage() {
                 <Link
                   key={photo.id_galeri}
                   href="/galeri"
-                  className="group overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] shadow-sm transition-shadow duration-200 hover:shadow-md"
+                  className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F1F5F9] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
                 >
-                  <div className="aspect-[4/3] overflow-hidden bg-[#F1F5F9]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={photo.foto}
-                      alt={photo.judul}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  </div>
-                  <p className="truncate px-4 py-3 text-sm font-semibold text-[#0F172A] transition-colors group-hover:text-[#065F46]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={photo.foto}
+                    alt={photo.judul}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/10 to-transparent" />
+                  <p className="absolute inset-x-0 bottom-0 truncate px-4 py-3.5 text-sm font-semibold text-white">
                     {photo.judul}
                   </p>
                 </Link>
@@ -482,8 +577,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 6. Student Aspiration Banner (Deep Emerald + Islamic Geometric Overlay) */}
-      <section className="py-14 sm:py-20">
+      {/* 7. Student Aspiration Banner (Deep Emerald + Islamic Geometric Overlay) */}
+      <section className="pb-14 pt-4 sm:pb-20 sm:pt-6">
         <div className="container-osim">
           <div className="relative overflow-hidden rounded-xl bg-[#065F46] p-8 text-white shadow-md sm:p-12 lg:p-16">
             <svg
