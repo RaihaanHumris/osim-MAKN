@@ -23,9 +23,9 @@ export const metadata: Metadata = {
   description:
     "Portal resmi Organisasi Siswa Intra Madrasah — Madrasah Aliyah Kejuruan Negeri Ende untuk program kerja, berita, galeri dokumentasi, dan kotak aspirasi siswa.",
   icons: {
-    icon: "/images/logo-osim.jpg",
-    shortcut: "/images/logo-osim.jpg",
-    apple: "/images/logo-osim.jpg",
+    icon: [{ url: "/images/logo-osim.jpg", type: "image/jpeg" }],
+    shortcut: [{ url: "/images/logo-osim.jpg", type: "image/jpeg" }],
+    apple: [{ url: "/images/logo-osim.jpg", type: "image/jpeg" }],
   },
   openGraph: {
     title: "OSIM MAKN Ende — Portal Resmi",
