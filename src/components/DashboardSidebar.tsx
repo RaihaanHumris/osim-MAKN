@@ -30,16 +30,36 @@ interface NavItem {
   adminOnly?: boolean;
 }
 
-const SIDEBAR_ITEMS: NavItem[] = [
-  { href: "/dashboard", label: "Ringkasan", icon: LayoutDashboard },
-  { href: "/dashboard/kegiatan", label: "Kelola Kegiatan", icon: CalendarDays },
-  { href: "/dashboard/galeri", label: "Kelola Galeri", icon: Images },
-  { href: "/dashboard/dokumen", label: "Dokumen & Juknis", icon: FileText },
-  { href: "/dashboard/kas", label: "Buku Kas", icon: Wallet },
-  { href: "/dashboard/aspirasi", label: "Aspirasi Masuk", icon: MessageSquareText },
-  { href: "/dashboard/jabatan", label: "Kelola Jabatan", icon: Briefcase, adminOnly: true },
-  { href: "/dashboard/users", label: "Kelola Users", icon: Users, adminOnly: true },
-  { href: "/dashboard/audit-log", label: "Log Aktivitas", icon: ScrollText, adminOnly: true },
+interface NavGroup {
+  title: string;
+  adminOnly?: boolean;
+  items: NavItem[];
+}
+
+const SIDEBAR_GROUPS: NavGroup[] = [
+  {
+    title: "Utama",
+    items: [{ href: "/dashboard", label: "Ringkasan", icon: LayoutDashboard }],
+  },
+  {
+    title: "Konten & Operasional",
+    items: [
+      { href: "/dashboard/kegiatan", label: "Kelola Kegiatan", icon: CalendarDays },
+      { href: "/dashboard/galeri", label: "Kelola Galeri", icon: Images },
+      { href: "/dashboard/dokumen", label: "Dokumen & Juknis", icon: FileText },
+      { href: "/dashboard/kas", label: "Buku Kas", icon: Wallet },
+      { href: "/dashboard/aspirasi", label: "Aspirasi Masuk", icon: MessageSquareText },
+    ],
+  },
+  {
+    title: "Administrasi",
+    adminOnly: true,
+    items: [
+      { href: "/dashboard/jabatan", label: "Kelola Jabatan", icon: Briefcase, adminOnly: true },
+      { href: "/dashboard/users", label: "Kelola Users", icon: Users, adminOnly: true },
+      { href: "/dashboard/audit-log", label: "Log Aktivitas", icon: ScrollText, adminOnly: true },
+    ],
+  },
 ];
 
 export function DashboardSidebar({
@@ -56,9 +76,12 @@ export function DashboardSidebar({
   const { showToast } = useToast();
   const [open, setOpen] = useState(false);
 
-  const visibleItems = SIDEBAR_ITEMS.filter(
-    (item) => !item.adminOnly || user.role === "admin"
-  );
+  const visibleGroups = SIDEBAR_GROUPS.filter(
+    (group) => !group.adminOnly || user.role === "admin"
+  ).map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !item.adminOnly || user.role === "admin"),
+  }));
 
   function isActive(href: string) {
     if (href === "/dashboard") return pathname === "/dashboard";
@@ -74,10 +97,10 @@ export function DashboardSidebar({
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-white">
-      <div className="flex h-16 items-center justify-between border-b border-[#E2E8F0] px-5">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#E2E8F0] px-5">
         <Link
           href="/dashboard"
-          className="flex items-center gap-2.5"
+          className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]/30"
           onClick={() => setOpen(false)}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -105,57 +128,68 @@ export function DashboardSidebar({
         </button>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-        {visibleItems.map((item) => {
-          const Icon = item.icon;
-          const active = isActive(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setOpen(false)}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors duration-150 ${
-                active
-                  ? "bg-[#ECFDF5] text-[#065F46]"
-                  : "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
-              }`}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="flex-1">{item.label}</span>
-              {item.href === "/dashboard/aspirasi" && pendingAspirasiCount > 0 && (
-                <span className="rounded-full bg-[#D97706] px-2 py-0.5 text-[11px] font-bold tabular-nums text-[#0F172A]">
-                  {pendingAspirasiCount}
-                </span>
-              )}
-            </Link>
-          );
-        })}
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+        {visibleGroups.map((group) => (
+          <div key={group.title} className="space-y-1">
+            <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+              {group.title}
+            </p>
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]/30 ${
+                    active
+                      ? "bg-[#ECFDF5] text-[#065F46]"
+                      : "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                  }`}
+                >
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${
+                      active ? "text-[#065F46]" : "text-[#64748B]"
+                    }`}
+                  />
+                  <span className="flex-1">{item.label}</span>
+                  {item.href === "/dashboard/aspirasi" && pendingAspirasiCount > 0 && (
+                    <span className="rounded-full bg-[#D97706] px-2 py-0.5 text-[11px] font-bold tabular-nums text-[#0F172A]">
+                      {pendingAspirasiCount}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
 
-        <div className="my-3 border-t border-[#E2E8F0]" />
+        <div className="space-y-1 border-t border-[#E2E8F0] pt-4">
+          <Link
+            href="/profil"
+            onClick={() => setOpen(false)}
+            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]/30 ${
+              isActive("/profil")
+                ? "bg-[#ECFDF5] text-[#065F46]"
+                : "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+            }`}
+          >
+            <UserCog className="h-4 w-4 shrink-0 text-[#64748B]" />
+            <span>Profil &amp; Password</span>
+          </Link>
 
-        <Link
-          href="/profil"
-          onClick={() => setOpen(false)}
-          className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors duration-150 ${
-            isActive("/profil")
-              ? "bg-[#ECFDF5] text-[#065F46]"
-              : "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
-          }`}
-        >
-          <UserCog className="h-4 w-4 shrink-0" />
-          <span>Profil &amp; Password</span>
-        </Link>
-
-        <Link
-          href="/"
-          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-[#475569] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A]"
-        >
-          <Home className="h-4 w-4 shrink-0" />
-          <span>Lihat Website</span>
-        </Link>
+          <Link
+            href="/"
+            className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-[#475569] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]/30"
+          >
+            <Home className="h-4 w-4 shrink-0 text-[#64748B]" />
+            <span>Lihat Website</span>
+          </Link>
+        </div>
       </nav>
 
-      <div className="border-t border-[#E2E8F0] p-3">
+      <div className="shrink-0 border-t border-[#E2E8F0] px-3 pb-5 pt-3">
         <div className="mb-2 flex items-center gap-2.5 rounded-xl bg-[#F8FAFC] px-3 py-2.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#065F46] text-xs font-semibold text-white">
             {user.foto_profil ? (
@@ -163,7 +197,7 @@ export function DashboardSidebar({
               <img
                 src={user.foto_profil}
                 alt={user.nama}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover object-top"
               />
             ) : (
               getInitials(user.nama)
@@ -179,7 +213,7 @@ export function DashboardSidebar({
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
         >
           <LogOut className="h-4 w-4" />
           Keluar
@@ -190,8 +224,8 @@ export function DashboardSidebar({
 
   return (
     <div className="flex min-h-screen bg-[#F8FAFC]">
-      {/* Desktop sidebar (240px) */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] border-r border-[#E2E8F0] lg:block">
+      {/* Desktop sidebar (248px) */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] border-r border-[#E2E8F0] lg:block">
         {sidebarContent}
       </aside>
 
@@ -199,14 +233,14 @@ export function DashboardSidebar({
       {open && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#0F172A]/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-[#0F172A]/50"
             onClick={() => setOpen(false)}
           />
-          <aside className="relative z-10 w-[240px] shadow-xl">{sidebarContent}</aside>
+          <aside className="relative z-10 w-[248px] shadow-xl">{sidebarContent}</aside>
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-[240px]">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-[248px]">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[#E2E8F0] bg-white/95 px-4 backdrop-blur-md lg:hidden">
           <button
             type="button"
@@ -222,7 +256,7 @@ export function DashboardSidebar({
           </Link>
         </header>
 
-        <main className="mx-auto w-full max-w-container flex-1 p-4 sm:p-6">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );
