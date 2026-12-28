@@ -3,6 +3,12 @@
 import { useRef, useState } from "react";
 import { Loader2, Upload, ImageIcon } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
+import { compressImageIfNeeded, formatFileSizeMb } from "@/lib/compress-image";
+
+const FIVE_MB = 5 * 1024 * 1024;
+// Target sedikit di bawah batas payload serverless Vercel (~4.5 MB) agar tidak terkena 413
+const COMPRESS_TARGET_BYTES = 4.2 * 1024 * 1024;
+const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 interface ImageFieldProps {
   label: string;
@@ -25,10 +31,22 @@ export function ImageField({
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (!ALLOWED_TYPES.has(file.type)) {
+      showToast("Format gambar harus JPG, JPEG, PNG, atau WebP.", "error");
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
+
     setUploading(true);
     try {
+      const { file: readyFile, compressed, originalBytes } = await compressImageIfNeeded(
+        file,
+        FIVE_MB,
+        COMPRESS_TARGET_BYTES
+      );
+
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", readyFile);
       const res = await fetch("/api/upload", { method: "POST", body: formData });
       const data = await res.json();
       if (!res.ok) {
@@ -36,9 +54,18 @@ export function ImageField({
         return;
       }
       onChange(data.url);
-      showToast("Gambar berhasil diunggah.");
-    } catch {
-      showToast("Terjadi kesalahan saat mengunggah gambar.", "error");
+      if (compressed) {
+        showToast(
+          `Foto dikompres otomatis (${formatFileSizeMb(originalBytes)} → ${formatFileSizeMb(readyFile.size)}) dan berhasil diunggah.`
+        );
+      } else {
+        showToast("Gambar berhasil diunggah.");
+      }
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Terjadi kesalahan saat mengunggah gambar.",
+        "error"
+      );
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -74,7 +101,9 @@ export function ImageField({
           {uploading ? "Mengunggah..." : "Upload"}
         </button>
       </div>
-      <p className="text-xs text-slate-500">Format JPG, PNG, atau WebP (maks. 4 MB) atau tempel URL gambar.</p>
+      <p className="text-xs text-slate-500">
+        Format JPG, PNG, atau WebP (jika &gt; 5 MB akan dikompres otomatis) atau tempel URL gambar.
+      </p>
       {value ? (
         <div className="mt-2 overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
           {/* eslint-disable-next-line @next/next/no-img-element */}

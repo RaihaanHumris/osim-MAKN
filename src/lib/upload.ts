@@ -1,4 +1,4 @@
-export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB (dalam batas PRD 2-5 MB)
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB (batas foto kegiatan & galeri)
 export const MAX_PROFILE_PHOTO_BYTES = 3 * 1024 * 1024; // 3 MB khusus foto profil pengurus
 
 export const PROFILE_PHOTO_ROUTE_PREFIX = "/api/foto-pengurus/";

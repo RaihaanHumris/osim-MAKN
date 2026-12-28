@@ -17,7 +17,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "File gambar wajib dipilih." }, { status: 400 });
     }
     if (file.size === 0 || file.size > MAX_UPLOAD_BYTES) {
-      return NextResponse.json({ error: "Ukuran gambar maksimal 4 MB." }, { status: 400 });
+      return NextResponse.json({ error: "Ukuran gambar maksimal 5 MB." }, { status: 400 });
     }
     if (!ALLOWED_IMAGE_MIME.has(file.type)) {
       return NextResponse.json({ error: "Format gambar harus JPG, JPEG, PNG, atau WebP." }, { status: 400 });
