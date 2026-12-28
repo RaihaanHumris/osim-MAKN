@@ -4,6 +4,15 @@ export const MAX_PROFILE_PHOTO_BYTES = 3 * 1024 * 1024; // 3 MB khusus foto prof
 export const PROFILE_PHOTO_ROUTE_PREFIX = "/api/foto-pengurus/";
 export const PROFILE_PHOTO_KEY_REGEX = /^pengurus-\d+-[a-f0-9-]+\.(jpg|png|webp)$/;
 
+export const MEDIA_ROUTE_PREFIX = "/api/media/";
+export const MEDIA_KEY_REGEX = /^media-[a-f0-9-]+\.(jpg|png|webp)$/;
+
+export function extToImageContentType(ext: string): string {
+  if (ext === ".png") return "image/png";
+  if (ext === ".webp") return "image/webp";
+  return "image/jpeg";
+}
+
 export function extractProfilePhotoKey(fotoProfil: string | null | undefined): string | null {
   if (!fotoProfil || !fotoProfil.startsWith(PROFILE_PHOTO_ROUTE_PREFIX)) return null;
   const key = fotoProfil.slice(PROFILE_PHOTO_ROUTE_PREFIX.length);

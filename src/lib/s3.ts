@@ -8,20 +8,34 @@ interface S3Config {
   bucket: string;
 }
 
-export function getS3Config(): S3Config {
-  const endpoint = process.env.AWS_ENDPOINT_URL_S3?.trim().replace(/\/+$/, "");
-  const region = process.env.AWS_REGION?.trim() || "us-east-2";
-  const accessKeyId = process.env.AWS_ACCESS_KEY_ID?.trim();
-  const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY?.trim();
-  const bucket = process.env.AWS_S3_BUCKET?.trim();
+export function getMissingS3Env(): string[] {
+  const missing: string[] = [];
+  if (!process.env.AWS_ENDPOINT_URL_S3?.trim()) missing.push("AWS_ENDPOINT_URL_S3");
+  if (!process.env.AWS_ACCESS_KEY_ID?.trim()) missing.push("AWS_ACCESS_KEY_ID");
+  if (!process.env.AWS_SECRET_ACCESS_KEY?.trim()) missing.push("AWS_SECRET_ACCESS_KEY");
+  if (!process.env.AWS_S3_BUCKET?.trim()) missing.push("AWS_S3_BUCKET");
+  return missing;
+}
 
-  if (!endpoint || !accessKeyId || !secretAccessKey || !bucket) {
+export function hasS3Config(): boolean {
+  return getMissingS3Env().length === 0;
+}
+
+export function getS3Config(): S3Config {
+  const missing = getMissingS3Env();
+  if (missing.length > 0) {
     throw new Error(
-      "Konfigurasi object storage belum lengkap. Pastikan AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION, dan AWS_S3_BUCKET sudah diset."
+      `Konfigurasi object storage belum lengkap (${missing.join(", ")} belum diset di Environment Variables).`
     );
   }
 
-  return { endpoint, region, accessKeyId, secretAccessKey, bucket };
+  return {
+    endpoint: process.env.AWS_ENDPOINT_URL_S3!.trim().replace(/\/+$/, ""),
+    region: process.env.AWS_REGION?.trim() || "us-east-2",
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID!.trim(),
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!.trim(),
+    bucket: process.env.AWS_S3_BUCKET!.trim(),
+  };
 }
 
 function sha256Hex(data: Uint8Array | string): string {

@@ -3,7 +3,14 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { requireRole } from "@/lib/auth";
-import { ALLOWED_IMAGE_MIME, detectImageExtension, MAX_UPLOAD_BYTES } from "@/lib/upload";
+import {
+  ALLOWED_IMAGE_MIME,
+  detectImageExtension,
+  extToImageContentType,
+  MAX_UPLOAD_BYTES,
+  MEDIA_ROUTE_PREFIX,
+} from "@/lib/upload";
+import { getMissingS3Env, hasS3Config, uploadS3Object } from "@/lib/s3";
 
 export async function POST(req: Request) {
   const auth = await requireRole(["admin", "pengurus"]);
@@ -20,17 +27,40 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Ukuran gambar maksimal 5 MB." }, { status: 400 });
     }
     if (!ALLOWED_IMAGE_MIME.has(file.type)) {
-      return NextResponse.json({ error: "Format gambar harus JPG, JPEG, PNG, atau WebP." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Format gambar harus JPG, JPEG, PNG, atau WebP." },
+        { status: 400 }
+      );
     }
 
     const buffer = new Uint8Array(await file.arrayBuffer());
     const detectedExt = detectImageExtension(buffer);
     if (!detectedExt) {
-      return NextResponse.json({ error: "Isi file bukan gambar JPG, PNG, atau WebP yang valid." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Isi file bukan gambar JPG, PNG, atau WebP yang valid." },
+        { status: 400 }
+      );
+    }
+
+    // Utamakan Neon S3 / object storage agar bekerja permanen di Vercel serverless
+    if (hasS3Config()) {
+      const key = `media-${crypto.randomUUID()}${detectedExt}`;
+      await uploadS3Object(key, buffer, extToImageContentType(detectedExt));
+      return NextResponse.json({ url: `${MEDIA_ROUTE_PREFIX}${key}` }, { status: 201 });
+    }
+
+    // Di Vercel/production tanpa S3, filesystem bersifat read-only — tampilkan pesan jelas
+    if (process.env.NODE_ENV === "production") {
+      const missing = getMissingS3Env();
+      return NextResponse.json(
+        {
+          error: `Upload gambar di Vercel memerlukan Neon S3. Env var belum diset: ${missing.join(", ")}.`,
+        },
+        { status: 500 }
+      );
     }
 
     const filename = `${crypto.randomUUID()}${detectedExt}`;
-    // shortcut: simpan lokal di public/uploads; gunakan Vercel Blob/S3 jika deploy ke serverless read-only
     const uploadDir = path.join(process.cwd(), "public", "uploads");
     await mkdir(uploadDir, { recursive: true });
     await writeFile(path.join(uploadDir, filename), buffer);
@@ -38,6 +68,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ url: `/uploads/${filename}` }, { status: 201 });
   } catch (err) {
     console.error("Upload error:", err);
-    return NextResponse.json({ error: "Gagal mengunggah gambar." }, { status: 500 });
+    const detail = err instanceof Error ? err.message : "Gagal mengunggah gambar.";
+    return NextResponse.json({ error: detail }, { status: 500 });
   }
 }

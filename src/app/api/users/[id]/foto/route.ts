@@ -6,17 +6,12 @@ import { parsePositiveInt } from "@/lib/auth-rules";
 import {
   ALLOWED_IMAGE_MIME,
   detectImageExtension,
+  extToImageContentType,
   extractProfilePhotoKey,
   MAX_PROFILE_PHOTO_BYTES,
   PROFILE_PHOTO_ROUTE_PREFIX,
 } from "@/lib/upload";
 import { deleteS3Object, uploadS3Object } from "@/lib/s3";
-
-function extToContentType(ext: string): string {
-  if (ext === ".png") return "image/png";
-  if (ext === ".webp") return "image/webp";
-  return "image/jpeg";
-}
 
 export async function POST(
   req: Request,
@@ -75,7 +70,7 @@ export async function POST(
 
     // Simpan hanya path referensi di DB; binary gambar disimpan di object storage S3
     const newKey = `pengurus-${id}-${crypto.randomUUID()}${detectedExt}`;
-    await uploadS3Object(newKey, buffer, extToContentType(detectedExt));
+    await uploadS3Object(newKey, buffer, extToImageContentType(detectedExt));
     uploadedKey = newKey;
 
     const newUrl = `${PROFILE_PHOTO_ROUTE_PREFIX}${newKey}`;
@@ -100,9 +95,7 @@ export async function POST(
     }
     console.error("Upload foto profil error:", err);
     const message =
-      err instanceof Error && err.message.includes("AWS_S3_BUCKET")
-        ? err.message
-        : "Gagal mengunggah foto profil.";
+      err instanceof Error ? err.message : "Gagal mengunggah foto profil.";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
