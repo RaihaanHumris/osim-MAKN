@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { parsePositiveInt } from "@/lib/auth-rules";
 import { deleteS3Object } from "@/lib/s3";
+import { logAudit } from "@/lib/audit";
 
 export async function DELETE(
   _req: Request,
@@ -18,7 +19,7 @@ export async function DELETE(
   try {
     const existing = await prisma.dokumen.findUnique({
       where: { id_dokumen: id },
-      select: { id_dokumen: true, id_user: true, file_key: true },
+      select: { id_dokumen: true, id_user: true, file_key: true, judul: true },
     });
     if (!existing) {
       return NextResponse.json({ error: "Dokumen tidak ditemukan." }, { status: 404 });
@@ -33,6 +34,12 @@ export async function DELETE(
     await prisma.dokumen.delete({ where: { id_dokumen: id } });
     await deleteS3Object(existing.file_key).catch((err) => {
       console.error("Gagal menghapus PDF dari S3:", err);
+    });
+    await logAudit({
+      user: auth.user,
+      aksi: "hapus",
+      modul: "dokumen",
+      deskripsi: `Menghapus dokumen PDF "${existing.judul}".`,
     });
 
     return NextResponse.json({ ok: true });

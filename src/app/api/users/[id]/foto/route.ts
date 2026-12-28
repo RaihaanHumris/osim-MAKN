@@ -12,6 +12,7 @@ import {
   PROFILE_PHOTO_ROUTE_PREFIX,
 } from "@/lib/upload";
 import { deleteS3Object, uploadS3Object } from "@/lib/s3";
+import { logAudit } from "@/lib/audit";
 
 export async function POST(
   req: Request,
@@ -37,7 +38,7 @@ export async function POST(
   try {
     const existing = await prisma.user.findUnique({
       where: { id_user: id },
-      select: { id_user: true, foto_profil: true },
+      select: { id_user: true, nama: true, foto_profil: true },
     });
     if (!existing) {
       return NextResponse.json({ error: "Pengguna tidak ditemukan." }, { status: 404 });
@@ -88,6 +89,13 @@ export async function POST(
       });
     }
 
+    await logAudit({
+      user: auth.user,
+      aksi: "unggah",
+      modul: "foto_profil",
+      deskripsi: `Mengunggah/mengganti foto profil "${existing.nama}".`,
+    });
+
     return NextResponse.json({ data: updated }, { status: 200 });
   } catch (err) {
     if (uploadedKey) {
@@ -123,7 +131,7 @@ export async function DELETE(
   try {
     const existing = await prisma.user.findUnique({
       where: { id_user: id },
-      select: { id_user: true, foto_profil: true },
+      select: { id_user: true, nama: true, foto_profil: true },
     });
     if (!existing) {
       return NextResponse.json({ error: "Pengguna tidak ditemukan." }, { status: 404 });
@@ -137,6 +145,12 @@ export async function DELETE(
     await prisma.user.update({
       where: { id_user: id },
       data: { foto_profil: null },
+    });
+    await logAudit({
+      user: auth.user,
+      aksi: "hapus",
+      modul: "foto_profil",
+      deskripsi: `Menghapus foto profil "${existing.nama}".`,
     });
 
     return NextResponse.json({ ok: true, data: { id_user: id, foto_profil: null } });

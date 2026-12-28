@@ -70,6 +70,7 @@ model User {
   aspirasi_tanggapan Aspirasi[]     @relation("AspirasiPenanggap")
   dokumen            Dokumen[]
   kas_transaksi      KasTransaksi[]
+  audit_logs         AuditLog[]
 
   @@index([id_jabatan])
   @@index([role])
@@ -171,4 +172,22 @@ model KasTransaksi {
   @@index([id_user])
   @@index([jenis, tanggal])
   @@map("kas_transaksi")
+}
+
+model AuditLog {
+  id_log     Int      @id @default(autoincrement())
+  id_user    Int?
+  nama_user  String   @db.VarChar(100)
+  role_user  String   @db.VarChar(20)
+  aksi       String   @db.VarChar(20)
+  modul      String   @db.VarChar(30)
+  deskripsi  String   @db.VarChar(300)
+  created_at DateTime @default(now())
+
+  user       User?    @relation(fields: [id_user], references: [id_user], onDelete: SetNull)
+
+  @@index([id_user])
+  @@index([modul, created_at])
+  @@index([created_at])
+  @@map("audit_log")
 }

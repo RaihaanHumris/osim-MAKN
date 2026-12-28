@@ -7,6 +7,7 @@ import { parsePositiveInt } from "@/lib/auth-rules";
 import { firstZodError, userUpdateSchema } from "@/lib/validation";
 import { extractProfilePhotoKey } from "@/lib/upload";
 import { deleteS3Object } from "@/lib/s3";
+import { logAudit } from "@/lib/audit";
 
 export async function PATCH(
   req: Request,
@@ -56,6 +57,12 @@ export async function PATCH(
         jabatan: { select: { id_jabatan: true, nama_jabatan: true, bidang: true } },
       },
     });
+    await logAudit({
+      user: auth.user,
+      aksi: "ubah",
+      modul: "user",
+      deskripsi: `Memperbarui akun "${updated.nama}" (@${updated.username}, ${updated.role}, periode ${updated.periode}).`,
+    });
     return NextResponse.json({ data: updated });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError) {
@@ -87,10 +94,10 @@ export async function DELETE(
     const result = await prisma.$transaction(async (tx) => {
       const existing = await tx.user.findUnique({
         where: { id_user: id },
-        select: { id_user: true, foto_profil: true },
+        select: { id_user: true, nama: true, username: true, foto_profil: true },
       });
       if (!existing) {
-        return { notFound: true as const, fotoProfil: null as string | null };
+        return { notFound: true as const, fotoProfil: null as string | null, label: "" };
       }
 
       // Alihkan kepemilikan kegiatan, galeri, dokumen, dan kas ke admin yang menghapus agar tidak terblokir onDelete: Restrict
@@ -111,7 +118,11 @@ export async function DELETE(
         data: { id_user: auth.user.id_user },
       });
       await tx.user.delete({ where: { id_user: id } });
-      return { notFound: false as const, fotoProfil: existing.foto_profil };
+      return {
+        notFound: false as const,
+        fotoProfil: existing.foto_profil,
+        label: `${existing.nama} (@${existing.username})`,
+      };
     });
     if (result.notFound) {
       return NextResponse.json({ error: "Pengguna tidak ditemukan." }, { status: 404 });
@@ -122,6 +133,12 @@ export async function DELETE(
         console.error("Gagal menghapus foto profil user yang dihapus:", err);
       });
     }
+    await logAudit({
+      user: auth.user,
+      aksi: "hapus",
+      modul: "user",
+      deskripsi: `Menghapus akun "${result.label}" (relasi dialihkan ke admin).`,
+    });
     return NextResponse.json({ ok: true });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError) {

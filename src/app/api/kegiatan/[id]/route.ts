@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession, requireRole } from "@/lib/auth";
 import { canModifyKegiatan, canViewKegiatanItem, parsePositiveInt } from "@/lib/auth-rules";
 import { firstZodError, kegiatanSchema } from "@/lib/validation";
+import { logAudit } from "@/lib/audit";
 
 export async function GET(
   _req: Request,
@@ -79,6 +80,13 @@ export async function PATCH(
       },
     });
 
+    await logAudit({
+      user: auth.user,
+      aksi: "ubah",
+      modul: "kegiatan",
+      deskripsi: `Mengubah kegiatan "${updated.judul}" (${updated.status}).`,
+    });
+
     return NextResponse.json({ data: updated });
   } catch (err) {
     console.error("PATCH kegiatan error:", err);
@@ -107,6 +115,12 @@ export async function DELETE(
     }
 
     await prisma.kegiatan.delete({ where: { id_kegiatan: id } });
+    await logAudit({
+      user: auth.user,
+      aksi: "hapus",
+      modul: "kegiatan",
+      deskripsi: `Menghapus kegiatan "${existing.judul}".`,
+    });
     return NextResponse.json({ ok: true });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {

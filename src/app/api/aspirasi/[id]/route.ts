@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { parsePositiveInt } from "@/lib/auth-rules";
 import { aspirasiRespondSchema, firstZodError } from "@/lib/validation";
+import { logAudit } from "@/lib/audit";
 
 export async function PATCH(
   req: Request,
@@ -38,6 +39,13 @@ export async function PATCH(
       },
     });
 
+    await logAudit({
+      user: auth.user,
+      aksi: "tanggapi",
+      modul: "aspirasi",
+      deskripsi: `Menanggapi aspirasi "${updated.judul}" (status: ${updated.status}).`,
+    });
+
     return NextResponse.json({ data: updated });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {
@@ -60,7 +68,13 @@ export async function DELETE(
   if (!id) return NextResponse.json({ error: "ID aspirasi tidak valid." }, { status: 400 });
 
   try {
-    await prisma.aspirasi.delete({ where: { id_aspirasi: id } });
+    const deleted = await prisma.aspirasi.delete({ where: { id_aspirasi: id } });
+    await logAudit({
+      user: auth.user,
+      aksi: "hapus",
+      modul: "aspirasi",
+      deskripsi: `Menghapus aspirasi "${deleted.judul}".`,
+    });
     return NextResponse.json({ ok: true });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {

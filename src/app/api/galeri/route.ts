@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession, requireRole } from "@/lib/auth";
 import { canViewOsimContent, parsePositiveInt } from "@/lib/auth-rules";
 import { firstZodError, galeriSchema } from "@/lib/validation";
+import { logAudit } from "@/lib/audit";
 
 export async function GET(req: Request) {
   try {
@@ -76,6 +77,13 @@ export async function POST(req: Request) {
         kegiatan: { select: { id_kegiatan: true, judul: true, kategori_kegiatan: true, status: true } },
         user: { select: { id_user: true, nama: true } },
       },
+    });
+
+    await logAudit({
+      user: auth.user,
+      aksi: "tambah",
+      modul: "galeri",
+      deskripsi: `Menambahkan foto galeri "${created.judul}".`,
     });
 
     return NextResponse.json({ data: created }, { status: 201 });

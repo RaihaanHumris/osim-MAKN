@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu,
   MessageSquareText,
+  ScrollText,
   UserCog,
   Users,
   Wallet,
@@ -38,6 +39,7 @@ const SIDEBAR_ITEMS: NavItem[] = [
   { href: "/dashboard/aspirasi", label: "Aspirasi Masuk", icon: MessageSquareText },
   { href: "/dashboard/jabatan", label: "Kelola Jabatan", icon: Briefcase, adminOnly: true },
   { href: "/dashboard/users", label: "Kelola Users", icon: Users, adminOnly: true },
+  { href: "/dashboard/audit-log", label: "Log Aktivitas", icon: ScrollText, adminOnly: true },
 ];
 
 export function DashboardSidebar({

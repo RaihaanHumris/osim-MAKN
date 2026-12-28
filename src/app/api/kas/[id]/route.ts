@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { parsePositiveInt } from "@/lib/auth-rules";
+import { logAudit } from "@/lib/audit";
 
 export async function DELETE(
   _req: Request,
@@ -16,7 +17,13 @@ export async function DELETE(
   if (!id) return NextResponse.json({ error: "ID transaksi tidak valid." }, { status: 400 });
 
   try {
-    await prisma.kasTransaksi.delete({ where: { id_kas: id } });
+    const deleted = await prisma.kasTransaksi.delete({ where: { id_kas: id } });
+    await logAudit({
+      user: auth.user,
+      aksi: "hapus",
+      modul: "kas",
+      deskripsi: `Menghapus kas ${deleted.jenis} Rp${deleted.nominal.toLocaleString("id-ID")} — "${deleted.keterangan}".`,
+    });
     return NextResponse.json({ ok: true });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {

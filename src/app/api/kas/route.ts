@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { firstZodError, kasCreateSchema } from "@/lib/validation";
+import { logAudit } from "@/lib/audit";
 
 export async function GET() {
   const auth = await requireRole(["admin", "pengurus"]);
@@ -40,6 +41,12 @@ export async function POST(req: Request) {
         nominal: parsed.data.nominal,
       },
       include: { user: { select: { nama: true } } },
+    });
+    await logAudit({
+      user: auth.user,
+      aksi: "tambah",
+      modul: "kas",
+      deskripsi: `Mencatat kas ${created.jenis} Rp${created.nominal.toLocaleString("id-ID")} — "${created.keterangan}".`,
     });
     return NextResponse.json({ data: created }, { status: 201 });
   } catch (err) {

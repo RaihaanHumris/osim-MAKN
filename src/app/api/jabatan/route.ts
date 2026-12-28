@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { firstZodError, jabatanSchema } from "@/lib/validation";
+import { logAudit } from "@/lib/audit";
 
 export async function GET() {
   try {
@@ -35,6 +36,12 @@ export async function POST(req: Request) {
         bidang: parsed.data.bidang,
         deskripsi: parsed.data.deskripsi || null,
       },
+    });
+    await logAudit({
+      user: auth.user,
+      aksi: "tambah",
+      modul: "jabatan",
+      deskripsi: `Menambahkan jabatan "${created.nama_jabatan}" (${created.bidang}).`,
     });
     return NextResponse.json({ data: created }, { status: 201 });
   } catch (err) {

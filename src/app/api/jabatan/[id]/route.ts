@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { parsePositiveInt } from "@/lib/auth-rules";
 import { firstZodError, jabatanSchema } from "@/lib/validation";
+import { logAudit } from "@/lib/audit";
 
 export async function PATCH(
   req: Request,
@@ -31,6 +32,12 @@ export async function PATCH(
         deskripsi: parsed.data.deskripsi || null,
       },
     });
+    await logAudit({
+      user: auth.user,
+      aksi: "ubah",
+      modul: "jabatan",
+      deskripsi: `Mengubah jabatan "${updated.nama_jabatan}" (${updated.bidang}).`,
+    });
     return NextResponse.json({ data: updated });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {
@@ -53,7 +60,13 @@ export async function DELETE(
   if (!id) return NextResponse.json({ error: "ID jabatan tidak valid." }, { status: 400 });
 
   try {
-    await prisma.jabatan.delete({ where: { id_jabatan: id } });
+    const deleted = await prisma.jabatan.delete({ where: { id_jabatan: id } });
+    await logAudit({
+      user: auth.user,
+      aksi: "hapus",
+      modul: "jabatan",
+      deskripsi: `Menghapus jabatan "${deleted.nama_jabatan}" (${deleted.bidang}).`,
+    });
     return NextResponse.json({ ok: true });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {

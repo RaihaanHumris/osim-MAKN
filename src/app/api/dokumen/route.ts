@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession, requireRole } from "@/lib/auth";
 import { isPdfBuffer, MAX_PDF_BYTES } from "@/lib/upload";
 import { deleteS3Object, uploadS3Object } from "@/lib/s3";
+import { logAudit } from "@/lib/audit";
 
 const ALLOWED_KATEGORI = new Set(["juknis", "edaran", "rundown", "laporan", "lainnya"]);
 
@@ -68,6 +69,13 @@ export async function POST(req: Request) {
         publik,
       },
       include: { user: { select: { nama: true } } },
+    });
+
+    await logAudit({
+      user: auth.user,
+      aksi: "unggah",
+      modul: "dokumen",
+      deskripsi: `Mengunggah dokumen PDF "${created.judul}" (${created.kategori}, ${created.publik ? "publik" : "internal"}).`,
     });
 
     return NextResponse.json({ data: created }, { status: 201 });

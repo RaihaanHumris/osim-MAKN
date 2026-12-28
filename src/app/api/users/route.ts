@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { firstZodError, userCreateSchema } from "@/lib/validation";
+import { logAudit } from "@/lib/audit";
 
 export async function GET(req: Request) {
   const auth = await requireRole(["admin"]);
@@ -89,6 +90,13 @@ export async function POST(req: Request) {
         role: true,
         jabatan: { select: { id_jabatan: true, nama_jabatan: true, bidang: true } },
       },
+    });
+
+    await logAudit({
+      user: auth.user,
+      aksi: "tambah",
+      modul: "user",
+      deskripsi: `Menambahkan akun "${created.nama}" (@${created.username}, ${created.role}, periode ${created.periode}).`,
     });
 
     return NextResponse.json({ data: created }, { status: 201 });

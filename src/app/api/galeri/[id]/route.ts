@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { parsePositiveInt } from "@/lib/auth-rules";
 import { firstZodError, galeriSchema } from "@/lib/validation";
+import { logAudit } from "@/lib/audit";
 
 export async function PATCH(
   req: Request,
@@ -35,6 +36,12 @@ export async function PATCH(
         user: { select: { id_user: true, nama: true } },
       },
     });
+    await logAudit({
+      user: auth.user,
+      aksi: "ubah",
+      modul: "galeri",
+      deskripsi: `Mengubah foto galeri "${updated.judul}".`,
+    });
     return NextResponse.json({ data: updated });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError) {
@@ -58,7 +65,13 @@ export async function DELETE(
   if (!id) return NextResponse.json({ error: "ID galeri tidak valid." }, { status: 400 });
 
   try {
-    await prisma.galeri.delete({ where: { id_galeri: id } });
+    const deleted = await prisma.galeri.delete({ where: { id_galeri: id } });
+    await logAudit({
+      user: auth.user,
+      aksi: "hapus",
+      modul: "galeri",
+      deskripsi: `Menghapus foto galeri "${deleted.judul}".`,
+    });
     return NextResponse.json({ ok: true });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {

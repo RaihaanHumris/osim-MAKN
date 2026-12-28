@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession, requireRole } from "@/lib/auth";
 import { canViewOsimContent } from "@/lib/auth-rules";
 import { firstZodError, kegiatanSchema } from "@/lib/validation";
+import { logAudit } from "@/lib/audit";
 
 export async function GET(req: Request) {
   try {
@@ -102,6 +103,13 @@ export async function POST(req: Request) {
       include: {
         user: { select: { id_user: true, nama: true, role: true } },
       },
+    });
+
+    await logAudit({
+      user: auth.user,
+      aksi: "tambah",
+      modul: "kegiatan",
+      deskripsi: `Menambahkan kegiatan "${created.judul}" (${created.kategori_kegiatan}, ${created.status}).`,
     });
 
     return NextResponse.json({ data: created }, { status: 201 });
