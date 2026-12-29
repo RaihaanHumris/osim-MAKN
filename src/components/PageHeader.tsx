@@ -10,7 +10,7 @@ interface PageHeaderProps {
 /** Header halaman publik konsisten dengan gaya Beranda OSIM MAKN Ende (pola geometris Islami halus) */
 export function PageHeader({ badge, title, description, action }: PageHeaderProps) {
   return (
-    <section className="relative overflow-hidden border-b border-[#E2E8F0] bg-white">
+    <section className="relative overflow-hidden border-b border-[#E7DFCE] bg-gradient-to-b from-[#FFFDF5] to-[#FBF9F2]">
       <svg
         className="pointer-events-none absolute right-0 top-0 h-72 w-72 text-[#065F46] opacity-5"
         viewBox="0 0 200 200"

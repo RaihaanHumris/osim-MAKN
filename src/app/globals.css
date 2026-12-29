@@ -8,8 +8,8 @@
   }
 
   body {
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #fbf9f2;
+    color: #1c1917;
     font-family: var(--font-inter), system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
@@ -28,15 +28,15 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#065F46] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 ease-out hover:bg-[#047857] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#065F46] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 ease-out hover:bg-[#064E3B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-amber {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#D97706] px-5 py-2.5 text-sm font-semibold text-[#0F172A] shadow-sm transition-colors duration-150 ease-out hover:bg-[#F59E0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#D97706] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 ease-out hover:bg-[#B45309] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-5 py-2.5 text-sm font-semibold text-[#0F172A] transition-colors duration-150 ease-out hover:bg-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#E7DFCE] bg-[#FFFDF8] px-5 py-2.5 text-sm font-semibold text-[#1C1917] transition-colors duration-150 ease-out hover:bg-[#F3EEE1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-outline-brand {
@@ -52,15 +52,15 @@
   }
 
   .card-osim {
-    @apply rounded-xl border border-[#E2E8F0] bg-white shadow-sm;
+    @apply rounded-xl border border-[#E7DFCE] bg-[#FFFDF8] shadow-sm;
   }
 
   .bento-card {
-    @apply rounded-xl border border-[#E2E8F0] bg-white shadow-sm transition-shadow duration-200 hover:shadow-md;
+    @apply rounded-xl border border-[#E7DFCE] bg-[#FFFDF8] shadow-sm transition-shadow duration-200 hover:shadow-md;
   }
 
   .badge-pill {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#ECFDF5] px-3.5 py-1 text-xs font-medium text-[#065F46];
+    @apply inline-flex items-center gap-1.5 rounded-full border border-[#E7DFCE] bg-[#E6F4EE] px-3.5 py-1 text-xs font-medium text-[#064E3B];
   }
 }
 

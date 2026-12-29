@@ -1,14 +1,13 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  Award,
   BadgeCheck,
   BookOpen,
   CalendarCheck2,
   CalendarDays,
+  HeartHandshake,
   Images,
   Megaphone,
-  MessageSquareText,
   MoonStar,
   Send,
   ShieldCheck,
@@ -27,36 +26,54 @@ export const dynamic = "force-dynamic";
 
 const HERO_MAIN_PHOTO = "/images/hero-osim.jpg";
 
+const HERO_HASHTAGS = [
+  { label: "#VokasiUnggul", style: "bg-[#E6F4EE] text-[#064E3B] border-[#A7D7C5]" },
+  { label: "#KarakterIslami", style: "bg-[#FEF3C7] text-[#92400E] border-[#FCD34D]" },
+  { label: "#InovasiSiswa", style: "bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]" },
+  { label: "#GenerasiHebat", style: "bg-[#FCE7F3] text-[#9D174D] border-[#FBCFE8]" },
+  { label: "#FloresBisa", style: "bg-[#EDE9FE] text-[#5B21B6] border-[#DDD6FE]" },
+];
+
 const SEKBID_LIST = [
   {
     nama: "Pendidikan",
+    bidangKey: "sekbid pendidikan",
     ringkas: "Literasi, diskusi akademik, dan pengembangan keilmuan siswa.",
     icon: BookOpen,
-    accent: "bg-[#ECFDF5] text-[#065F46]",
+    cardAccent: "border-t-[#065F46]",
+    iconAccent: "bg-[#E6F4EE] text-[#064E3B]",
   },
   {
     nama: "Keamanan",
+    bidangKey: "sekbid keamanan",
     ringkas: "Ketertiban, kedisiplinan, dan dukungan keamanan kegiatan.",
     icon: ShieldCheck,
-    accent: "bg-[#FEF3C7] text-[#92400E]",
+    cardAccent: "border-t-[#0F766E]",
+    iconAccent: "bg-[#CCFBF1] text-[#0F766E]",
   },
   {
     nama: "Keagamaan",
+    bidangKey: "sekbid keagamaan",
     ringkas: "Pembinaan ibadah, kajian rutin, dan peringatan hari besar Islam.",
     icon: MoonStar,
-    accent: "bg-[#ECFDF5] text-[#065F46]",
+    cardAccent: "border-t-[#D97706]",
+    iconAccent: "bg-[#FEF3C7] text-[#92400E]",
   },
   {
     nama: "Humas",
+    bidangKey: "sekbid humas",
     ringkas: "Dokumentasi, publikasi informasi resmi, dan media sosial OSIM.",
     icon: Megaphone,
-    accent: "bg-[#FEF3C7] text-[#92400E]",
+    cardAccent: "border-t-[#B45309]",
+    iconAccent: "bg-[#FFEDD5] text-[#9A3412]",
   },
   {
     nama: "Olahraga",
+    bidangKey: "sekbid olahraga",
     ringkas: "Class meeting, kegiatan kebugaran, dan pengembangan bakat atletik.",
     icon: Trophy,
-    accent: "bg-[#ECFDF5] text-[#065F46]",
+    cardAccent: "border-t-[#047857]",
+    iconAccent: "bg-[#D1FAE5] text-[#065F46]",
   },
 ];
 
@@ -89,14 +106,15 @@ export default async function HomePage() {
   const [
     totalPengurus,
     bidangRows,
+    activeMembersForCount,
     totalKegiatanPublik,
-    kegiatanSelesai,
     totalGaleri,
     totalAspirasi,
     aspirasiDitindaklanjuti,
     featuredKegiatan,
     sorotanItems,
     latestGaleri,
+    upcomingEvent,
   ] = await Promise.all([
     prisma.user.count({ where: { id_jabatan: { not: null }, periode: activePeriode } }),
     prisma.jabatan.findMany({
@@ -104,11 +122,12 @@ export default async function HomePage() {
       select: { bidang: true },
       distinct: ["bidang"],
     }),
-    prisma.kegiatan.count({
-      where: { kategori_kegiatan: "publik", status: { in: ["published", "selesai"] } },
+    prisma.user.findMany({
+      where: { id_jabatan: { not: null }, periode: activePeriode },
+      select: { jabatan: { select: { bidang: true } } },
     }),
     prisma.kegiatan.count({
-      where: { kategori_kegiatan: "publik", status: "selesai" },
+      where: { kategori_kegiatan: "publik", status: { in: ["published", "selesai"] } },
     }),
     prisma.galeri.count({ where: publicGaleriWhere }),
     prisma.aspirasi.count(),
@@ -158,70 +177,140 @@ export default async function HomePage() {
         foto: true,
       },
     }),
+    prisma.kegiatan.findFirst({
+      where: {
+        kategori_kegiatan: "publik",
+        status: "published",
+      },
+      orderBy: { tanggal_kegiatan: "asc" },
+      select: { id_kegiatan: true, judul: true, tanggal_kegiatan: true },
+    }),
   ]);
 
   const totalBidang = bidangRows.length;
   const aspirasiPct =
     totalAspirasi > 0 ? Math.round((aspirasiDitindaklanjuti / totalAspirasi) * 100) : 0;
 
+  const sekbidMemberCounts = new Map<string, number>();
+  for (const row of activeMembersForCount) {
+    const key = row.jabatan?.bidang.trim().toLowerCase();
+    if (key) {
+      sekbidMemberCounts.set(key, (sekbidMemberCounts.get(key) ?? 0) + 1);
+    }
+  }
+
   const [featuredNews, ...secondaryNews] = sorotanItems;
 
   return (
     <PublicShell>
-      {/* 1. Hero Section (Soft Emerald Gradient + Split Layout + Subtle Islamic Geometric Accent) */}
+      {/* 1. Hero Section — Krem Hangat Madrasah + Ornamen Sudut Hijau & Emas */}
       <section
         id="beranda"
-        className="relative overflow-hidden bg-gradient-to-b from-[#ECFDF5]/70 via-[#F8FAFC] to-[#F8FAFC] py-14 sm:py-20 lg:py-24"
+        className="relative overflow-hidden bg-gradient-to-br from-[#FFFDF5] via-[#FBF9F2] to-[#FEF7E6] pb-16 pt-12 sm:pb-20 sm:pt-16 lg:pb-24 lg:pt-20"
       >
+        {/* Ornamen sudut kanan atas (hijau emerald + aksen emas) */}
         <svg
-          className="pointer-events-none absolute right-0 top-0 h-96 w-96 text-[#065F46] opacity-5"
+          className="pointer-events-none absolute -right-12 -top-10 h-64 w-64 sm:h-80 sm:w-80"
+          viewBox="0 0 260 260"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M120 0C170 40 215 95 260 175V0H120Z"
+            fill="#065F46"
+            fillOpacity="0.92"
+          />
+          <path
+            d="M95 0C150 48 205 112 260 205"
+            stroke="#D97706"
+            strokeWidth="8"
+            strokeOpacity="0.85"
+          />
+          <circle cx="210" cy="48" r="18" stroke="#FEF3C7" strokeWidth="1.5" strokeOpacity="0.45" />
+          <path
+            d="M210 22L216 42L236 48L216 54L210 74L204 54L184 48L204 42Z"
+            stroke="#FEF3C7"
+            strokeWidth="1.2"
+            strokeOpacity="0.5"
+          />
+        </svg>
+
+        {/* Ornamen sudut kiri bawah (hijau tua + lengkung emas) */}
+        <svg
+          className="pointer-events-none absolute -bottom-10 -left-10 h-44 w-44 sm:h-56 sm:w-56"
           viewBox="0 0 200 200"
           fill="none"
           aria-hidden="true"
         >
-          <pattern id="islamic-geo-hero" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path
-              d="M20 0L25 15L40 20L25 25L20 40L15 25L0 20L15 15Z"
-              stroke="currentColor"
-              strokeWidth="1"
-            />
-            <circle cx="20" cy="20" r="6" stroke="currentColor" strokeWidth="0.75" />
-          </pattern>
-          <rect width="200" height="200" fill="url(#islamic-geo-hero)" />
+          <path
+            d="M0 70C55 95 105 145 145 200H0V70Z"
+            fill="#065F46"
+            fillOpacity="0.9"
+          />
+          <path
+            d="M0 45C68 78 128 135 170 200"
+            stroke="#D97706"
+            strokeWidth="7"
+            strokeOpacity="0.85"
+          />
+          <path
+            d="M42 135L47 149L61 154L47 159L42 173L37 159L23 154L37 149Z"
+            stroke="#FEF3C7"
+            strokeWidth="1.2"
+            strokeOpacity="0.45"
+          />
         </svg>
 
         <div className="container-osim relative grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-          {/* Left: Badge, Display Headline, Subheadline, Dual CTAs */}
+          {/* Kiri: Badge, Headline 3 Warna, Subheadline, CTA, Hashtags */}
           <div className="flex flex-col items-start gap-5 lg:col-span-6">
-            <span className="badge-pill" role="status">
-              <span className="h-2 w-2 rounded-full bg-[#10B981]" aria-hidden="true" />
-              <span>Periode 2026/2027</span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#FCD34D] bg-[#FEF3C7]/90 px-3.5 py-1 text-xs font-bold uppercase tracking-wide text-[#92400E] shadow-sm">
+              <Sparkles className="h-3.5 w-3.5 text-[#B45309]" aria-hidden="true" />
+              <span>Periode {activePeriode} · OSIM MAKN Ende</span>
             </span>
 
-            <h1 className="font-heading text-3xl font-bold leading-tight tracking-tight text-[#0F172A] text-balance sm:text-5xl sm:leading-[58px]">
-              Bergerak Bersama, Berdaya Karya untuk MAKN Ende
+            <h1 className="font-heading text-4xl font-bold leading-[1.12] tracking-tight text-[#1C1917] sm:text-5xl lg:text-[54px]">
+              Bergerak Bersama,{" "}
+              <span className="text-[#D97706]">Berdaya Karya</span>{" "}
+              <span className="block">
+                untuk <span className="text-[#065F46]">MAKN Ende</span>
+              </span>
             </h1>
 
-            <p className="max-w-prose text-base leading-relaxed text-[#475569] sm:text-lg">
+            <p className="max-w-prose text-base leading-relaxed text-[#57534E] sm:text-lg">
               Wadah inovasi pelajar madrasah kejuruan yang memadukan kecakapan teknologi vokasi,
               kepemimpinan kolaboratif, dan karakter Islami yang berintegritas.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link href="/kegiatan" className="btn-primary px-6 py-3">
+              <Link href="/kegiatan" className="btn-primary rounded-xl px-6 py-3 shadow-md">
+                <CalendarDays className="h-4 w-4" />
                 <span>Lihat Program Kerja</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="/aspirasi" className="btn-secondary px-6 py-3">
+              <Link href="/aspirasi" className="btn-amber rounded-xl px-6 py-3 shadow-md">
+                <Send className="h-4 w-4" />
                 <span>Sampaikan Aspirasi</span>
               </Link>
             </div>
+
+            {/* Hashtag lokal khas MAKN Ende */}
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              {HERO_HASHTAGS.map((tag) => (
+                <span
+                  key={tag.label}
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${tag.style}`}
+                >
+                  {tag.label}
+                </span>
+              ))}
+            </div>
           </div>
 
-          {/* Right: Framed Real Student Photo + Floating Stat Cards */}
+          {/* Kanan: Foto Asli Pengurus Berbingkai + Floating Badges */}
           <div className="relative lg:col-span-6">
-            <div className="relative rounded-xl border border-[#E2E8F0] bg-white p-2 shadow-lg">
-              <div className="aspect-[4/3] overflow-hidden rounded-lg bg-[#F1F5F9]">
+            <div className="relative rounded-2xl border-2 border-[#E7DFCE] bg-[#FFFDF8] p-2.5 shadow-xl">
+              <div className="aspect-[4/3] overflow-hidden rounded-xl bg-[#E6F4EE]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={HERO_MAIN_PHOTO}
@@ -231,116 +320,149 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Floating Stat Cards: 2-column grid on mobile, floating on desktop */}
+            {/* Floating Stat Cards: 2 kolom di mobile, melayang di desktop */}
             <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-0 sm:block">
-              <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-3 shadow-md transition-transform duration-200 hover:-translate-y-0.5 sm:absolute sm:-bottom-5 sm:left-6 sm:gap-3.5 sm:px-5 sm:py-3.5 sm:shadow-lg">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#ECFDF5] text-[#065F46] sm:h-10 sm:w-10">
-                  <CalendarCheck2 className="h-4 w-4 sm:h-5 sm:w-5" />
-                </div>
-                <div className="flex min-w-0 flex-col">
-                  <span className="truncate font-heading text-sm font-semibold leading-tight text-[#0F172A] tabular-nums sm:text-lg">
-                    {totalKegiatanPublik} Kegiatan
-                  </span>
-                  <span className="truncate text-[11px] font-medium text-[#64748B] sm:text-xs">
-                    Inovasi &amp; Keagamaan
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-3 shadow-md transition-transform duration-200 hover:-translate-y-0.5 sm:absolute sm:-left-4 sm:top-6 sm:px-4 sm:shadow-lg">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#92400E]">
+              <div className="flex items-center gap-3 rounded-xl border border-[#E7DFCE] bg-[#FFFDF8] px-3.5 py-2.5 shadow-lg transition-transform duration-200 hover:-translate-y-0.5 sm:absolute sm:-left-5 sm:top-6 sm:px-4 sm:py-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E6F4EE] text-[#064E3B]">
                   <Users className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
                 <div className="flex min-w-0 flex-col">
-                  <span className="truncate font-heading text-sm font-semibold leading-tight text-[#0F172A] tabular-nums">
+                  <span className="truncate font-heading text-sm font-bold leading-tight text-[#1C1917] tabular-nums">
                     {totalBidang} Seksi Bidang
                   </span>
-                  <span className="truncate text-[11px] font-medium text-[#64748B] sm:text-xs">
+                  <span className="truncate text-[11px] font-medium text-[#57534E]">
                     Aktif &amp; Terstruktur
                   </span>
                 </div>
               </div>
+
+              <div className="flex items-center gap-3 rounded-xl border border-[#E7DFCE] bg-[#FFFDF8] px-3.5 py-2.5 shadow-lg transition-transform duration-200 hover:-translate-y-0.5 sm:absolute sm:-bottom-5 sm:left-6 sm:px-4 sm:py-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#92400E]">
+                  <CalendarCheck2 className="h-4 w-4 sm:h-5 sm:w-5" />
+                </div>
+                <div className="flex min-w-0 flex-col">
+                  <span className="truncate font-heading text-sm font-bold leading-tight text-[#1C1917] tabular-nums">
+                    {totalKegiatanPublik} Kegiatan
+                  </span>
+                  <span className="truncate text-[11px] font-medium text-[#57534E]">
+                    Inovasi &amp; Religi
+                  </span>
+                </div>
+              </div>
             </div>
+
+            {upcomingEvent && (
+              <Link
+                href={`/kegiatan/${upcomingEvent.id_kegiatan}`}
+                className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#FCD34D] bg-[#FFFDF8] px-4 py-1.5 text-xs font-semibold text-[#92400E] shadow-md transition hover:bg-[#FEF3C7] sm:absolute sm:-bottom-4 sm:right-4 sm:mt-0"
+              >
+                <span className="h-2 w-2 rounded-full bg-[#D97706]" aria-hidden="true" />
+                <span className="max-w-[200px] truncate">
+                  Agenda Terdekat: {upcomingEvent.judul}
+                </span>
+              </Link>
+            )}
           </div>
         </div>
       </section>
 
-      {/* 2. Quick Stats / Highlights Bar */}
-      <section aria-label="Statistik Singkat OSIM MAKN Ende" className="pb-14 sm:pb-20">
-        <div className="container-osim">
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#E2E8F0] lg:rounded-xl lg:border lg:border-[#E2E8F0] lg:bg-white lg:shadow-sm">
-            <div className="flex items-center gap-3.5 rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-sm sm:gap-4 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-6 lg:shadow-none">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#065F46] sm:h-12 sm:w-12">
-                <Award className="h-5 w-5 sm:h-6 sm:w-6" />
+      {/* 2. Strip 5 Kartu Statistik Berwarna (Harmonis Emerald, Teal & Emas) */}
+      <section aria-label="Statistik Singkat OSIM MAKN Ende" className="-mt-6 pb-14 sm:-mt-8 sm:pb-16">
+        <div className="container-osim relative z-10">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+            <Link
+              href="/struktur-osim"
+              className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#065F46] to-[#047857] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15">
+                <BadgeCheck className="h-5 w-5" />
               </div>
-              <div className="flex flex-col">
-                <span className="font-heading text-xl font-bold text-[#0F172A] tabular-nums sm:text-2xl">
-                  {totalPengurus}
-                </span>
-                <span className="text-xs font-medium text-[#475569] sm:text-sm">Total Pengurus</span>
+              <div className="min-w-0">
+                <p className="font-heading text-lg font-bold leading-tight tabular-nums">
+                  {totalBidang} Sekbid
+                </p>
+                <p className="truncate text-[11px] text-[#D1FAE5]">Struktur Pengurus</p>
               </div>
-            </div>
+            </Link>
 
-            <div className="flex items-center gap-3.5 rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-sm sm:gap-4 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-6 lg:shadow-none">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D1FAE5] text-[#065F46] sm:h-12 sm:w-12">
-                <BadgeCheck className="h-5 w-5 sm:h-6 sm:w-6" />
+            <Link
+              href="/struktur-osim"
+              className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#0F766E] to-[#115E59] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15">
+                <Users className="h-5 w-5" />
               </div>
-              <div className="flex flex-col">
-                <span className="font-heading text-xl font-bold text-[#0F172A] tabular-nums sm:text-2xl">
-                  {kegiatanSelesai}
-                </span>
-                <span className="text-xs font-medium text-[#475569] sm:text-sm">
-                  Program Terlaksana
-                </span>
+              <div className="min-w-0">
+                <p className="font-heading text-lg font-bold leading-tight tabular-nums">
+                  {totalPengurus} Pengurus
+                </p>
+                <p className="truncate text-[11px] text-[#CCFBF1]">Periode {activePeriode}</p>
               </div>
-            </div>
+            </Link>
 
-            <div className="flex items-center gap-3.5 rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-sm sm:gap-4 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-6 lg:shadow-none">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E] sm:h-12 sm:w-12">
-                <Sparkles className="h-5 w-5 sm:h-6 sm:w-6" />
+            <Link
+              href="/kegiatan"
+              className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#D97706] to-[#B45309] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15">
+                <CalendarDays className="h-5 w-5" />
               </div>
-              <div className="flex flex-col">
-                <span className="font-heading text-xl font-bold text-[#0F172A] tabular-nums sm:text-2xl">
-                  {totalGaleri}
-                </span>
-                <span className="text-xs font-medium text-[#475569] sm:text-sm">
-                  Foto Dokumentasi
-                </span>
+              <div className="min-w-0">
+                <p className="font-heading text-lg font-bold leading-tight tabular-nums">
+                  {totalKegiatanPublik} Program
+                </p>
+                <p className="truncate text-[11px] text-[#FEF3C7]">Agenda &amp; Berita</p>
               </div>
-            </div>
+            </Link>
 
-            <div className="flex items-center gap-3.5 rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-sm sm:gap-4 sm:p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-6 lg:shadow-none">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E] sm:h-12 sm:w-12">
-                <MessageSquareText className="h-5 w-5 sm:h-6 sm:w-6" />
+            <Link
+              href="/galeri"
+              className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#064E3B] to-[#065F46] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15">
+                <Images className="h-5 w-5" />
               </div>
-              <div className="flex flex-col">
-                <span className="font-heading text-xl font-bold text-[#0F172A] tabular-nums sm:text-2xl">
-                  {aspirasiPct}%
-                </span>
-                <span className="text-xs font-medium text-[#475569] sm:text-sm">
-                  Aspirasi Ditindaklanjuti
-                </span>
+              <div className="min-w-0">
+                <p className="font-heading text-lg font-bold leading-tight tabular-nums">
+                  {totalGaleri} Foto
+                </p>
+                <p className="truncate text-[11px] text-[#D1FAE5]">Galeri Dokumentasi</p>
               </div>
-            </div>
+            </Link>
+
+            <Link
+              href="/aspirasi"
+              className="col-span-2 flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#1E293B] to-[#0F172A] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5 sm:col-span-1"
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#D97706]/25 text-[#FCD34D]">
+                <HeartHandshake className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-heading text-lg font-bold leading-tight tabular-nums">
+                  {aspirasiPct}% Aspirasi
+                </p>
+                <p className="truncate text-[11px] text-[#CBD5E1]">Ditindaklanjuti</p>
+              </div>
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* 3. Lima Seksi Bidang */}
-      <section className="border-y border-[#E2E8F0] bg-white py-14 sm:py-16">
+      {/* 3. Lima Seksi Bidang OSIM (dengan jumlah pengurus riil dari database) */}
+      <section className="border-y border-[#E7DFCE] bg-[#FFFDF8] py-14 sm:py-16">
         <div className="container-osim flex flex-col gap-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="space-y-1">
-              <h2 className="font-heading text-2xl font-bold text-[#0F172A] sm:text-[32px]">
-                5 Seksi Bidang OSIM
+              <h2 className="font-heading text-2xl font-bold text-[#1C1917] sm:text-[32px]">
+                5 Seksi Bidang OSIM MAKN Ende
               </h2>
-              <p className="text-sm text-[#475569] sm:text-base">
+              <p className="text-sm text-[#57534E] sm:text-base">
                 Lima pilar kerja yang bersinergi menghadirkan kegiatan bermanfaat bagi seluruh siswa.
               </p>
             </div>
             <Link
               href="/struktur-osim"
-              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#065F46] hover:text-[#047857]"
+              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#065F46] hover:text-[#064E3B]"
             >
               <span>Lihat Struktur Pengurus</span>
               <ArrowRight className="h-4 w-4" />
@@ -350,23 +472,29 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {SEKBID_LIST.map((sekbid) => {
               const Icon = sekbid.icon;
+              const memberCount = sekbidMemberCounts.get(sekbid.bidangKey) ?? 0;
               return (
                 <Link
                   key={sekbid.nama}
                   href="/struktur-osim"
-                  className="group flex flex-col gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#065F46] hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
+                  className={`group flex flex-col justify-between gap-3 rounded-xl border border-[#E7DFCE] border-t-4 ${sekbid.cardAccent} bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]`}
                 >
-                  <div
-                    className={`flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${sekbid.accent}`}
-                  >
-                    <Icon className="h-5 w-5" />
+                  <div className="space-y-3">
+                    <div
+                      className={`flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${sekbid.iconAccent}`}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="font-heading text-base font-semibold text-[#1C1917] transition-colors group-hover:text-[#065F46]">
+                        Sekbid {sekbid.nama}
+                      </h3>
+                      <p className="text-xs leading-relaxed text-[#57534E]">{sekbid.ringkas}</p>
+                    </div>
                   </div>
-                  <div className="space-y-1">
-                    <h3 className="font-heading text-base font-semibold text-[#0F172A] transition-colors group-hover:text-[#065F46]">
-                      Sekbid {sekbid.nama}
-                    </h3>
-                    <p className="text-xs leading-relaxed text-[#475569]">{sekbid.ringkas}</p>
-                  </div>
+                  <p className="border-t border-[#F3EEE1] pt-2.5 text-[11px] font-semibold tabular-nums text-[#065F46]">
+                    {memberCount} pengurus →
+                  </p>
                 </Link>
               );
             })}
@@ -374,22 +502,22 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 4. Featured Programs (Program Kerja & Kegiatan Unggulan) */}
+      {/* 4. Program Kerja Unggulan */}
       <section className="py-14 sm:py-16">
         <div className="container-osim flex flex-col gap-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="space-y-1">
-              <h2 className="font-heading text-2xl font-bold text-[#0F172A] sm:text-[32px]">
+              <h2 className="font-heading text-2xl font-bold text-[#1C1917] sm:text-[32px]">
                 Program Kerja Unggulan
               </h2>
-              <p className="text-sm text-[#475569] sm:text-base">
+              <p className="text-sm text-[#57534E] sm:text-base">
                 Inisiatif strategis lintas seksi bidang untuk mencetak pelajar berakhlak mulia dan
                 terampil.
               </p>
             </div>
             <Link
               href="/kegiatan"
-              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#065F46] hover:text-[#047857]"
+              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#065F46] hover:text-[#064E3B]"
             >
               <span>Lihat Semua Program</span>
               <ArrowRight className="h-4 w-4" />
@@ -412,22 +540,22 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5. Asymmetric News & Highlights (Berita & Sorotan Terbaru) */}
+      {/* 5. Berita & Pengumuman */}
       {featuredNews && (
-        <section className="border-y border-[#E2E8F0] bg-white py-14 sm:py-20">
+        <section className="border-y border-[#E7DFCE] bg-[#FFFDF8] py-14 sm:py-20">
           <div className="container-osim flex flex-col gap-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div className="space-y-1">
-                <h2 className="font-heading text-2xl font-bold text-[#0F172A] sm:text-[32px]">
+                <h2 className="font-heading text-2xl font-bold text-[#1C1917] sm:text-[32px]">
                   Berita &amp; Pengumuman
                 </h2>
-                <p className="text-sm text-[#475569] sm:text-base">
+                <p className="text-sm text-[#57534E] sm:text-base">
                   Kabar kegiatan terbaru, liputan acara, dan informasi resmi dari pengurus OSIM.
                 </p>
               </div>
               <Link
                 href="/kegiatan"
-                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#065F46] hover:text-[#047857]"
+                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#065F46] hover:text-[#064E3B]"
               >
                 <span>Arsip Kegiatan</span>
                 <ArrowRight className="h-4 w-4" />
@@ -435,10 +563,9 @@ export default async function HomePage() {
             </div>
 
             <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-              {/* Left: Large Featured Article Card */}
-              <article className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm lg:col-span-7">
+              <article className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#E7DFCE] bg-white shadow-sm lg:col-span-7">
                 <div>
-                  <div className="aspect-video overflow-hidden bg-[#F1F5F9]">
+                  <div className="aspect-video overflow-hidden bg-[#E6F4EE]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={featuredNews.thumbnail}
@@ -450,40 +577,39 @@ export default async function HomePage() {
                   <div className="flex flex-col gap-3 p-6">
                     <div className="flex flex-wrap items-center gap-3">
                       <StatusKegiatanBadge status={featuredNews.status} />
-                      <span className="text-xs font-medium text-[#64748B] tabular-nums">
+                      <span className="text-xs font-medium text-[#57534E] tabular-nums">
                         {formatDateId(featuredNews.tanggal_kegiatan)}
                       </span>
                     </div>
-                    <h3 className="font-heading text-xl font-bold leading-snug text-[#0F172A] text-balance sm:text-2xl">
+                    <h3 className="font-heading text-xl font-bold leading-snug text-[#1C1917] text-balance sm:text-2xl">
                       {featuredNews.judul}
                     </h3>
-                    <p className="text-sm leading-relaxed text-[#475569] sm:text-base">
+                    <p className="text-sm leading-relaxed text-[#57534E] sm:text-base">
                       {makeExcerpt(featuredNews.isi, 180)}
                     </p>
                   </div>
                 </div>
-                <footer className="flex items-center justify-between border-t border-[#E2E8F0] px-6 py-4">
+                <footer className="flex items-center justify-between border-t border-[#E7DFCE] px-6 py-4">
                   <Link
                     href={`/kegiatan/${featuredNews.id_kegiatan}`}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#065F46] hover:text-[#047857]"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#065F46] hover:text-[#064E3B]"
                   >
                     <span>Baca Selengkapnya</span>
                     <ArrowRight className="h-4 w-4" />
                   </Link>
-                  <span className="text-xs font-medium text-[#64748B]">
+                  <span className="text-xs font-medium text-[#57534E]">
                     Oleh {featuredNews.user.nama}
                   </span>
                 </footer>
               </article>
 
-              {/* Right: Stack of up to 3 compact interactive cards */}
               <div className="flex flex-col justify-between gap-4 lg:col-span-5">
                 {secondaryNews.length === 0 ? (
-                  <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
-                    <p className="font-heading text-base font-semibold text-[#0F172A]">
+                  <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[#D6CEBC] bg-[#FBF9F2] p-8 text-center">
+                    <p className="font-heading text-base font-semibold text-[#1C1917]">
                       Lihat semua kegiatan &amp; galeri
                     </p>
-                    <p className="mt-1 text-sm text-[#475569]">
+                    <p className="mt-1 text-sm text-[#57534E]">
                       Pembaruan kegiatan lainnya akan muncul di sini saat dipublikasikan.
                     </p>
                     <Link href="/galeri" className="btn-outline-brand mt-4 text-sm">
@@ -495,20 +621,20 @@ export default async function HomePage() {
                     <Link
                       key={item.id_kegiatan}
                       href={`/kegiatan/${item.id_kegiatan}`}
-                      className="flex flex-1 flex-col justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#065F46] hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
+                      className="flex flex-1 flex-col justify-between gap-2 rounded-xl border border-[#E7DFCE] bg-[#FBF9F2] p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#065F46] hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
                     >
                       <div className="flex flex-col gap-2">
                         <div className="flex items-center justify-between gap-2">
                           <StatusKegiatanBadge status={item.status} />
-                          <span className="text-xs font-medium text-[#64748B] tabular-nums">
+                          <span className="text-xs font-medium text-[#57534E] tabular-nums">
                             {formatDateId(item.tanggal_kegiatan)}
                           </span>
                         </div>
-                        <h3 className="line-clamp-2 font-heading text-base font-semibold text-[#0F172A]">
+                        <h3 className="line-clamp-2 font-heading text-base font-semibold text-[#1C1917]">
                           {item.judul}
                         </h3>
                       </div>
-                      <p className="line-clamp-2 text-sm text-[#475569]">
+                      <p className="line-clamp-2 text-sm text-[#57534E]">
                         {makeExcerpt(item.isi, 110)}
                       </p>
                     </Link>
@@ -525,10 +651,10 @@ export default async function HomePage() {
         <div className="container-osim flex flex-col gap-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="space-y-1">
-              <h2 className="font-heading text-2xl font-bold text-[#0F172A] sm:text-[32px]">
+              <h2 className="font-heading text-2xl font-bold text-[#1C1917] sm:text-[32px]">
                 Cuplikan Galeri
               </h2>
-              <p className="text-sm text-[#475569] sm:text-base">
+              <p className="text-sm text-[#57534E] sm:text-base">
                 Dokumentasi momen dan aktivitas terbaru OSIM MAKN Ende.
               </p>
             </div>
@@ -550,7 +676,7 @@ export default async function HomePage() {
                 <Link
                   key={photo.id_galeri}
                   href="/galeri"
-                  className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F1F5F9] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
+                  className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-[#E7DFCE] bg-[#E6F4EE] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -570,12 +696,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 7. Student Aspiration Banner (Deep Emerald + Islamic Geometric Overlay) */}
+      {/* 7. Student Aspiration Banner (Deep Emerald + Ornamen Bintang Emas) */}
       <section className="pb-14 pt-4 sm:pb-20 sm:pt-6">
         <div className="container-osim">
-          <div className="relative overflow-hidden rounded-xl bg-[#065F46] p-8 text-white shadow-md sm:p-12 lg:p-16">
+          <div className="relative overflow-hidden rounded-2xl border border-[#065F46] bg-gradient-to-r from-[#064E3B] via-[#065F46] to-[#0F766E] p-8 text-white shadow-lg sm:p-12 lg:p-16">
             <svg
-              className="pointer-events-none absolute inset-0 h-full w-full opacity-10"
+              className="pointer-events-none absolute inset-0 h-full w-full text-[#FEF3C7] opacity-10"
               viewBox="0 0 400 200"
               preserveAspectRatio="xMidYMid slice"
               fill="none"
@@ -605,7 +731,7 @@ export default async function HomePage() {
                 <h2 className="font-heading text-2xl font-bold leading-tight text-white text-balance sm:text-[32px]">
                   Punya Ide atau Masukan untuk Madrasah?
                 </h2>
-                <p className="text-sm leading-relaxed text-[#ECFDF5] sm:text-base">
+                <p className="text-sm leading-relaxed text-[#E6F4EE] sm:text-base">
                   Sampaikan aspirasi, usulan program kerja, maupun saran perbaikan fasilitas sekolah
                   secara terbuka demi kemajuan MAKN Ende.
                 </p>
@@ -613,7 +739,7 @@ export default async function HomePage() {
               <div className="shrink-0">
                 <Link
                   href="/aspirasi"
-                  className="btn-amber px-7 py-3.5 shadow-md focus-visible:ring-white focus-visible:ring-offset-[#065F46]"
+                  className="btn-amber rounded-xl px-7 py-3.5 shadow-md focus-visible:ring-white focus-visible:ring-offset-[#065F46]"
                 >
                   <Send className="h-4 w-4" />
                   <span>Kirim Aspirasi Sekarang</span>

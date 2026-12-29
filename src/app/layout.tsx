@@ -60,7 +60,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" className={`${inter.variable} ${jakarta.variable}`}>
-      <body className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+      <body className="min-h-screen bg-[#FBF9F2] text-[#1C1917]">
         <PWARegister />
         <ToastProvider>
           {children}
