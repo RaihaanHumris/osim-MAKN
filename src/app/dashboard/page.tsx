@@ -15,7 +15,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { StatusAspirasiBadge, StatusKegiatanBadge } from "@/components/StatusBadges";
-import { formatDateId, formatDateTimeId } from "@/lib/format";
+import { APP_TIMEZONE, formatDateId, formatDateTimeId } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -129,6 +129,7 @@ export default async function DashboardOverviewPage() {
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: APP_TIMEZONE,
   }).format(new Date());
 
   return (

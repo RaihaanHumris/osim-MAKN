@@ -1,5 +1,8 @@
 import type { KategoriKegiatan, Role, StatusAspirasi, StatusKegiatan } from "@prisma/client";
 
+/** Zona waktu aplikasi — WITA Ende, NTT (Asia/Makassar, UTC+8). */
+export const APP_TIMEZONE = "Asia/Makassar";
+
 export function formatDateId(value: string | Date): string {
   const date = typeof value === "string" ? new Date(value) : value;
   if (Number.isNaN(date.getTime())) return "-";
@@ -7,6 +10,7 @@ export function formatDateId(value: string | Date): string {
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: APP_TIMEZONE,
   }).format(date);
 }
 
@@ -14,13 +18,15 @@ export function formatDateTimeId(value: string | Date | null): string {
   if (!value) return "-";
   const date = typeof value === "string" ? new Date(value) : value;
   if (Number.isNaN(date.getTime())) return "-";
-  return new Intl.DateTimeFormat("id-ID", {
+  const formatted = new Intl.DateTimeFormat("id-ID", {
     day: "numeric",
     month: "short",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: APP_TIMEZONE,
   }).format(date);
+  return `${formatted} WITA`;
 }
 
 export function toDateInputValue(value: string | Date): string {
