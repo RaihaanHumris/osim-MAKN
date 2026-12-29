@@ -84,34 +84,21 @@ export function LoginForm() {
 
   return (
     <div className="grid min-h-screen bg-[#FBF9F2] lg:grid-cols-12">
-      {/* Panel Kiri — Khusus Desktop */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#064E3B] via-[#065F46] to-[#0F766E] p-10 text-white lg:col-span-6 lg:flex xl:col-span-7 xl:p-14">
-        {/* Motif geometris Islami halus */}
-        <svg
-          className="pointer-events-none absolute inset-0 h-full w-full text-[#FEF3C7] opacity-[0.07]"
-          viewBox="0 0 400 400"
-          preserveAspectRatio="xMidYMid slice"
-          fill="none"
+      {/* Panel Kiri — Khusus Desktop dengan Background Foto MAKN Ende Samar */}
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#064E3B] p-10 text-white lg:col-span-6 lg:flex xl:col-span-7 xl:p-14">
+        {/* Foto Gedung MAKN Ende sebagai background samar */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/makn-ende-bg.jpg"
+          alt=""
           aria-hidden="true"
-        >
-          <pattern id="islamic-geo-login" width="52" height="52" patternUnits="userSpaceOnUse">
-            <path
-              d="M26 0L32 20L52 26L32 32L26 52L20 32L0 26L20 20Z"
-              stroke="currentColor"
-              strokeWidth="1"
-            />
-            <rect
-              x="18"
-              y="18"
-              width="16"
-              height="16"
-              transform="rotate(45 26 26)"
-              stroke="currentColor"
-              strokeWidth="0.7"
-            />
-          </pattern>
-          <rect width="400" height="400" fill="url(#islamic-geo-login)" />
-        </svg>
+          className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover object-center opacity-40 blur-[1px]"
+        />
+        {/* Overlay gradasi emerald agar foto tetap samar & teks tajam terbaca */}
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#064E3B]/90 via-[#065F46]/80 to-[#0F766E]/85"
+          aria-hidden="true"
+        />
 
         {/* Aksen garis tipis emas di sisi kanan */}
         <div
@@ -129,46 +116,41 @@ export function LoginForm() {
           />
           <div className="leading-tight">
             <p className="font-heading text-lg font-bold text-white">OSIM MAKN Ende</p>
-            <p className="text-xs font-medium text-[#ECFDF5]/85">
+            <p className="text-xs font-medium text-[#ECFDF5]/90">
               Organisasi Siswa Intra Madrasah
             </p>
           </div>
         </div>
 
         {/* Konten Utama Panel Kiri */}
-        <div className="relative my-auto max-w-xl space-y-6 py-8">
-          <div className="overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-1.5 shadow-2xl backdrop-blur-sm">
-            <div className="aspect-[16/10] overflow-hidden rounded-xl bg-[#064E3B]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/hero-osim.jpg"
-                alt="Pengurus OSIM MAKN Ende"
-                className="h-full w-full object-cover object-top"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <h2 className="font-heading text-2xl font-bold leading-snug text-white xl:text-3xl">
+        <div className="relative my-auto max-w-lg space-y-6 py-8">
+          <div className="space-y-3">
+            <span className="inline-flex items-center rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-[#FEF3C7] backdrop-blur-sm">
+              Portal Resmi · Periode 2026/2027
+            </span>
+            <h2 className="font-heading text-3xl font-bold leading-tight text-white xl:text-4xl">
               Portal Pengelolaan Pengurus &amp; Admin
             </h2>
-            <p className="text-sm leading-relaxed text-[#ECFDF5]/90">
+            <p className="text-sm leading-relaxed text-[#ECFDF5]/90 sm:text-base">
               Satu ruang kerja terpadu untuk mengelola informasi madrasah, melayani aspirasi siswa,
               dan menjaga administrasi OSIM tetap rapi.
             </p>
           </div>
 
-          <ul className="space-y-3 pt-1">
+          <ul className="space-y-3.5 pt-2">
             {FEATURES.map((item) => {
               const Icon = item.icon;
               return (
-                <li key={item.title} className="flex items-start gap-3">
+                <li
+                  key={item.title}
+                  className="flex items-start gap-3.5 rounded-xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-sm"
+                >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 text-[#FEF3C7]">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div className="leading-snug">
                     <p className="text-sm font-semibold text-white">{item.title}</p>
-                    <p className="text-xs text-[#ECFDF5]/80">{item.desc}</p>
+                    <p className="text-xs text-[#ECFDF5]/85">{item.desc}</p>
                   </div>
                 </li>
               );
@@ -177,8 +159,8 @@ export function LoginForm() {
         </div>
 
         {/* Footer Panel Kiri */}
-        <p className="relative text-xs font-medium text-[#ECFDF5]/80">
-          Madrasah Aliyah Kejuruan Negeri Ende · Periode 2026/2027
+        <p className="relative text-xs font-medium text-[#ECFDF5]/85">
+          Madrasah Aliyah Kejuruan Negeri Ende · Nusa Tenggara Timur
         </p>
       </aside>
 
