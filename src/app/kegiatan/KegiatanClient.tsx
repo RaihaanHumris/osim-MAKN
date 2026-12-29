@@ -48,6 +48,7 @@ export function KegiatanClient({ initialItems, isStaff }: KegiatanClientProps) {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -213,71 +214,131 @@ export function KegiatanClient({ initialItems, isStaff }: KegiatanClientProps) {
             ))}
           </div>
         ) : viewMode === "calendar" ? (
-          <div className="card-osim overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4">
-              <button
-                type="button"
-                onClick={() =>
-                  setCalMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))
-                }
-                className="btn-secondary px-3 py-1.5"
-                aria-label="Bulan sebelumnya"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <h2 className="font-heading text-base font-bold capitalize text-[#0F172A] sm:text-lg">
-                {monthLabel}
-              </h2>
-              <button
-                type="button"
-                onClick={() =>
-                  setCalMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))
-                }
-                className="btn-secondary px-3 py-1.5"
-                aria-label="Bulan berikutnya"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-7 border-b border-[#E2E8F0] bg-[#F8FAFC] text-center text-xs font-semibold text-[#64748B]">
-              {DAY_NAMES.map((day) => (
-                <div key={day} className="py-2.5">
-                  {day}
-                </div>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-7 divide-x divide-y divide-[#E2E8F0]">
-              {calendarCells.map((cell, idx) => (
-                <div
-                  key={idx}
-                  className={`min-h-[84px] p-1.5 sm:min-h-[108px] sm:p-2 ${
-                    cell ? "bg-white" : "bg-[#F8FAFC]/60"
-                  }`}
+          <div className="space-y-4">
+            <div className="card-osim overflow-hidden">
+              <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3.5 sm:px-5 sm:py-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedDay(null);
+                    setCalMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
+                  }}
+                  className="btn-secondary px-3 py-1.5"
+                  aria-label="Bulan sebelumnya"
                 >
-                  {cell && (
-                    <>
-                      <span className="text-xs font-semibold tabular-nums text-[#475569]">
-                        {cell.day}
-                      </span>
-                      <div className="mt-1 space-y-1">
-                        {cell.events.map((ev) => (
-                          <Link
-                            key={ev.id_kegiatan}
-                            href={`/kegiatan/${ev.id_kegiatan}`}
-                            className="block truncate rounded bg-[#ECFDF5] px-1.5 py-0.5 text-[10px] font-semibold text-[#065F46] hover:bg-[#065F46] hover:text-white sm:text-[11px]"
-                            title={ev.judul}
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <h2 className="font-heading text-base font-bold capitalize text-[#0F172A] sm:text-lg">
+                  {monthLabel}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedDay(null);
+                    setCalMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
+                  }}
+                  className="btn-secondary px-3 py-1.5"
+                  aria-label="Bulan berikutnya"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-7 border-b border-[#E2E8F0] bg-[#F8FAFC] text-center text-xs font-semibold text-[#64748B]">
+                {DAY_NAMES.map((day) => (
+                  <div key={day} className="py-2.5">
+                    {day}
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-7 divide-x divide-y divide-[#E2E8F0]">
+                {calendarCells.map((cell, idx) => {
+                  const isSelected = cell !== null && selectedDay === cell.day;
+                  return (
+                    <div
+                      key={idx}
+                      className={`min-h-[54px] p-1 sm:min-h-[108px] sm:p-2 ${
+                        cell ? (isSelected ? "bg-[#ECFDF5]" : "bg-white") : "bg-[#F8FAFC]/60"
+                      }`}
+                    >
+                      {cell && (
+                        <>
+                          {/* Mobile: angka + titik indikator yang bisa diklik */}
+                          <button
+                            type="button"
+                            onClick={() => setSelectedDay(cell.day)}
+                            className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-md py-1 sm:hidden"
                           >
-                            {ev.judul}
-                          </Link>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </div>
-              ))}
+                            <span
+                              className={`text-xs font-semibold tabular-nums ${
+                                isSelected ? "text-[#065F46]" : "text-[#475569]"
+                              }`}
+                            >
+                              {cell.day}
+                            </span>
+                            {cell.events.length > 0 && (
+                              <span className="flex items-center gap-0.5">
+                                {cell.events.slice(0, 3).map((ev) => (
+                                  <span
+                                    key={ev.id_kegiatan}
+                                    className="h-1.5 w-1.5 rounded-full bg-[#059669]"
+                                  />
+                                ))}
+                              </span>
+                            )}
+                          </button>
+
+                          {/* Desktop: angka + label kegiatan langsung */}
+                          <div className="hidden sm:block">
+                            <span className="text-xs font-semibold tabular-nums text-[#475569]">
+                              {cell.day}
+                            </span>
+                            <div className="mt-1 space-y-1">
+                              {cell.events.map((ev) => (
+                                <Link
+                                  key={ev.id_kegiatan}
+                                  href={`/kegiatan/${ev.id_kegiatan}`}
+                                  className="block truncate rounded bg-[#ECFDF5] px-1.5 py-0.5 text-[11px] font-semibold text-[#065F46] hover:bg-[#065F46] hover:text-white"
+                                  title={ev.judul}
+                                >
+                                  {ev.judul}
+                                </Link>
+                              ))}
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
+
+            {/* Panel detail tanggal terpilih di mobile */}
+            {selectedDay !== null && (
+              <div className="card-osim space-y-2.5 p-4 sm:hidden">
+                <p className="text-xs font-bold uppercase tracking-wide text-[#065F46]">
+                  Agenda Tanggal {selectedDay} {monthLabel}
+                </p>
+                {(() => {
+                  const found = calendarCells.find((c) => c?.day === selectedDay);
+                  const events = found?.events ?? [];
+                  if (events.length === 0) {
+                    return <p className="text-xs text-[#64748B]">Tidak ada kegiatan pada tanggal ini.</p>;
+                  }
+                  return events.map((ev) => (
+                    <Link
+                      key={ev.id_kegiatan}
+                      href={`/kegiatan/${ev.id_kegiatan}`}
+                      className="block rounded-lg border border-[#E7DFCE] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0F172A] hover:border-[#059669]"
+                    >
+                      {ev.judul}
+                    </Link>
+                  ));
+                })()}
+              </div>
+            )}
           </div>
         ) : items.length === 0 ? (
           <EmptyState

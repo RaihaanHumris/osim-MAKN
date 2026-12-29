@@ -53,7 +53,7 @@ export function DashboardCharts({
   return (
     <div className="grid gap-5 lg:grid-cols-12">
       {/* Bar Chart Arus Kas 6 Bulan Terakhir */}
-      <div className="card-osim p-5 lg:col-span-7">
+      <div className="card-osim p-4 sm:p-5 lg:col-span-7">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-heading text-sm font-semibold text-[#0F172A]">
@@ -68,7 +68,7 @@ export function DashboardCharts({
             Belum ada transaksi kas untuk ditampilkan pada grafik.
           </div>
         ) : (
-          <div className="h-[220px] w-full">
+          <div className="h-[200px] w-full sm:h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={kasMonthly} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E7DFCE" vertical={false} />
@@ -99,7 +99,7 @@ export function DashboardCharts({
       </div>
 
       {/* Donut Chart Distribusi Status Aspirasi */}
-      <div className="card-osim p-5 lg:col-span-5">
+      <div className="card-osim p-4 sm:p-5 lg:col-span-5">
         <div className="mb-3">
           <h2 className="font-heading text-sm font-semibold text-[#0F172A]">
             Proporsi Status Aspirasi
@@ -112,7 +112,7 @@ export function DashboardCharts({
             Belum ada aspirasi untuk divisualisasikan.
           </div>
         ) : (
-          <div className="h-[220px] w-full">
+          <div className="h-[200px] w-full sm:h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie

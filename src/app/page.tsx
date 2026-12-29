@@ -212,7 +212,7 @@ export default async function HomePage() {
       >
         {/* Ornamen sudut kanan atas (hijau emerald + aksen emas) */}
         <svg
-          className="pointer-events-none absolute -right-12 -top-10 h-64 w-64 sm:h-80 sm:w-80"
+          className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 sm:h-72 sm:w-72 lg:h-80 lg:w-80"
           viewBox="0 0 260 260"
           fill="none"
           aria-hidden="true"
@@ -271,7 +271,7 @@ export default async function HomePage() {
               <span>Periode {activePeriode} · OSIM MAKN Ende</span>
             </span>
 
-            <h1 className="font-heading text-4xl font-bold leading-[1.12] tracking-tight text-[#1C1917] sm:text-5xl lg:text-[54px]">
+            <h1 className="font-heading text-[30px] font-bold leading-[1.14] tracking-tight text-[#1C1917] sm:text-5xl sm:leading-[1.12] lg:text-[54px]">
               Bergerak Bersama,{" "}
               <span className="text-[#D97706]">Berdaya Karya</span>{" "}
               <span className="block">
@@ -296,12 +296,12 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            {/* Hashtag lokal khas MAKN Ende */}
-            <div className="flex flex-wrap items-center gap-2 pt-2">
+            {/* Hashtag lokal khas MAKN Ende — swipe horizontal di HP */}
+            <div className="flex w-full flex-nowrap items-center gap-2 overflow-x-auto pb-1 pt-2 sm:flex-wrap sm:overflow-visible sm:pb-0">
               {HERO_HASHTAGS.map((tag) => (
                 <span
                   key={tag.label}
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${tag.style}`}
+                  className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${tag.style}`}
                 >
                   {tag.label}
                 </span>

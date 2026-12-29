@@ -25,9 +25,12 @@
     "bcryptjs": "^2.4.3",
     "jose": "^5.9.6",
     "lucide-react": "^0.475.0",
+    "motion": "^15.0.3",
     "next": "^15.2.8",
+    "qrcode.react": "^4.2.0",
     "react": "^19.0.3",
     "react-dom": "^19.0.3",
+    "recharts": "^3.11.3",
     "zod": "^3.24.2"
   },
   "devDependencies": {

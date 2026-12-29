@@ -48,7 +48,7 @@
   }
 
   .input-osim {
-    @apply w-full rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#64748B] transition focus:border-[#065F46] focus:outline-none focus:ring-2 focus:ring-[#065F46]/15 disabled:bg-[#F1F5F9] disabled:text-[#64748B];
+    @apply w-full rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-base text-[#0F172A] placeholder:text-[#64748B] transition focus:border-[#065F46] focus:outline-none focus:ring-2 focus:ring-[#065F46]/15 disabled:bg-[#F1F5F9] disabled:text-[#64748B] sm:text-sm;
   }
 
   .card-osim {

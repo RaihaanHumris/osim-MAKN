@@ -211,7 +211,7 @@ export function MemberCardPrint({ member }: { member: MemberCardData }) {
         <button
           type="button"
           onClick={() => window.print()}
-          className="btn-primary px-5 py-2 text-sm"
+          className="btn-primary w-full px-5 py-2.5 text-sm sm:w-auto sm:py-2"
         >
           <Printer className="h-4 w-4" />
           Cetak / Simpan PDF

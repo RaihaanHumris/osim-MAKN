@@ -191,20 +191,20 @@ export default async function DashboardOverviewPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href="/dashboard/kegiatan" className="btn-primary px-3.5 py-2 text-xs">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <Link href="/dashboard/kegiatan" className="btn-primary whitespace-nowrap px-3.5 py-2 text-xs">
             <Plus className="h-3.5 w-3.5" />
             Kegiatan
           </Link>
-          <Link href="/dashboard/galeri" className="btn-secondary px-3.5 py-2 text-xs">
+          <Link href="/dashboard/galeri" className="btn-secondary whitespace-nowrap px-3.5 py-2 text-xs">
             <Images className="h-3.5 w-3.5 text-[#065F46]" />
             Foto Galeri
           </Link>
-          <Link href="/dashboard/dokumen" className="btn-secondary px-3.5 py-2 text-xs">
+          <Link href="/dashboard/dokumen" className="btn-secondary whitespace-nowrap px-3.5 py-2 text-xs">
             <FileText className="h-3.5 w-3.5 text-[#065F46]" />
             Dokumen PDF
           </Link>
-          <Link href="/dashboard/kas" className="btn-secondary px-3.5 py-2 text-xs">
+          <Link href="/dashboard/kas" className="btn-secondary whitespace-nowrap px-3.5 py-2 text-xs">
             <Wallet className="h-3.5 w-3.5 text-[#D97706]" />
             Catat Kas
           </Link>

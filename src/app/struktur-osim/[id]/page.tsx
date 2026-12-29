@@ -165,7 +165,7 @@ export default async function DetailAnggotaOsimPage({
           </div>
 
           <div className="px-6 pb-8 sm:px-10 sm:pb-10">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
+            <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:gap-6 sm:text-left">
               <div className="relative z-10 -mt-16 flex h-32 w-32 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-[#ECFDF5] font-heading text-4xl font-bold text-[#065F46] shadow-lg sm:-mt-20 sm:h-40 sm:w-40">
                 {member.foto_profil ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -187,7 +187,7 @@ export default async function DetailAnggotaOsimPage({
                 <h1 className="mt-2 font-heading text-2xl font-bold text-[#0F172A] sm:text-3xl">
                   {member.nama}
                 </h1>
-                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                   <span className="rounded-full bg-[#D1FAE5] px-3 py-1 text-xs font-semibold text-[#065F46]">
                     {member.jabatan.nama_jabatan}
                   </span>
