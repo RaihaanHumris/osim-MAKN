@@ -15,6 +15,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { StatusAspirasiBadge, StatusKegiatanBadge } from "@/components/StatusBadges";
+import { DashboardCharts } from "@/components/DashboardCharts";
 import { APP_TIMEZONE, formatDateId, formatDateTimeId } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -46,6 +47,11 @@ export default async function DashboardOverviewPage() {
   });
   const activePeriode = latestPeriodeRow?.periode ?? "2026/2027";
 
+  const sixMonthsAgo = new Date();
+  sixMonthsAgo.setUTCDate(1);
+  sixMonthsAgo.setUTCHours(0, 0, 0, 0);
+  sixMonthsAgo.setUTCMonth(sixMonthsAgo.getUTCMonth() - 5);
+
   const [
     totalKegiatan,
     totalGaleri,
@@ -57,6 +63,7 @@ export default async function DashboardOverviewPage() {
     totalPengurus,
     kasMasukAgg,
     kasKeluarAgg,
+    kasSixMonths,
     recentKegiatan,
     recentAspirasi,
     recentLogs,
@@ -76,6 +83,10 @@ export default async function DashboardOverviewPage() {
     prisma.kasTransaksi.aggregate({
       where: { jenis: "keluar" },
       _sum: { nominal: true },
+    }),
+    prisma.kasTransaksi.findMany({
+      where: { tanggal: { gte: sixMonthsAgo } },
+      select: { jenis: true, tanggal: true, nominal: true },
     }),
     prisma.kegiatan.findMany({
       orderBy: { created_at: "desc" },
@@ -123,6 +134,34 @@ export default async function DashboardOverviewPage() {
   const totalMasuk = kasMasukAgg._sum.nominal ?? 0;
   const totalKeluar = kasKeluarAgg._sum.nominal ?? 0;
   const saldoKas = totalMasuk - totalKeluar;
+
+  // Agregasi 6 bulan terakhir untuk BarChart Recharts
+  const monthBuckets = new Map<string, { bulan: string; masuk: number; keluar: number }>();
+  const monthFmt = new Intl.DateTimeFormat("id-ID", {
+    month: "short",
+    year: "2-digit",
+    timeZone: APP_TIMEZONE,
+  });
+  for (let i = 0; i < 6; i++) {
+    const d = new Date(sixMonthsAgo);
+    d.setUTCMonth(sixMonthsAgo.getUTCMonth() + i);
+    const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+    monthBuckets.set(key, { bulan: monthFmt.format(d), masuk: 0, keluar: 0 });
+  }
+  for (const row of kasSixMonths) {
+    const key = `${row.tanggal.getUTCFullYear()}-${String(row.tanggal.getUTCMonth() + 1).padStart(2, "0")}`;
+    const bucket = monthBuckets.get(key);
+    if (!bucket) continue;
+    if (row.jenis === "masuk") bucket.masuk += row.nominal;
+    else bucket.keluar += row.nominal;
+  }
+  const kasMonthly = Array.from(monthBuckets.values());
+  const aspirasiPie = [
+    { name: "Menunggu", value: aspirasiMenunggu, color: "#F59E0B" },
+    { name: "Diproses", value: aspirasiDiproses, color: "#3B82F6" },
+    { name: "Selesai", value: aspirasiSelesai, color: "#065F46" },
+    { name: "Ditolak", value: aspirasiDitolak, color: "#EF4444" },
+  ];
 
   const todayLabel = new Intl.DateTimeFormat("id-ID", {
     weekday: "long",
@@ -344,6 +383,9 @@ export default async function DashboardOverviewPage() {
           </Link>
         </div>
       </div>
+
+      {/* Grafik Recharts: Arus Kas & Proporsi Status Aspirasi */}
+      <DashboardCharts kasMonthly={kasMonthly} aspirasiPie={aspirasiPie} />
 
       {/* Daftar Terbaru */}
       <div className="grid gap-5 lg:grid-cols-2">

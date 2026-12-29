@@ -20,6 +20,7 @@ import { PublicShell } from "@/components/PublicShell";
 import { ActivityCard } from "@/components/ActivityCard";
 import { EmptyState } from "@/components/EmptyState";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { ParallaxLayer } from "@/components/ParallaxLayer";
 import { formatDateId } from "@/lib/format";
 import { StatusKegiatanBadge } from "@/components/StatusBadges";
 
@@ -308,8 +309,8 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Kanan: Foto Asli Pengurus Berbingkai + Floating Badges */}
-          <div className="relative lg:col-span-6">
+          {/* Kanan: Foto Asli Pengurus Berbingkai + Efek Paralaks & Floating Badges */}
+          <ParallaxLayer offset={18} className="relative lg:col-span-6">
             <div className="relative rounded-2xl border-2 border-[#E7DFCE] bg-[#FFFDF8] p-2.5 shadow-xl">
               <div className="aspect-[4/3] overflow-hidden rounded-xl bg-[#E6F4EE]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -385,7 +386,7 @@ export default async function HomePage() {
                 </span>
               </Link>
             )}
-          </div>
+          </ParallaxLayer>
         </div>
       </section>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useState } from "react";
+import { MotionConfig } from "motion/react";
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
 
 type ToastType = "success" | "error" | "info";
@@ -34,8 +35,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <ToastContext.Provider value={{ showToast }}>
-      {children}
+    <MotionConfig reducedMotion="user">
+      <ToastContext.Provider value={{ showToast }}>
+        {children}
       <div
         aria-live="polite"
         className="pointer-events-none fixed right-4 top-4 z-[100] flex w-full max-w-sm flex-col gap-2"
@@ -79,7 +81,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           );
         })}
       </div>
-    </ToastContext.Provider>
+      </ToastContext.Provider>
+    </MotionConfig>
   );
 }
 

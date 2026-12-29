@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, Printer } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 import { getInitials } from "@/lib/format";
 
 export interface MemberCardData {
@@ -151,14 +152,17 @@ export function MemberCardBack({ member }: { member: MemberCardData }) {
         </div>
 
         <div className="flex flex-col items-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`https://api.qrserver.com/v1/create-qr-code/?size=140x140&margin=4&data=${encodeURIComponent(
-              `https://osim-makn.vercel.app/struktur-osim/${member.id_user}`
-            )}`}
-            alt={`QR verifikasi ${member.nama}`}
-            className="h-14 w-14 rounded-md border border-[#E2E8F0] bg-white p-0.5"
-          />
+          <div className="rounded-md border border-[#E2E8F0] bg-white p-1">
+            <QRCodeSVG
+              value={`https://osim-makn.vercel.app/struktur-osim/${member.id_user}`}
+              size={52}
+              level="M"
+              bgColor="#FFFFFF"
+              fgColor="#0F172A"
+              marginSize={1}
+              title={`QR verifikasi ${member.nama}`}
+            />
+          </div>
           <p className="mt-1 text-[6.5px] font-semibold uppercase tracking-wide text-[#065F46]">
             Scan Verifikasi Pengurus
           </p>
