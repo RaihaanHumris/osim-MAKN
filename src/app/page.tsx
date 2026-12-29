@@ -19,6 +19,7 @@ import { prisma } from "@/lib/prisma";
 import { PublicShell } from "@/components/PublicShell";
 import { ActivityCard } from "@/components/ActivityCard";
 import { EmptyState } from "@/components/EmptyState";
+import { ScrollReveal } from "@/components/ScrollReveal";
 import { formatDateId } from "@/lib/format";
 import { StatusKegiatanBadge } from "@/components/StatusBadges";
 
@@ -390,7 +391,7 @@ export default async function HomePage() {
 
       {/* 2. Strip 5 Kartu Statistik Berwarna (Harmonis Emerald, Teal & Emas) */}
       <section aria-label="Statistik Singkat OSIM MAKN Ende" className="-mt-6 pb-14 sm:-mt-8 sm:pb-16">
-        <div className="container-osim relative z-10">
+        <ScrollReveal className="container-osim relative z-10">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
             <Link
               href="/struktur-osim"
@@ -467,12 +468,12 @@ export default async function HomePage() {
               </div>
             </Link>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* 3. Lima Seksi Bidang OSIM (dengan jumlah pengurus riil dari database) */}
       <section className="border-y border-[#E7DFCE] bg-[#FFFDF8] py-14 sm:py-16">
-        <div className="container-osim flex flex-col gap-8">
+        <ScrollReveal className="container-osim flex flex-col gap-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="space-y-1">
               <h2 className="font-heading text-2xl font-bold text-[#1C1917] sm:text-[32px]">
@@ -492,41 +493,42 @@ export default async function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {SEKBID_LIST.map((sekbid) => {
+            {SEKBID_LIST.map((sekbid, idx) => {
               const Icon = sekbid.icon;
               const memberCount = sekbidMemberCounts.get(sekbid.bidangKey) ?? 0;
               return (
-                <Link
-                  key={sekbid.nama}
-                  href="/struktur-osim"
-                  className={`group flex flex-col justify-between gap-3 rounded-xl border border-[#E7DFCE] border-t-4 ${sekbid.cardAccent} bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]`}
-                >
-                  <div className="space-y-3">
-                    <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${sekbid.iconAccent}`}
-                    >
-                      <Icon className="h-5 w-5" />
+                <ScrollReveal key={sekbid.nama} delay={idx * 70} className="h-full">
+                  <Link
+                    href="/struktur-osim"
+                    className={`group flex h-full flex-col justify-between gap-3 rounded-xl border border-[#E7DFCE] border-t-4 ${sekbid.cardAccent} bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]`}
+                  >
+                    <div className="space-y-3">
+                      <div
+                        className={`flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${sekbid.iconAccent}`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="font-heading text-base font-semibold text-[#1C1917] transition-colors group-hover:text-[#065F46]">
+                          Sekbid {sekbid.nama}
+                        </h3>
+                        <p className="text-xs leading-relaxed text-[#57534E]">{sekbid.ringkas}</p>
+                      </div>
                     </div>
-                    <div className="space-y-1">
-                      <h3 className="font-heading text-base font-semibold text-[#1C1917] transition-colors group-hover:text-[#065F46]">
-                        Sekbid {sekbid.nama}
-                      </h3>
-                      <p className="text-xs leading-relaxed text-[#57534E]">{sekbid.ringkas}</p>
-                    </div>
-                  </div>
-                  <p className="border-t border-[#F3EEE1] pt-2.5 text-[11px] font-semibold tabular-nums text-[#065F46]">
-                    {memberCount} pengurus →
-                  </p>
-                </Link>
+                    <p className="border-t border-[#F3EEE1] pt-2.5 text-[11px] font-semibold tabular-nums text-[#065F46]">
+                      {memberCount} pengurus →
+                    </p>
+                  </Link>
+                </ScrollReveal>
               );
             })}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* 4. Program Kerja Unggulan */}
       <section className="py-14 sm:py-16">
-        <div className="container-osim flex flex-col gap-8">
+        <ScrollReveal className="container-osim flex flex-col gap-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="space-y-1">
               <h2 className="font-heading text-2xl font-bold text-[#1C1917] sm:text-[32px]">
@@ -554,18 +556,20 @@ export default async function HomePage() {
             />
           ) : (
             <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
-              {featuredKegiatan.map((item) => (
-                <ActivityCard key={item.id_kegiatan} item={item} />
+              {featuredKegiatan.map((item, idx) => (
+                <ScrollReveal key={item.id_kegiatan} delay={idx * 80} className="h-full">
+                  <ActivityCard item={item} />
+                </ScrollReveal>
               ))}
             </div>
           )}
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* 5. Berita & Pengumuman */}
       {featuredNews && (
         <section className="border-y border-[#E7DFCE] bg-[#FFFDF8] py-14 sm:py-20">
-          <div className="container-osim flex flex-col gap-8">
+          <ScrollReveal className="container-osim flex flex-col gap-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div className="space-y-1">
                 <h2 className="font-heading text-2xl font-bold text-[#1C1917] sm:text-[32px]">
@@ -664,13 +668,13 @@ export default async function HomePage() {
                 )}
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
       )}
 
       {/* 6. Cuplikan Galeri */}
       <section className="py-14 sm:py-16">
-        <div className="container-osim flex flex-col gap-8">
+        <ScrollReveal className="container-osim flex flex-col gap-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="space-y-1">
               <h2 className="font-heading text-2xl font-bold text-[#1C1917] sm:text-[32px]">
@@ -694,33 +698,34 @@ export default async function HomePage() {
             />
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {latestGaleri.map((photo) => (
-                <Link
-                  key={photo.id_galeri}
-                  href="/galeri"
-                  className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-[#E7DFCE] bg-[#E6F4EE] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={photo.foto}
-                    alt={photo.judul}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/10 to-transparent" />
-                  <p className="absolute inset-x-0 bottom-0 truncate px-4 py-3.5 text-sm font-semibold text-white">
-                    {photo.judul}
-                  </p>
-                </Link>
+              {latestGaleri.map((photo, idx) => (
+                <ScrollReveal key={photo.id_galeri} delay={idx * 60}>
+                  <Link
+                    href="/galeri"
+                    className="group relative block aspect-[4/3] overflow-hidden rounded-xl border border-[#E7DFCE] bg-[#E6F4EE] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={photo.foto}
+                      alt={photo.judul}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/10 to-transparent" />
+                    <p className="absolute inset-x-0 bottom-0 truncate px-4 py-3.5 text-sm font-semibold text-white">
+                      {photo.judul}
+                    </p>
+                  </Link>
+                </ScrollReveal>
               ))}
             </div>
           )}
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* 7. Student Aspiration Banner (Deep Emerald + Ornamen Bintang Emas) */}
       <section className="pb-14 pt-4 sm:pb-20 sm:pt-6">
-        <div className="container-osim">
+        <ScrollReveal className="container-osim">
           <div className="relative overflow-hidden rounded-2xl border border-[#065F46] bg-gradient-to-r from-[#064E3B] via-[#065F46] to-[#0F766E] p-8 text-white shadow-lg sm:p-12 lg:p-16">
             <svg
               className="pointer-events-none absolute inset-0 h-full w-full text-[#FEF3C7] opacity-10"
@@ -769,7 +774,7 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
     </PublicShell>
   );
