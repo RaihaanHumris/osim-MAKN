@@ -291,9 +291,21 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Kanan: Foto Asli Pengurus Bersih + Ringkasan Rapi di Bawahnya (tidak menutupi foto) */}
+          {/* Kanan: Foto Asli Pengurus Bersih + 1 Foto Ngambang di Kanan Atas + Ringkasan Rapi di Bawahnya */}
           <ParallaxLayer offset={14} className="lg:col-span-6">
-            <div className="overflow-hidden rounded-2xl border border-[#E7DFCE] bg-[#FFFDF8] p-2 shadow-lg">
+            <div className="relative">
+              {latestGaleri[0] && (
+                <div className="pointer-events-none hidden aspect-video w-36 rotate-2 overflow-hidden rounded-xl border-2 border-white bg-white p-1 shadow-lg sm:absolute sm:-right-4 sm:-top-5 sm:z-10 sm:block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={latestGaleri[0].foto}
+                    alt={latestGaleri[0].judul}
+                    className="h-full w-full rounded-lg object-cover"
+                  />
+                </div>
+              )}
+
+              <div className="overflow-hidden rounded-2xl border border-[#E7DFCE] bg-[#FFFDF8] p-2 shadow-lg">
               <div className="aspect-[16/10] overflow-hidden rounded-xl bg-[#E6F4EE]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -357,6 +369,7 @@ export default async function HomePage() {
                   </div>
                 )}
               </div>
+            </div>
             </div>
           </ParallaxLayer>
         </div>
