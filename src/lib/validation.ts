@@ -127,6 +127,35 @@ export const kasCreateSchema = z.object({
     .max(1000000000, "Nominal terlalu besar."),
 });
 
+function isSafeExternalUrl(value: string): boolean {
+  if (!value) return true;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+export const portofolioSchema = z.object({
+  id_user: z.number().int().positive().optional(),
+  judul: z.string().trim().min(3, "Judul minimal 3 karakter.").max(150),
+  kategori: z.enum(["prestasi", "proyek", "kepanitiaan", "organisasi", "karya"]),
+  tahun: z
+    .string()
+    .trim()
+    .min(4, "Tahun wajib diisi (contoh: 2026).")
+    .max(20),
+  deskripsi: z.string().trim().max(2000).optional().nullable(),
+  tautan: z
+    .string()
+    .trim()
+    .max(255, "Tautan maksimal 255 karakter.")
+    .refine(isSafeExternalUrl, "Tautan harus diawali http:// atau https://.")
+    .optional()
+    .nullable(),
+});
+
 export const aspirasiRespondSchema = z.object({
   status: z.enum(["menunggu", "diproses", "selesai", "ditolak"]),
   tanggapan: z.string().trim().min(3, "Tanggapan minimal 3 karakter.").max(5000),

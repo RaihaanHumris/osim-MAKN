@@ -9,7 +9,8 @@ export type AuditModul =
   | "aspirasi"
   | "user"
   | "jabatan"
-  | "foto_profil";
+  | "foto_profil"
+  | "portofolio";
 
 interface LogAuditParams {
   user: { id_user: number; nama: string; role: string };

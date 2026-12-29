@@ -2,19 +2,34 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
+  Award,
   Briefcase,
   CalendarDays,
   ChevronRight,
+  ExternalLink,
+  FolderKanban,
   GraduationCap,
   Printer,
+  Sparkles,
+  Users,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
 import { parsePositiveInt } from "@/lib/auth-rules";
 import { getInitials } from "@/lib/format";
 import { PublicShell } from "@/components/PublicShell";
 import { ActivityCard } from "@/components/ActivityCard";
+import { PortofolioManager } from "@/components/PortofolioManager";
 
 export const dynamic = "force-dynamic";
+
+const PORTO_META: Record<string, { label: string; className: string; icon: typeof Award }> = {
+  prestasi: { label: "Prestasi", className: "bg-[#FEF3C7] text-[#92400E]", icon: Award },
+  proyek: { label: "Proyek", className: "bg-[#DBEAFE] text-[#1E40AF]", icon: FolderKanban },
+  kepanitiaan: { label: "Kepanitiaan", className: "bg-[#D1FAE5] text-[#065F46]", icon: Users },
+  organisasi: { label: "Organisasi", className: "bg-[#ECFDF5] text-[#065F46]", icon: Users },
+  karya: { label: "Karya", className: "bg-[#F1F5F9] text-[#475569]", icon: Sparkles },
+};
 
 export default async function DetailAnggotaOsimPage({
   params,
@@ -25,45 +40,62 @@ export default async function DetailAnggotaOsimPage({
   const id = parsePositiveInt(rawId);
   if (!id) notFound();
 
-  const member = await prisma.user.findUnique({
-    where: { id_user: id },
-    select: {
-      id_user: true,
-      nama: true,
-      kelas: true,
-      periode: true,
-      foto_profil: true,
-      jabatan: {
-        select: {
-          id_jabatan: true,
-          nama_jabatan: true,
-          bidang: true,
-          deskripsi: true,
+  const [session, member] = await Promise.all([
+    getSession(),
+    prisma.user.findUnique({
+      where: { id_user: id },
+      select: {
+        id_user: true,
+        nama: true,
+        kelas: true,
+        periode: true,
+        foto_profil: true,
+        jabatan: {
+          select: {
+            id_jabatan: true,
+            nama_jabatan: true,
+            bidang: true,
+            deskripsi: true,
+          },
+        },
+        portofolio: {
+          orderBy: [{ tahun: "desc" }, { id_portofolio: "desc" }],
+          select: {
+            id_portofolio: true,
+            judul: true,
+            kategori: true,
+            tahun: true,
+            deskripsi: true,
+            tautan: true,
+          },
+        },
+        kegiatan: {
+          where: {
+            kategori_kegiatan: "publik",
+            status: { in: ["published", "selesai"] },
+          },
+          orderBy: [{ tanggal_kegiatan: "desc" }, { id_kegiatan: "desc" }],
+          take: 3,
+          select: {
+            id_kegiatan: true,
+            judul: true,
+            tanggal_kegiatan: true,
+            kategori_kegiatan: true,
+            lokasi: true,
+            thumbnail: true,
+            status: true,
+          },
         },
       },
-      kegiatan: {
-        where: {
-          kategori_kegiatan: "publik",
-          status: { in: ["published", "selesai"] },
-        },
-        orderBy: [{ tanggal_kegiatan: "desc" }, { id_kegiatan: "desc" }],
-        take: 3,
-        select: {
-          id_kegiatan: true,
-          judul: true,
-          tanggal_kegiatan: true,
-          kategori_kegiatan: true,
-          lokasi: true,
-          thumbnail: true,
-          status: true,
-        },
-      },
-    },
-  });
+    }),
+  ]);
 
   if (!member || !member.jabatan) {
     notFound();
   }
+
+  const isOwnerOrAdmin =
+    session !== null && (session.role === "admin" || session.id_user === member.id_user);
 
   const isBph = member.jabatan.bidang.trim().toLowerCase() === "bph";
   const backHref = `/struktur-osim?periode=${encodeURIComponent(member.periode)}`;
@@ -210,6 +242,87 @@ export default async function DetailAnggotaOsimPage({
             </div>
           </div>
         </article>
+
+        {/* Portofolio & Prestasi */}
+        <section className="mt-10">
+          {isOwnerOrAdmin ? (
+            <div className="card-osim p-6">
+              <PortofolioManager userId={member.id_user} initialItems={member.portofolio} />
+            </div>
+          ) : (
+            <>
+              <div className="mb-4 flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#92400E]">
+                  <Award className="h-5 w-5" />
+                </span>
+                <h2 className="font-heading text-xl font-bold text-[#0F172A]">
+                  Portofolio &amp; Prestasi
+                </h2>
+              </div>
+
+              {member.portofolio.length === 0 ? (
+                <div className="card-osim p-6 text-center text-sm text-[#64748B]">
+                  Belum ada portofolio atau prestasi yang ditambahkan oleh {member.nama}.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {member.portofolio.map((item) => {
+                    const meta = PORTO_META[item.kategori] ?? PORTO_META.karya;
+                    const Icon = meta.icon;
+                    return (
+                      <div
+                        key={item.id_portofolio}
+                        className="card-osim flex flex-col justify-between gap-3 p-5 transition-shadow hover:shadow-md"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${meta.className}`}
+                          >
+                            <Icon className="h-5 w-5" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span
+                                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${meta.className}`}
+                              >
+                                {meta.label}
+                              </span>
+                              <span className="text-xs font-semibold tabular-nums text-[#64748B]">
+                                {item.tahun}
+                              </span>
+                            </div>
+                            <h3 className="mt-1.5 font-heading text-base font-semibold text-[#0F172A]">
+                              {item.judul}
+                            </h3>
+                            {item.deskripsi && (
+                              <p className="mt-1 text-sm leading-relaxed text-[#475569]">
+                                {item.deskripsi}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        {item.tautan && (
+                          <div className="border-t border-[#E2E8F0] pt-3">
+                            <a
+                              href={item.tautan}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#065F46] hover:underline"
+                            >
+                              <ExternalLink className="h-3.5 w-3.5" />
+                              Lihat Bukti / Tautan
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+        </section>
 
         {/* Kegiatan Publik yang Ditulis (jika ada) */}
         {member.kegiatan.length > 0 && (

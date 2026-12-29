@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Printer } from "lucide-react";
+import { ExternalLink, Printer } from "lucide-react";
+import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { ROLE_LABEL } from "@/lib/format";
 import { PublicShell } from "@/components/PublicShell";
 import { PageHeader } from "@/components/PageHeader";
 import { ProfilForm } from "@/app/profil/ProfilForm";
 import { ProfilePhotoUploader } from "@/components/ProfilePhotoUploader";
+import { PortofolioManager } from "@/components/PortofolioManager";
 
 export const dynamic = "force-dynamic";
 
@@ -16,12 +18,25 @@ export default async function ProfilPage() {
     redirect("/login?next=/profil");
   }
 
+  const portofolioRows = await prisma.portofolioItem.findMany({
+    where: { id_user: user.id_user },
+    orderBy: [{ tahun: "desc" }, { id_portofolio: "desc" }],
+    select: {
+      id_portofolio: true,
+      judul: true,
+      kategori: true,
+      tahun: true,
+      deskripsi: true,
+      tautan: true,
+    },
+  });
+
   return (
     <PublicShell>
       <PageHeader
         badge="Akun Pengurus"
         title="Profil Saya"
-        description="Informasi akun dan pengaturan keamanan password Anda di portal OSIM MAKN Ende."
+        description="Informasi akun, portofolio prestasi, foto profil, dan pengaturan keamanan password Anda di portal OSIM MAKN Ende."
       />
       <div className="container-osim py-10 sm:py-14">
         <div className="mx-auto max-w-2xl space-y-6">
@@ -50,7 +65,7 @@ export default async function ProfilPage() {
                 )}
               </div>
               {user.jabatan && (
-                <div className="mt-4">
+                <div className="mt-4 flex flex-wrap items-center gap-2">
                   <Link
                     href={`/struktur-osim/${user.id_user}/kartu`}
                     className="btn-outline-brand px-4 py-2 text-xs"
@@ -58,9 +73,20 @@ export default async function ProfilPage() {
                     <Printer className="h-4 w-4" />
                     <span>Cetak Kartu Anggota</span>
                   </Link>
+                  <Link
+                    href={`/struktur-osim/${user.id_user}`}
+                    className="btn-secondary px-4 py-2 text-xs"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    <span>Lihat Profil Publik</span>
+                  </Link>
                 </div>
               )}
             </div>
+          </div>
+
+          <div className="card-osim p-6">
+            <PortofolioManager userId={user.id_user} initialItems={portofolioRows} />
           </div>
 
           <div className="card-osim p-6">

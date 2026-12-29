@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dokumentasi Resmi — Website OSIM MAKN Ende</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #0f172a;
+      line-height: 1.6;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 32px 24px;
+      background: #ffffff;
+    }
+    .cover {
+      text-align: center;
+      padding: 48px 24px 36px;
+      border-bottom: 3px solid #065f46;
+      margin-bottom: 32px;
+      page-break-after: always;
+    }
+    .cover img { width: 130px; height: auto; margin-bottom: 16px; }
+    .kicker { color: #065f46; font-weight: 700; letter-spacing: 1px; font-size: 13px; text-transform: uppercase; }
+    .cover h1 { font-size: 32px; margin: 8px 0; color: #0f172a; }
+    .cover p { color: #475569; margin: 4px 0; }
+    h2 {
+      color: #065f46;
+      border-bottom: 2px solid #d1fae5;
+      padding-bottom: 6px;
+      margin-top: 32px;
+      font-size: 20px;
+    }
+    h3 { color: #0f172a; margin-top: 22px; font-size: 16px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 20px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #065f46; color: #ffffff; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .callout {
+      background: #ecfdf5;
+      border-left: 4px solid #065f46;
+      padding: 12px 16px;
+      margin: 14px 0;
+      font-size: 13px;
+      color: #065f46;
+    }
+    .callout.warn {
+      background: #fef3c7;
+      border-left-color: #d97706;
+      color: #92400e;
+    }
+    figure { margin: 16px 0 22px; text-align: center; }
+    figure img {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+    figcaption { font-size: 12px; color: #64748b; font-style: italic; margin-top: 6px; }
+    code { background: #f1f5f9; color: #065f46; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+    ul, ol { padding-left: 22px; }
+    li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <img src="public/images/logo-osim.jpg" alt="Logo OSIM MAKN Ende" />
+    <div class="kicker">Dokumentasi Resmi &amp; Panduan Pengguna</div>
+    <h1>Website OSIM MAKN Ende</h1>
+    <p>Organisasi Siswa Intra Madrasah — Madrasah Aliyah Kejuruan Negeri Ende</p>
+    <table style="margin-top: 32px;">
+      <tr><th>Informasi</th><th>Keterangan</th></tr>
+      <tr><td>Alamat Website</td><td>https://osim-makn.vercel.app</td></tr>
+      <tr><td>Periode Aktif</td><td>2026/2027</td></tr>
+      <tr><td>Teknologi</td><td>Next.js 15 (App Router, TypeScript) &amp; Tailwind CSS</td></tr>
+      <tr><td>Database &amp; ORM</td><td>PostgreSQL (Neon) + Prisma ORM 6</td></tr>
+      <tr><td>Storage File</td><td>Neon Object Storage (S3-compatible) — Bucket: <code>foto-osim</code></td></tr>
+      <tr><td>Hosting</td><td>Vercel</td></tr>
+    </table>
+  </div>
+
+  <h2>1. Gambaran Hak Akses</h2>
+  <table>
+    <tr><th>Fitur</th><th>Publik / Siswa</th><th>Pengurus OSIM</th><th>Admin / Pembina</th></tr>
+    <tr><td>Beranda, Struktur OSIM, Detail Anggota</td><td>Ya</td><td>Ya</td><td>Ya</td></tr>
+    <tr><td>Cetak Kartu Anggota (Satuan &amp; Massal)</td><td>Ya</td><td>Ya</td><td>Ya</td></tr>
+    <tr><td>Kegiatan &amp; Galeri Publik</td><td>Ya</td><td>Ya</td><td>Ya</td></tr>
+    <tr><td>Kegiatan Internal OSIM &amp; Draft Sendiri</td><td>—</td><td>Ya</td><td>Ya</td></tr>
+    <tr><td>Unduh Dokumen PDF Publik / Internal</td><td>Publik</td><td>Semua</td><td>Semua</td></tr>
+    <tr><td>Kirim Aspirasi Publik &amp; Lacak Kode</td><td>Ya</td><td>Ya</td><td>Ya</td></tr>
+    <tr><td>Kelola Kegiatan, Galeri, Dokumen, Kas, Aspirasi</td><td>—</td><td>Ya</td><td>Ya</td></tr>
+    <tr><td>Kelola Jabatan, Users, Periode, Audit Log</td><td>—</td><td>—</td><td>Ya</td></tr>
+  </table>
+
+  <h2>2. Fitur Halaman Publik</h2>
+
+  <h3>2.1 Beranda (<code>/</code>)</h3>
+  <p>Menampilkan navigasi utama, Hero gradasi emerald, statistik singkat periode aktif, grid <strong>5 Seksi Bidang OSIM</strong> (<em>Pendidikan, Keamanan, Keagamaan, Humas, Olahraga</em>), program kerja unggulan, berita terbaru, cuplikan galeri, banner aspirasi, dan footer resmi madrasah.</p>
+  <figure>
+    <img src="file:///C:/Users/Reyhan Humris/.gemini/antigravity/brain/0071b28d-3435-4e71-aa1f-5845e32380bc/browser_evidence/8e7518bb-54de-47cf-83d7-a2a6d512b0ab/final_step_10.png" alt="Beranda OSIM MAKN Ende" />
+    <figcaption>Gambar 1: Tampilan Beranda Website OSIM MAKN Ende</figcaption>
+  </figure>
+  <div class="callout warn"><strong>Catatan:</strong> Dua foto pada sisi kanan Hero (<code>HERO_MAIN_PHOTO</code> dan <code>HERO_INSET_PHOTO</code>) masih mengarah ke URL Google yang sudah rusak. Segera ganti dengan foto kegiatan asli OSIM MAKN Ende.</div>
+
+  <h3>2.2 Struktur OSIM &amp; Arsip Periode (<code>/struktur-osim</code>)</h3>
+  <p>Susunan pengurus dengan <strong>BPH (Pengurus Inti)</strong> selalu di paling atas, diikuti 5 Seksi Bidang. Tersedia filter bidang, dropdown <strong>Periode</strong> (aktif vs arsip tahun sebelumnya), dan tombol <strong>Cetak Semua</strong>.</p>
+  <figure>
+    <img src="file:///C:/Users/Reyhan Humris/.gemini/antigravity/brain/0071b28d-3435-4e71-aa1f-5845e32380bc/browser_evidence/f4dd7b66-7557-4ea2-bfd3-aae365827f5c/final_step_4.png" alt="Struktur OSIM" />
+    <figcaption>Gambar 2: Halaman Struktur OSIM dengan filter bidang dan pemilih periode</figcaption>
+  </figure>
+
+  <h3>2.3 Detail Anggota OSIM (<code>/struktur-osim/[id]</code>)</h3>
+  <p>Halaman profil khusus tiap pengurus dengan breadcrumb <strong>struktur-osim &gt; detail anggota osim</strong>, banner Slate gelap bermotif geometris Islami, pasfoto (Neon S3), jabatan, kelas, keterangan tugas lengkap, dan tombol <strong>Cetak Kartu Anggota</strong>.</p>
+  <figure>
+    <img src="file:///C:/Users/Reyhan Humris/.gemini/antigravity/brain/0071b28d-3435-4e71-aa1f-5845e32380bc/browser_evidence/761b3494-c6dd-492f-afe1-1e6f2f8cf658/final_step_2.png" alt="Detail Anggota OSIM" />
+    <figcaption>Gambar 3: Halaman Detail Anggota OSIM</figcaption>
+  </figure>
+
+  <h3>2.4 Cetak Kartu Anggota Satuan (<code>/struktur-osim/[id]/kartu</code>)</h3>
+  <p>Mencetak kartu ukuran standar ID card vertikal (<strong>54 × 86 mm</strong>) dua sisi: <strong>Sisi Depan</strong> (identitas lengkap &amp; pasfoto) dan <strong>Sisi Belakang</strong> (<strong>QR Code verifikasi</strong>, ketentuan kartu, ruang tanda tangan Pembina, alamat madrasah). Saat cetak, aktifkan opsi <em>Background graphics / Grafis latar belakang</em>.</p>
+  <figure>
+    <img src="file:///C:/Users/Reyhan Humris/.gemini/antigravity/brain/0071b28d-3435-4e71-aa1f-5845e32380bc/browser_evidence/e2ebc7c9-c7a1-494d-addf-935e254f6835/final_step_2.png" alt="Cetak Kartu Anggota Satuan" />
+    <figcaption>Gambar 4: Pratinjau Cetak Kartu Anggota Satuan (Sisi Depan &amp; Belakang dengan QR Code)</figcaption>
+  </figure>
+
+  <h3>2.5 Cetak Kartu Anggota Massal (<code>/struktur-osim/cetak-massal</code>)</h3>
+  <p>Menampilkan seluruh kartu anggota pada periode terpilih secara bersamaan dengan desain yang identik dengan kartu satuan (QR Code berada di sisi belakang).</p>
+  <figure>
+    <img src="file:///C:/Users/Reyhan Humris/.gemini/antigravity/brain/0071b28d-3435-4e71-aa1f-5845e32380bc/browser_evidence/dedc6846-f4df-4689-a6a8-ca50eb8ca0a2/final_step_4.png" alt="Cetak Kartu Anggota Massal" />
+    <figcaption>Gambar 5: Pratinjau Cetak Kartu Anggota Massal</figcaption>
+  </figure>
+
+  <h3>2.6 Program Kerja, Kegiatan &amp; Kalender (<code>/kegiatan</code>)</h3>
+  <p>Dilengkapi pencarian, filter status, tab Internal OSIM (khusus pengurus/admin), toggle tampilan <strong>Kartu / Kalender</strong>, serta hitung mundur otomatis pada kegiatan mendatang.</p>
+  <figure>
+    <img src="file:///C:/Users/Reyhan Humris/.gemini/antigravity/brain/0071b28d-3435-4e71-aa1f-5845e32380bc/browser_evidence/1af49fd1-af16-44ff-b1b8-31396b046957/final_step_4.png" alt="Halaman Kegiatan" />
+    <figcaption>Gambar 6: Halaman Program Kerja &amp; Kegiatan (toggle Kartu/Kalender)</figcaption>
+  </figure>
+
+  <h3>2.7 Galeri Dokumentasi (<code>/galeri</code>)</h3>
+  <p>Foto tersimpan permanen di Neon S3. Dilengkapi filter per kegiatan serta Lightbox penuh (Prev/Next, navigasi keyboard, klik luar untuk menutup, dan tautan <em>Lihat Detail Kegiatan</em>).</p>
+  <figure>
+    <img src="file:///C:/Users/Reyhan Humris/.gemini/antigravity/brain/0071b28d-3435-4e71-aa1f-5845e32380bc/browser_evidence/af3f635d-a860-4a49-8b7d-8851f4a01181/final_step_4.png" alt="Galeri Dokumentasi" />
+    <figcaption>Gambar 7: Halaman Galeri Dokumentasi</figcaption>
+  </figure>
+
+  <h3>2.8 Dokumen &amp; Juknis PDF (<code>/dokumen</code>)</h3>
+  <p>Pusat unduhan surat edaran, juknis lomba, rundown acara, dan laporan/LPJ berformat PDF yang disimpan di Neon S3.</p>
+  <figure>
+    <img src="file:///C:/Users/Reyhan Humris/.gemini/antigravity/brain/0071b28d-3435-4e71-aa1f-5845e32380bc/browser_evidence/5456a740-4044-44b0-aaa7-e4f80b97076a/final_step_4.png" alt="Dokumen dan Juknis" />
+    <figcaption>Gambar 8: Halaman Dokumen &amp; Juknis PDF</figcaption>
+  </figure>
+
+  <h3>2.9 Kotak Aspirasi Publik &amp; Kode Lacak (<code>/aspirasi</code>)</h3>
+  <p>Siswa dapat mengirim aspirasi tanpa login (opsi nama/kelas atau Anonim) dan langsung mendapat kode lacak unik (contoh: <code>ASP-2026-A1B2C3</code>) untuk memantau status dan balasan pengurus.</p>
+  <figure>
+    <img src="file:///C:/Users/Reyhan Humris/.gemini/antigravity/brain/0071b28d-3435-4e71-aa1f-5845e32380bc/browser_evidence/16e55200-4c76-448c-ab1f-c1c1d1b6a61e/final_step_4.png" alt="Kotak Aspirasi Publik" />
+    <figcaption>Gambar 9: Halaman Kotak Aspirasi Publik &amp; Lacak Kode</figcaption>
+  </figure>
+
+  <h2>3. Fitur Portal Pengurus &amp; Admin (Dashboard)</h2>
+  <div class="callout">Halaman dalam <code>/dashboard/...</code> memerlukan login sehingga screenshot otomatisnya tidak diambil. Berikut panduan ringkas setiap modul dashboard.</div>
+
+  <h3>3.1 Halaman Login (<code>/login</code>)</h3>
+  <p>Khusus Admin dan Pengurus aktif. Kotak akun uji coba sudah dihapus di versi production.</p>
+  <figure>
+    <img src="file:///C:/Users/Reyhan Humris/.gemini/antigravity/brain/0071b28d-3435-4e71-aa1f-5845e32380bc/.user_uploaded/media_1798425243302_6fe1bc56.png" alt="Halaman Login" />
+    <figcaption>Gambar 10: Ilustrasi Halaman Login (catatan: kotak akun uji coba sudah dihapus di versi live)</figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>Ringkasan Dashboard (<code>/dashboard</code>):</strong> Statistik kegiatan, galeri, aspirasi menunggu, pengurus aktif, grafik bar status aspirasi, serta <strong>badge angka amber</strong> di sidebar menu <em>Aspirasi Masuk</em>.</li>
+    <li><strong>Kelola Kegiatan (<code>/dashboard/kegiatan</code>):</strong> Tambah/edit/hapus kegiatan publik maupun internal OSIM, <strong>kompresi otomatis foto &gt; 5 MB → ≤ 4,2 MB</strong> sebelum upload ke Neon S3, dan <strong>Export CSV</strong>.</li>
+    <li><strong>Kelola Galeri (<code>/dashboard/galeri</code>):</strong> Unggah dokumentasi foto (kompresi otomatis &gt; 5 MB) dan tautkan ke kegiatan.</li>
+    <li><strong>Dokumen &amp; Juknis (<code>/dashboard/dokumen</code>):</strong> Unggah/hapus file PDF (maks. 10 MB, validasi magic bytes <code>%PDF-</code>), pilih akses <em>Publik</em> atau <em>Internal</em>.</li>
+    <li><strong>Buku Kas Bendahara (<code>/dashboard/kas</code>):</strong> Catat pemasukan/pengeluaran kas, ringkasan saldo otomatis, filter jenis, dan <strong>Export CSV</strong>.</li>
+    <li><strong>Aspirasi Masuk (<code>/dashboard/aspirasi</code>):</strong> Lihat aspirasi publik &amp; kode lacak, ubah status &amp; kirim tanggapan resmi, serta <strong>Export CSV</strong>.</li>
+    <li><strong>Kelola Jabatan (<code>/dashboard/jabatan</code> — Admin):</strong> Master jabatan BPH &amp; 5 Sekbid (Koordinator &amp; Anggota) dengan saran bidang otomatis.</li>
+    <li><strong>Kelola Users (<code>/dashboard/users</code> — Admin):</strong> Tambah/edit/hapus pengurus dengan dropdown jabatan terkelompok per bidang, input <strong>Periode</strong> (<code>YYYY/YYYY</code>), unggah <strong>Foto Profil maks. 3 MB</strong> (1 foto per pengurus, foto lama otomatis terhapus dari S3), tombol <strong>Cetak Kartu</strong> &amp; <strong>Cetak Massal</strong>, serta <strong>Export CSV</strong>.</li>
+    <li><strong>Log Aktivitas / Audit Log (<code>/dashboard/audit-log</code> — Admin):</strong> Catatan otomatis siapa, kapan, aksi apa, dan modul mana pada setiap perubahan data (Kegiatan, Galeri, Dokumen, Kas, Aspirasi, User, Foto Profil, Jabatan) + <strong>Export CSV</strong>.</li>
+    <li><strong>Profil &amp; Ganti Password (<code>/profil</code>):</strong> Ganti foto profil sendiri, cetak kartu anggota sendiri, dan ubah password.</li>
+  </ul>
+
+  <h2>4. Penyimpanan File (Neon Object Storage)</h2>
+  <figure>
+    <img src="file:///C:/Users/Reyhan Humris/.gemini/antigravity/brain/0071b28d-3435-4e71-aa1f-5845e32380bc/.user_uploaded/media_1798425838209_450d556e.jpg" alt="Neon Object Storage" />
+    <figcaption>Gambar 11: Neon Object Storage bucket <code>foto-osim</code> (Visibility: Private)</figcaption>
+  </figure>
+</body>
+</html>

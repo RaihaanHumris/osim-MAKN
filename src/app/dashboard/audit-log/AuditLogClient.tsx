@@ -32,6 +32,7 @@ const MODUL_LABEL: Record<string, string> = {
   user: "User",
   jabatan: "Jabatan",
   foto_profil: "Foto Profil",
+  portofolio: "Portofolio",
 };
 
 export function AuditLogClient({ initialItems }: { initialItems: AuditLogRow[] }) {

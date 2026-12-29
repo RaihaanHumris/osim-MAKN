@@ -71,6 +71,7 @@ model User {
   dokumen            Dokumen[]
   kas_transaksi      KasTransaksi[]
   audit_logs         AuditLog[]
+  portofolio         PortofolioItem[]
 
   @@index([id_jabatan])
   @@index([role])
@@ -190,4 +191,20 @@ model AuditLog {
   @@index([modul, created_at])
   @@index([created_at])
   @@map("audit_log")
+}
+
+model PortofolioItem {
+  id_portofolio Int      @id @default(autoincrement())
+  id_user       Int
+  judul         String   @db.VarChar(150)
+  kategori      String   @db.VarChar(50)
+  tahun         String   @db.VarChar(20)
+  deskripsi     String?  @db.Text
+  tautan        String?  @db.VarChar(255)
+  created_at    DateTime @default(now())
+
+  user          User     @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
+
+  @@index([id_user])
+  @@map("portofolio")
 }
