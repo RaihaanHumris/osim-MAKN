@@ -57,8 +57,8 @@ export function Navbar({ user }: { user: SessionUser | null }) {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#E7DFCE] bg-white/95 backdrop-blur-md">
-      {/* Top Info Strip cerah hijau → emerald → emas sesuai referensi */}
-      <div className="bg-gradient-to-r from-[#16A34A] via-[#059669] to-[#D97706] text-white">
+      {/* Top Info Strip hijau tua → emerald → amber tua agar teks putih mudah dibaca */}
+      <div className="bg-gradient-to-r from-[#047857] via-[#065F46] to-[#B45309] text-white">
         <div className="container-osim flex min-h-8 flex-wrap items-center justify-center gap-x-3 gap-y-1 py-1.5 text-center text-[11px] font-medium sm:text-xs">
           <span className="inline-flex items-center gap-1.5 font-semibold">
             <Megaphone className="h-3.5 w-3.5 text-[#FEF3C7]" aria-hidden="true" />
@@ -88,17 +88,17 @@ export function Navbar({ user }: { user: SessionUser | null }) {
             className="h-11 w-11 shrink-0 rounded-lg bg-white object-contain"
           />
           <div className="flex flex-col leading-tight">
-            <span className="font-heading text-base font-bold text-[#0F172A]">
+            <span className="whitespace-nowrap font-heading text-base font-bold text-[#0F172A]">
               OSIM MAKN Ende
             </span>
-            <span className="hidden text-[11px] font-medium text-[#57534E] sm:block">
+            <span className="hidden whitespace-nowrap text-[11px] font-medium text-[#44403C] sm:block lg:hidden xl:block">
               Madrasah Aliyah Kejuruan Negeri Ende
             </span>
           </div>
         </Link>
 
-        {/* Center: Menu Links berikon + pill aktif hijau cerah */}
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigasi Utama">
+        {/* Center: Menu Links satu baris tanpa wrap + pill aktif kontras tinggi */}
+        <nav className="hidden shrink-0 items-center gap-0.5 lg:flex xl:gap-1" aria-label="Navigasi Utama">
           {NAV_LINKS.map((link) => {
             const Icon = link.icon;
             const active = isActive(link.href);
@@ -106,10 +106,10 @@ export function Navbar({ user }: { user: SessionUser | null }) {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-all duration-150 ease-out ${
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-[13px] font-semibold transition-all duration-150 ease-out xl:px-3 xl:text-sm ${
                   active
-                    ? "bg-[#10B981] text-white shadow-sm"
-                    : "text-[#44403C] hover:bg-[#ECFDF5] hover:text-[#047857]"
+                    ? "bg-[#065F46] text-white shadow-sm"
+                    : "text-[#292524] hover:bg-[#ECFDF5] hover:text-[#065F46]"
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -120,21 +120,26 @@ export function Navbar({ user }: { user: SessionUser | null }) {
         </nav>
 
         {/* Right: PWA Install + Prominent Amber CTA + Auth */}
-        <div className="hidden items-center gap-2 lg:flex">
-          <PWAInstallButton variant="navbar" />
-          <Link href="/aspirasi" className="btn-amber rounded-xl px-4 py-2 text-sm">
-            <Megaphone className="h-4 w-4" />
+        <div className="hidden shrink-0 items-center gap-1.5 lg:flex xl:gap-2">
+          <div className="shrink-0 whitespace-nowrap">
+            <PWAInstallButton variant="navbar" />
+          </div>
+          <Link
+            href="/aspirasi"
+            className="btn-amber shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-[13px] xl:px-4 xl:text-sm"
+          >
+            <Megaphone className="h-4 w-4 shrink-0" />
             <span>Kotak Aspirasi</span>
           </Link>
 
           {user ? (
-            <div className="relative">
+            <div className="relative shrink-0">
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white py-1 pl-1.5 pr-3 text-sm font-medium text-[#0F172A] transition hover:bg-[#F1F5F9]"
+                className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#CBD5E1] bg-white py-1 pl-1.5 pr-3 text-sm font-medium text-[#0F172A] transition hover:bg-[#F1F5F9]"
               >
-                <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-[#065F46] text-xs font-semibold text-white">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#065F46] text-xs font-semibold text-white">
                   {user.foto_profil ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -146,8 +151,8 @@ export function Navbar({ user }: { user: SessionUser | null }) {
                     getInitials(user.nama)
                   )}
                 </span>
-                <span className="max-w-[110px] truncate">{user.nama}</span>
-                <ChevronDown className="h-4 w-4 text-[#64748B]" />
+                <span className="hidden max-w-[120px] truncate xl:inline">{user.nama}</span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-[#475569]" />
               </button>
 
               {menuOpen && (
@@ -193,7 +198,7 @@ export function Navbar({ user }: { user: SessionUser | null }) {
           ) : (
             <Link
               href="/login"
-              className="btn-secondary px-3.5 py-2 text-sm"
+              className="btn-secondary shrink-0 whitespace-nowrap px-3.5 py-2 text-sm"
               title="Masuk Pengurus & Admin"
             >
               <LogIn className="h-4 w-4 text-[#065F46]" />
@@ -235,8 +240,8 @@ export function Navbar({ user }: { user: SessionUser | null }) {
                   onClick={() => setMobileOpen(false)}
                   className={`inline-flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold ${
                     isActive(link.href)
-                      ? "bg-[#10B981] text-white"
-                      : "text-[#44403C] hover:bg-[#ECFDF5]"
+                      ? "bg-[#065F46] text-white"
+                      : "text-[#292524] hover:bg-[#ECFDF5]"
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />

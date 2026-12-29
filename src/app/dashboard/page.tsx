@@ -32,8 +32,24 @@ const AKSI_BADGE: Record<string, string> = {
   tambah: "bg-[#D1FAE5] text-[#065F46]",
   unggah: "bg-[#DBEAFE] text-[#1E40AF]",
   ubah: "bg-[#FEF3C7] text-[#92400E]",
-  tanggapi: "bg-[#ECFDF5] text-[#047857]",
+  tanggapi: "bg-[#ECFDF5] text-[#065F46]",
   hapus: "bg-red-100 text-red-700",
+  login_sukses: "bg-[#D1FAE5] text-[#065F46]",
+  login_gagal: "bg-red-100 text-red-700",
+  logout: "bg-slate-200 text-slate-800",
+  ganti_password: "bg-[#FEF3C7] text-[#92400E]",
+};
+
+const AKSI_LABEL: Record<string, string> = {
+  tambah: "Tambah",
+  unggah: "Unggah",
+  ubah: "Ubah",
+  tanggapi: "Tanggapi",
+  hapus: "Hapus",
+  login_sukses: "Login Sukses",
+  login_gagal: "Login Gagal",
+  logout: "Logout",
+  ganti_password: "Ganti Password",
 };
 
 export default async function DashboardOverviewPage() {
@@ -495,7 +511,7 @@ export default async function DashboardOverviewPage() {
                         AKSI_BADGE[log.aksi] ?? "bg-slate-100 text-slate-700"
                       }`}
                     >
-                      {log.aksi}
+                      {AKSI_LABEL[log.aksi] ?? log.aksi}
                     </span>
                     <p className="truncate text-[#0F172A]">
                       <strong>{log.nama_user}</strong> —{" "}

@@ -98,7 +98,7 @@ export function DashboardSidebar({
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-[#FFFDF8]">
-      <div className="h-1 w-full shrink-0 bg-gradient-to-r from-[#16A34A] via-[#059669] to-[#D97706]" />
+      <div className="h-1 w-full shrink-0 bg-gradient-to-r from-[#047857] via-[#065F46] to-[#B45309]" />
       <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#E7DFCE] px-5">
         <Link
           href="/dashboard"
@@ -133,7 +133,7 @@ export function DashboardSidebar({
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
         {visibleGroups.map((group) => (
           <div key={group.title} className="space-y-1">
-            <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+            <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
               {group.title}
             </p>
             {group.items.map((item) => {
@@ -144,20 +144,20 @@ export function DashboardSidebar({
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]/30 ${
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]/30 ${
                     active
-                      ? "bg-[#10B981] text-white shadow-sm"
-                      : "text-[#44403C] hover:bg-[#ECFDF5] hover:text-[#047857]"
+                      ? "bg-[#065F46] text-white shadow-sm"
+                      : "text-[#292524] hover:bg-[#ECFDF5] hover:text-[#065F46]"
                   }`}
                 >
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      active ? "text-white" : "text-[#57534E]"
+                      active ? "text-white" : "text-[#44403C]"
                     }`}
                   />
                   <span className="flex-1">{item.label}</span>
                   {item.href === "/dashboard/aspirasi" && pendingAspirasiCount > 0 && (
-                    <span className="rounded-full bg-[#D97706] px-2 py-0.5 text-[11px] font-bold tabular-nums text-[#0F172A]">
+                    <span className="rounded-full bg-[#B45309] px-2 py-0.5 text-[11px] font-bold tabular-nums text-white">
                       {pendingAspirasiCount}
                     </span>
                   )}

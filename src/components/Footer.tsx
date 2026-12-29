@@ -4,7 +4,7 @@ import { MapPin } from "lucide-react";
 export function Footer() {
   return (
     <footer className="bg-[#0F172A] text-[#F8FAFC]">
-      <div className="h-1.5 w-full bg-gradient-to-r from-[#16A34A] via-[#059669] to-[#D97706]" />
+      <div className="h-1.5 w-full bg-gradient-to-r from-[#047857] via-[#065F46] to-[#B45309]" />
       <div className="container-osim py-12">
         <div className="grid grid-cols-1 gap-8 border-b border-[#475569]/40 pb-8 md:grid-cols-12">
           {/* Brand & Address */}
@@ -20,17 +20,17 @@ export function Footer() {
                 <span className="font-heading text-lg font-semibold text-[#F8FAFC]">
                   OSIM MAKN Ende
                 </span>
-                <span className="text-xs font-medium text-[#94A3B8]">
+                <span className="text-xs font-medium text-[#CBD5E1]">
                   Periode Kepengurusan 2026/2027
                 </span>
               </div>
             </div>
-            <p className="max-w-sm text-sm leading-relaxed text-[#94A3B8]">
+            <p className="max-w-sm text-sm leading-relaxed text-[#CBD5E1]">
               Organisasi Siswa Intra Madrasah — Madrasah Aliyah Kejuruan Negeri Ende. Menggerakkan
               kolaborasi, prestasi vokasi, dan akhlak mulia.
             </p>
-            <div className="flex items-start gap-2.5 text-sm text-[#94A3B8]">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" />
+            <div className="flex items-start gap-2.5 text-sm text-[#CBD5E1]">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#34D399]" />
               <span>
                 Jl. Raya Ende–Bajawa Km. 12, Nangaba, Kec. Ende, Kab. Ende, Nusa Tenggara Timur
                 86352
@@ -41,7 +41,7 @@ export function Footer() {
           {/* Quick Links */}
           <div className="flex flex-col gap-4 md:col-span-3">
             <h3 className="font-heading text-base font-semibold text-[#F8FAFC]">Tautan Cepat</h3>
-            <ul className="flex flex-col gap-2.5 text-sm text-[#94A3B8]">
+            <ul className="flex flex-col gap-2.5 text-sm text-[#CBD5E1]">
               <li>
                 <Link href="/" className="transition-colors duration-150 hover:text-[#F8FAFC]">
                   Beranda
@@ -93,7 +93,7 @@ export function Footer() {
           {/* Social Media */}
           <div className="flex flex-col gap-4 md:col-span-4">
             <h3 className="font-heading text-base font-semibold text-[#F8FAFC]">Ikuti Kami</h3>
-            <p className="text-sm leading-relaxed text-[#94A3B8]">
+            <p className="text-sm leading-relaxed text-[#CBD5E1]">
               Dokumentasi kegiatan, galeri foto, dan pembaruan harian OSIM MAKN Ende.
             </p>
             <div className="flex items-center gap-3">
@@ -158,7 +158,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-3 pt-6 text-xs font-medium text-[#94A3B8] sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 pt-6 text-xs font-medium text-[#CBD5E1] sm:flex-row">
           <span>© 2026 OSIM MAKN Ende. Seluruh hak cipta dilindungi.</span>
           <span>Madrasah Aliyah Kejuruan Negeri Ende, Nusa Tenggara Timur</span>
         </div>

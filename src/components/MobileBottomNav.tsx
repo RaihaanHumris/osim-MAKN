@@ -37,9 +37,9 @@ export function MobileBottomNav() {
               className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold transition-colors ${
                 active
                   ? isAspirasi
-                    ? "text-[#B45309]"
+                    ? "text-[#92400E]"
                     : "text-[#065F46]"
-                  : "text-[#57534E] hover:text-[#065F46]"
+                  : "text-[#44403C] hover:text-[#065F46]"
               }`}
             >
               <span

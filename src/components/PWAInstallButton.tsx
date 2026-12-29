@@ -21,13 +21,21 @@ export function PWAInstallButton({
       ? "flex w-full items-center gap-3 rounded-lg border border-[#065F46]/25 bg-[#ECFDF5] px-3 py-2 text-sm font-semibold text-[#065F46] transition-colors hover:bg-[#D1FAE5]"
       : variant === "mobile"
         ? "flex w-full items-center justify-center gap-2 rounded-lg border border-[#065F46] bg-[#ECFDF5] px-4 py-2.5 text-sm font-semibold text-[#065F46] transition-colors hover:bg-[#D1FAE5]"
-        : "inline-flex items-center gap-1.5 rounded-lg border border-[#065F46]/30 bg-[#ECFDF5] px-3 py-2 text-sm font-semibold text-[#065F46] transition-colors hover:bg-[#D1FAE5]";
+        : "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#065F46]/30 bg-[#ECFDF5] px-2.5 py-2 text-sm font-semibold text-[#065F46] transition-colors hover:bg-[#D1FAE5] xl:px-3";
 
   if (isInstallable) {
     return (
-      <button type="button" onClick={install} className={buttonClasses}>
+      <button
+        type="button"
+        onClick={install}
+        className={buttonClasses}
+        aria-label="Install Aplikasi"
+        title="Install Aplikasi"
+      >
         <Download className="h-4 w-4 shrink-0" />
-        <span>{variant === "navbar" ? "Install" : "Install Aplikasi"}</span>
+        <span className={variant === "navbar" ? "hidden xl:inline" : undefined}>
+          {variant === "navbar" ? "Install" : "Install Aplikasi"}
+        </span>
       </button>
     );
   }
@@ -39,9 +47,11 @@ export function PWAInstallButton({
           type="button"
           onClick={() => setShowIOSGuide(true)}
           className={buttonClasses}
+          aria-label="Install Aplikasi"
+          title="Install Aplikasi"
         >
           <Smartphone className="h-4 w-4 shrink-0" />
-          <span>
+          <span className={variant === "navbar" ? "hidden xl:inline" : undefined}>
             {variant === "navbar" ? "Install" : "Install di iPhone/iPad"}
           </span>
         </button>

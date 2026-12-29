@@ -29,11 +29,11 @@ export const dynamic = "force-dynamic";
 const HERO_MAIN_PHOTO = "/images/hero-osim.jpg";
 
 const HERO_HASHTAGS = [
-  { label: "#VokasiUnggul", style: "bg-[#E6F4EE] text-[#064E3B] border-[#A7D7C5]" },
-  { label: "#KarakterIslami", style: "bg-[#FEF3C7] text-[#92400E] border-[#FCD34D]" },
-  { label: "#InovasiSiswa", style: "bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]" },
-  { label: "#GenerasiHebat", style: "bg-[#FCE7F3] text-[#9D174D] border-[#FBCFE8]" },
-  { label: "#FloresBisa", style: "bg-[#EDE9FE] text-[#5B21B6] border-[#DDD6FE]" },
+  "#VokasiUnggul",
+  "#KarakterIslami",
+  "#InovasiSiswa",
+  "#GenerasiHebat",
+  "#FloresBisa",
 ];
 
 const SEKBID_LIST = [
@@ -42,23 +42,20 @@ const SEKBID_LIST = [
     bidangKey: "sekbid pendidikan",
     ringkas: "Literasi, diskusi akademik, dan pengembangan keilmuan siswa.",
     icon: BookOpen,
-    cardAccent: "border-t-[#065F46]",
-    iconAccent: "bg-[#E6F4EE] text-[#064E3B]",
+    iconAccent: "bg-[#E6F4EE] text-[#065F46]",
   },
   {
     nama: "Keamanan",
     bidangKey: "sekbid keamanan",
     ringkas: "Ketertiban, kedisiplinan, dan dukungan keamanan kegiatan.",
     icon: ShieldCheck,
-    cardAccent: "border-t-[#0F766E]",
-    iconAccent: "bg-[#CCFBF1] text-[#0F766E]",
+    iconAccent: "bg-[#E6F4EE] text-[#065F46]",
   },
   {
     nama: "Keagamaan",
     bidangKey: "sekbid keagamaan",
     ringkas: "Pembinaan ibadah, kajian rutin, dan peringatan hari besar Islam.",
     icon: MoonStar,
-    cardAccent: "border-t-[#D97706]",
     iconAccent: "bg-[#FEF3C7] text-[#92400E]",
   },
   {
@@ -66,16 +63,14 @@ const SEKBID_LIST = [
     bidangKey: "sekbid humas",
     ringkas: "Dokumentasi, publikasi informasi resmi, dan media sosial OSIM.",
     icon: Megaphone,
-    cardAccent: "border-t-[#B45309]",
-    iconAccent: "bg-[#FFEDD5] text-[#9A3412]",
+    iconAccent: "bg-[#FEF3C7] text-[#92400E]",
   },
   {
     nama: "Olahraga",
     bidangKey: "sekbid olahraga",
     ringkas: "Class meeting, kegiatan kebugaran, dan pengembangan bakat atletik.",
     icon: Trophy,
-    cardAccent: "border-t-[#047857]",
-    iconAccent: "bg-[#D1FAE5] text-[#065F46]",
+    iconAccent: "bg-[#E6F4EE] text-[#065F46]",
   },
 ];
 
@@ -210,9 +205,9 @@ export default async function HomePage() {
         id="beranda"
         className="relative overflow-hidden bg-gradient-to-br from-[#FFFDF5] via-[#FBF9F2] to-[#FEF7E6] pb-16 pt-12 sm:pb-20 sm:pt-16 lg:pb-24 lg:pt-20"
       >
-        {/* Ornamen sudut kanan atas (hijau emerald + aksen emas) */}
+        {/* Ornamen sudut kanan atas (halus, tidak mengganggu fokus konten) */}
         <svg
-          className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 sm:h-72 sm:w-72 lg:h-80 lg:w-80"
+          className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 sm:h-52 sm:w-52"
           viewBox="0 0 260 260"
           fill="none"
           aria-hidden="true"
@@ -220,26 +215,19 @@ export default async function HomePage() {
           <path
             d="M120 0C170 40 215 95 260 175V0H120Z"
             fill="#065F46"
-            fillOpacity="0.92"
+            fillOpacity="0.14"
           />
           <path
             d="M95 0C150 48 205 112 260 205"
-            stroke="#D97706"
-            strokeWidth="8"
-            strokeOpacity="0.85"
-          />
-          <circle cx="210" cy="48" r="18" stroke="#FEF3C7" strokeWidth="1.5" strokeOpacity="0.45" />
-          <path
-            d="M210 22L216 42L236 48L216 54L210 74L204 54L184 48L204 42Z"
-            stroke="#FEF3C7"
-            strokeWidth="1.2"
-            strokeOpacity="0.5"
+            stroke="#B45309"
+            strokeWidth="5"
+            strokeOpacity="0.28"
           />
         </svg>
 
-        {/* Ornamen sudut kiri bawah (hijau tua + lengkung emas) */}
+        {/* Ornamen sudut kiri bawah (halus & seimbang) */}
         <svg
-          className="pointer-events-none absolute -bottom-10 -left-10 h-44 w-44 sm:h-56 sm:w-56"
+          className="pointer-events-none absolute -bottom-12 -left-12 h-32 w-32 sm:h-44 sm:w-44"
           viewBox="0 0 200 200"
           fill="none"
           aria-hidden="true"
@@ -247,19 +235,13 @@ export default async function HomePage() {
           <path
             d="M0 70C55 95 105 145 145 200H0V70Z"
             fill="#065F46"
-            fillOpacity="0.9"
+            fillOpacity="0.12"
           />
           <path
             d="M0 45C68 78 128 135 170 200"
-            stroke="#D97706"
-            strokeWidth="7"
-            strokeOpacity="0.85"
-          />
-          <path
-            d="M42 135L47 149L61 154L47 159L42 173L37 159L23 154L37 149Z"
-            stroke="#FEF3C7"
-            strokeWidth="1.2"
-            strokeOpacity="0.45"
+            stroke="#B45309"
+            strokeWidth="4"
+            strokeOpacity="0.25"
           />
         </svg>
 
@@ -273,13 +255,13 @@ export default async function HomePage() {
 
             <h1 className="font-heading text-[30px] font-bold leading-[1.14] tracking-tight text-[#1C1917] sm:text-5xl sm:leading-[1.12] lg:text-[54px]">
               Bergerak Bersama,{" "}
-              <span className="text-[#D97706]">Berdaya Karya</span>{" "}
+              <span className="text-[#B45309]">Berdaya Karya</span>{" "}
               <span className="block">
                 untuk <span className="text-[#065F46]">MAKN Ende</span>
               </span>
             </h1>
 
-            <p className="max-w-prose text-base leading-relaxed text-[#57534E] sm:text-lg">
+            <p className="max-w-prose text-base leading-relaxed text-[#44403C] sm:text-lg">
               Wadah inovasi pelajar madrasah kejuruan yang memadukan kecakapan teknologi vokasi,
               kepemimpinan kolaboratif, dan karakter Islami yang berintegritas.
             </p>
@@ -296,23 +278,23 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            {/* Hashtag lokal khas MAKN Ende — swipe horizontal di HP */}
-            <div className="flex w-full flex-nowrap items-center gap-2 overflow-x-auto pb-1 pt-2 sm:flex-wrap sm:overflow-visible sm:pb-0">
+            {/* Hashtag lokal tenang & senada dengan palet krem–hijau–emas */}
+            <div className="flex w-full flex-nowrap items-center gap-2 overflow-x-auto pb-1 pt-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
               {HERO_HASHTAGS.map((tag) => (
                 <span
-                  key={tag.label}
-                  className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${tag.style}`}
+                  key={tag}
+                  className="shrink-0 rounded-full border border-[#E7DFCE] bg-[#FFFDF8] px-3 py-1 text-xs font-medium text-[#44403C]"
                 >
-                  {tag.label}
+                  {tag}
                 </span>
               ))}
             </div>
           </div>
 
-          {/* Kanan: Foto Asli Pengurus Berbingkai + Efek Paralaks & Floating Badges */}
-          <ParallaxLayer offset={18} className="relative lg:col-span-6">
-            <div className="relative rounded-2xl border-2 border-[#E7DFCE] bg-[#FFFDF8] p-2.5 shadow-xl">
-              <div className="aspect-[4/3] overflow-hidden rounded-xl bg-[#E6F4EE]">
+          {/* Kanan: Foto Asli Pengurus Bersih + Ringkasan Rapi di Bawahnya (tidak menutupi foto) */}
+          <ParallaxLayer offset={14} className="lg:col-span-6">
+            <div className="overflow-hidden rounded-2xl border border-[#E7DFCE] bg-[#FFFDF8] p-2 shadow-lg">
+              <div className="aspect-[16/10] overflow-hidden rounded-xl bg-[#E6F4EE]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={HERO_MAIN_PHOTO}
@@ -321,151 +303,143 @@ export default async function HomePage() {
                 />
               </div>
 
-              {/* Mini kolase foto galeri (hanya muncul bila ada foto galeri asli) */}
-              {latestGaleri[0] && (
-                <div className="hidden aspect-video w-36 rotate-3 overflow-hidden rounded-xl border-2 border-white bg-white p-1 shadow-lg sm:absolute sm:-right-5 sm:-top-6 sm:block">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={latestGaleri[0].foto}
-                    alt={latestGaleri[0].judul}
-                    className="h-full w-full rounded-lg object-cover"
-                  />
+              <div className="mt-2 grid grid-cols-1 gap-2 rounded-xl bg-[#FBF9F2] p-3 sm:grid-cols-3 sm:items-center sm:divide-x sm:divide-[#E7DFCE]">
+                <div className="flex items-center gap-2.5 sm:pr-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E6F4EE] text-[#065F46]">
+                    <Users className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate font-heading text-xs font-bold text-[#1C1917] tabular-nums">
+                      {totalBidang} Seksi Bidang
+                    </p>
+                    <p className="truncate text-[11px] text-[#57534E]">Aktif &amp; terstruktur</p>
+                  </div>
                 </div>
-              )}
-              {latestGaleri[1] && (
-                <div className="hidden aspect-video w-32 -rotate-3 overflow-hidden rounded-xl border-2 border-white bg-white p-1 shadow-lg sm:absolute sm:-bottom-5 sm:-left-6 sm:block">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={latestGaleri[1].foto}
-                    alt={latestGaleri[1].judul}
-                    className="h-full w-full rounded-lg object-cover"
-                  />
-                </div>
-              )}
-            </div>
 
-            {/* Floating Stat Cards: 2 kolom di mobile, melayang di desktop */}
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-0 sm:block">
-              <div className="flex items-center gap-3 rounded-xl border border-[#E7DFCE] bg-[#FFFDF8] px-3.5 py-2.5 shadow-lg transition-transform duration-200 hover:-translate-y-0.5 sm:absolute sm:-left-5 sm:top-6 sm:px-4 sm:py-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E6F4EE] text-[#064E3B]">
-                  <Users className="h-4 w-4 sm:h-5 sm:w-5" />
+                <div className="flex items-center gap-2.5 sm:px-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#92400E]">
+                    <CalendarCheck2 className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate font-heading text-xs font-bold text-[#1C1917] tabular-nums">
+                      {totalKegiatanPublik} Kegiatan
+                    </p>
+                    <p className="truncate text-[11px] text-[#57534E]">Inovasi &amp; religi</p>
+                  </div>
                 </div>
-                <div className="flex min-w-0 flex-col">
-                  <span className="truncate font-heading text-sm font-bold leading-tight text-[#1C1917] tabular-nums">
-                    {totalBidang} Seksi Bidang
-                  </span>
-                  <span className="truncate text-[11px] font-medium text-[#57534E]">
-                    Aktif &amp; Terstruktur
-                  </span>
-                </div>
+
+                {upcomingEvent ? (
+                  <Link
+                    href={`/kegiatan/${upcomingEvent.id_kegiatan}`}
+                    className="group flex min-w-0 items-center gap-2 rounded-lg transition hover:text-[#065F46] sm:pl-3"
+                  >
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-[#B45309]" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-[#92400E]">
+                        Agenda Terdekat
+                      </p>
+                      <p className="truncate text-xs font-semibold text-[#1C1917] group-hover:text-[#065F46]">
+                        {upcomingEvent.judul}
+                      </p>
+                    </div>
+                  </Link>
+                ) : (
+                  <div className="flex items-center gap-2.5 sm:pl-3">
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-[#065F46]" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-[#065F46]">
+                        Periode Aktif
+                      </p>
+                      <p className="truncate text-xs font-semibold text-[#1C1917]">
+                        {activePeriode}
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
-
-              <div className="flex items-center gap-3 rounded-xl border border-[#E7DFCE] bg-[#FFFDF8] px-3.5 py-2.5 shadow-lg transition-transform duration-200 hover:-translate-y-0.5 sm:absolute sm:-bottom-5 sm:left-6 sm:px-4 sm:py-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#92400E]">
-                  <CalendarCheck2 className="h-4 w-4 sm:h-5 sm:w-5" />
-                </div>
-                <div className="flex min-w-0 flex-col">
-                  <span className="truncate font-heading text-sm font-bold leading-tight text-[#1C1917] tabular-nums">
-                    {totalKegiatanPublik} Kegiatan
-                  </span>
-                  <span className="truncate text-[11px] font-medium text-[#57534E]">
-                    Inovasi &amp; Religi
-                  </span>
-                </div>
-              </div>
             </div>
-
-            {upcomingEvent && (
-              <Link
-                href={`/kegiatan/${upcomingEvent.id_kegiatan}`}
-                className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#FCD34D] bg-[#FFFDF8] px-4 py-1.5 text-xs font-semibold text-[#92400E] shadow-md transition hover:bg-[#FEF3C7] sm:absolute sm:-bottom-4 sm:right-4 sm:mt-0"
-              >
-                <span className="h-2 w-2 rounded-full bg-[#D97706]" aria-hidden="true" />
-                <span className="max-w-[200px] truncate">
-                  Agenda Terdekat: {upcomingEvent.judul}
-                </span>
-              </Link>
-            )}
           </ParallaxLayer>
         </div>
       </section>
 
-      {/* 2. Strip 5 Kartu Statistik Berwarna (Harmonis Emerald, Teal & Emas) */}
+      {/* 2. Strip 5 Statistik Terpadu (Tenang, Serasi Palet Krem–Hijau–Emas) */}
       <section aria-label="Statistik Singkat OSIM MAKN Ende" className="-mt-6 pb-14 sm:-mt-8 sm:pb-16">
         <ScrollReveal className="container-osim relative z-10">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+          <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-[#E7DFCE] bg-[#FFFDF8] shadow-sm sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-[#E7DFCE]">
             <Link
               href="/struktur-osim"
-              className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#10B981] to-[#059669] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+              className="flex items-center gap-3 border-b border-r border-[#E7DFCE] p-4 transition-colors hover:bg-[#FBF9F2] lg:border-b-0 lg:border-r-0 lg:p-5"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E6F4EE] text-[#065F46]">
                 <BadgeCheck className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className="font-heading text-lg font-bold leading-tight tabular-nums">
-                  {totalBidang} Seksi Bidang
+                <p className="font-heading text-lg font-bold leading-tight tabular-nums text-[#1C1917]">
+                  {totalBidang}
                 </p>
-                <p className="truncate text-[11px] text-[#ECFDF5]">Struktur Pengurus Aktif</p>
+                <p className="truncate text-xs font-medium text-[#57534E]">Seksi Bidang</p>
               </div>
             </Link>
 
             <Link
               href="/kegiatan"
-              className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#14B8A6] to-[#0F766E] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+              className="flex items-center gap-3 border-b border-[#E7DFCE] p-4 transition-colors hover:bg-[#FBF9F2] sm:border-r lg:border-b-0 lg:border-r-0 lg:p-5"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E6F4EE] text-[#065F46]">
                 <CalendarDays className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className="font-heading text-lg font-bold leading-tight tabular-nums">
-                  {totalKegiatanPublik} Program Kerja
+                <p className="font-heading text-lg font-bold leading-tight tabular-nums text-[#1C1917]">
+                  {totalKegiatanPublik}
                 </p>
-                <p className="truncate text-[11px] text-[#CCFBF1]">Terencana &amp; Terlaksana</p>
+                <p className="truncate text-xs font-medium text-[#57534E]">Program Kerja</p>
               </div>
             </Link>
 
             <Link
               href="/galeri"
-              className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#F59E0B] to-[#D97706] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+              className="flex items-center gap-3 border-b border-r border-[#E7DFCE] p-4 transition-colors hover:bg-[#FBF9F2] sm:border-r-0 lg:border-b-0 lg:p-5"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E]">
                 <Images className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className="font-heading text-lg font-bold leading-tight tabular-nums">
-                  {totalGaleri} Dokumentasi
+                <p className="font-heading text-lg font-bold leading-tight tabular-nums text-[#1C1917]">
+                  {totalGaleri}
                 </p>
-                <p className="truncate text-[11px] text-[#FEF3C7]">Momen &amp; Keseruan Siswa</p>
+                <p className="truncate text-xs font-medium text-[#57534E]">Dokumentasi</p>
               </div>
             </Link>
 
             <Link
               href="/aspirasi"
-              className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#F97316] to-[#EA580C] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+              className="flex items-center gap-3 border-b border-[#E7DFCE] p-4 transition-colors hover:bg-[#FBF9F2] sm:border-b-0 sm:border-r lg:border-r-0 lg:p-5"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E]">
                 <HeartHandshake className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className="font-heading text-lg font-bold leading-tight tabular-nums">
-                  {aspirasiPct}% Aspirasi
+                <p className="font-heading text-lg font-bold leading-tight tabular-nums text-[#1C1917]">
+                  {aspirasiPct}%
                 </p>
-                <p className="truncate text-[11px] text-[#FFEDD5]">Ditindaklanjuti Cepat</p>
+                <p className="truncate text-xs font-medium text-[#57534E]">Aspirasi Direspon</p>
               </div>
             </Link>
 
             <Link
               href="/struktur-osim"
-              className="col-span-2 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#3B82F6] to-[#2563EB] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5 sm:col-span-1"
+              className="col-span-2 flex items-center gap-3 p-4 transition-colors hover:bg-[#FBF9F2] sm:col-span-1 lg:p-5"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E6F4EE] text-[#065F46]">
                 <Users className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className="font-heading text-lg font-bold leading-tight tabular-nums">
-                  {totalPengurus} Pengurus
+                <p className="font-heading text-lg font-bold leading-tight tabular-nums text-[#1C1917]">
+                  {totalPengurus}
                 </p>
-                <p className="truncate text-[11px] text-[#DBEAFE]">Periode {activePeriode}</p>
+                <p className="truncate text-xs font-medium text-[#57534E]">
+                  Pengurus {activePeriode}
+                </p>
               </div>
             </Link>
           </div>
@@ -501,7 +475,7 @@ export default async function HomePage() {
                 <ScrollReveal key={sekbid.nama} delay={idx * 70} className="h-full">
                   <Link
                     href="/struktur-osim"
-                    className={`group flex h-full flex-col justify-between gap-3 rounded-xl border border-[#E7DFCE] border-t-4 ${sekbid.cardAccent} bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]`}
+                    className="group flex h-full flex-col justify-between gap-3 rounded-xl border border-[#E7DFCE] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#065F46]/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
                   >
                     <div className="space-y-3">
                       <div
