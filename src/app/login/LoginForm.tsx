@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
+import { isSafeNextPath } from "@/lib/auth-rules";
 
 export function LoginForm() {
   const router = useRouter();
@@ -32,8 +33,8 @@ export function LoginForm() {
 
       showToast(`Selamat datang, ${json.user.nama}.`);
       const next = searchParams.get("next");
-      if (next && next.startsWith("/") && !next.startsWith("//")) {
-        router.push(next);
+      if (isSafeNextPath(next)) {
+        router.push(next!);
       } else if (json.user.role === "admin" || json.user.role === "pengurus") {
         router.push("/dashboard");
       } else {

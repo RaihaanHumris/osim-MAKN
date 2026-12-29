@@ -2,14 +2,28 @@ import { NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { aspirasiPublikSchema, firstZodError } from "@/lib/validation";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
 function generateTrackingCode(): string {
   const year = new Date().getFullYear();
-  const suffix = crypto.randomBytes(3).toString("hex").toUpperCase();
+  const suffix = crypto.randomBytes(6).toString("hex").toUpperCase();
   return `ASP-${year}-${suffix}`;
 }
 
 export async function POST(req: Request) {
+  const ip = getClientIp(req);
+  const rl = await checkRateLimit({
+    key: `aspirasi:publik:${ip}`,
+    limit: 5,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return rateLimitResponse(
+      rl.retryAfterSeconds,
+      `Terlalu banyak aspirasi dikirim dari jaringan Anda. Silakan tunggu ${rl.retryAfterSeconds} detik.`
+    );
+  }
+
   try {
     const body = await req.json();
     const parsed = aspirasiPublikSchema.safeParse(body);

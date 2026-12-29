@@ -6,7 +6,7 @@ import { canAccessDashboard } from "@/lib/auth-rules";
 import { aspirasiCreateSchema, firstZodError } from "@/lib/validation";
 
 export async function GET(req: Request) {
-  const auth = await requireRole(["admin", "pengurus", "siswa"]);
+  const auth = await requireRole(["admin", "pengurus"]);
   if (auth.error) return auth.error;
 
   try {
@@ -41,7 +41,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const auth = await requireRole(["admin", "pengurus", "siswa"]);
+  const auth = await requireRole(["admin", "pengurus"]);
   if (auth.error) return auth.error;
 
   try {

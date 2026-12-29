@@ -1,7 +1,17 @@
 import { prisma } from "@/lib/prisma";
 
-export type AuditAksi = "tambah" | "ubah" | "hapus" | "tanggapi" | "unggah";
+export type AuditAksi =
+  | "tambah"
+  | "ubah"
+  | "hapus"
+  | "tanggapi"
+  | "unggah"
+  | "login_sukses"
+  | "login_gagal"
+  | "logout"
+  | "ganti_password";
 export type AuditModul =
+  | "auth"
   | "kegiatan"
   | "galeri"
   | "dokumen"
@@ -13,7 +23,7 @@ export type AuditModul =
   | "portofolio";
 
 interface LogAuditParams {
-  user: { id_user: number; nama: string; role: string };
+  user: { id_user: number | null; nama: string; role: string };
   aksi: AuditAksi;
   modul: AuditModul;
   deskripsi: string;

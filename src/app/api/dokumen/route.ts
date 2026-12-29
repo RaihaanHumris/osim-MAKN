@@ -3,8 +3,9 @@ import crypto from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { getSession, requireRole } from "@/lib/auth";
 import { isPdfBuffer, MAX_PDF_BYTES } from "@/lib/upload";
-import { deleteS3Object, uploadS3Object } from "@/lib/s3";
+import { deleteS3Object, getMissingS3Env, hasS3Config, uploadS3Object } from "@/lib/s3";
 import { logAudit } from "@/lib/audit";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 
 const ALLOWED_KATEGORI = new Set(["juknis", "edaran", "rundown", "laporan", "lainnya"]);
 
@@ -28,6 +29,22 @@ export async function GET() {
 export async function POST(req: Request) {
   const auth = await requireRole(["admin", "pengurus"]);
   if (auth.error) return auth.error;
+
+  const rl = await checkRateLimit({
+    key: `upload:${auth.user.id_user}`,
+    limit: 20,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return rateLimitResponse(rl.retryAfterSeconds, "Terlalu banyak unggahan. Coba lagi nanti.");
+  }
+
+  if (process.env.NODE_ENV === "production" && !hasS3Config()) {
+    return NextResponse.json(
+      { error: `Upload PDF memerlukan object storage. Env var belum diset: ${getMissingS3Env().join(", ")}.` },
+      { status: 500 }
+    );
+  }
 
   let uploadedKey: string | null = null;
   try {

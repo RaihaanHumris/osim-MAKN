@@ -63,8 +63,15 @@ async function ensureDatabaseReady(realClient: PrismaClient): Promise<boolean> {
   return globalForPrisma.__osimDbProbePromise;
 }
 
+function allowMockFallback(): boolean {
+  return process.env.NODE_ENV !== "production" || process.env.USE_MOCK_DB === "true";
+}
+
 function createResilientPrisma(): PrismaClient {
   if (!process.env.DATABASE_URL?.trim()) {
+    if (!allowMockFallback()) {
+      throw new Error("DATABASE_URL wajib diset di environment production.");
+    }
     globalForPrisma.__osimUseMockPrisma = true;
     return getMockPrisma() as unknown as PrismaClient;
   }
@@ -74,6 +81,10 @@ function createResilientPrisma(): PrismaClient {
   const realClient = new PrismaClient({
     log: [],
   });
+
+  if (!allowMockFallback()) {
+    return realClient;
+  }
 
   const switchToMock = () => {
     if (!globalForPrisma.__osimUseMockPrisma) {

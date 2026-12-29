@@ -38,7 +38,7 @@ export async function PATCH(
         : { connect: { id_jabatan: parsed.data.id_jabatan } },
     };
 
-    if (parsed.data.password && parsed.data.password.length >= 6) {
+    if (parsed.data.password && parsed.data.password.length >= 8) {
       updateData.password = await bcrypt.hash(parsed.data.password, 10);
     }
 

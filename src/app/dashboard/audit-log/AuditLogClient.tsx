@@ -21,9 +21,26 @@ const AKSI_BADGE: Record<string, string> = {
   ubah: "bg-[#FEF3C7] text-[#92400E]",
   tanggapi: "bg-[#ECFDF5] text-[#047857]",
   hapus: "bg-red-100 text-red-700",
+  login_sukses: "bg-[#D1FAE5] text-[#065F46]",
+  login_gagal: "bg-red-100 text-red-700",
+  logout: "bg-slate-100 text-slate-700",
+  ganti_password: "bg-[#FEF3C7] text-[#92400E]",
+};
+
+const AKSI_LABEL: Record<string, string> = {
+  tambah: "Tambah",
+  unggah: "Unggah",
+  ubah: "Ubah",
+  tanggapi: "Tanggapi",
+  hapus: "Hapus",
+  login_sukses: "Login Sukses",
+  login_gagal: "Login Gagal",
+  logout: "Logout",
+  ganti_password: "Ganti Password",
 };
 
 const MODUL_LABEL: Record<string, string> = {
+  auth: "Autentikasi",
   kegiatan: "Kegiatan",
   galeri: "Galeri",
   dokumen: "Dokumen PDF",
@@ -121,11 +138,11 @@ export function AuditLogClient({ initialItems }: { initialItems: AuditLogRow[] }
           aria-label="Filter aksi"
         >
           <option value="all">Semua Aksi</option>
-          <option value="tambah">Tambah</option>
-          <option value="unggah">Unggah</option>
-          <option value="ubah">Ubah</option>
-          <option value="tanggapi">Tanggapi</option>
-          <option value="hapus">Hapus</option>
+          {Object.entries(AKSI_LABEL).map(([val, label]) => (
+            <option key={val} value={val}>
+              {label}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -143,11 +160,11 @@ export function AuditLogClient({ initialItems }: { initialItems: AuditLogRow[] }
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                         AKSI_BADGE[it.aksi] ?? "bg-slate-100 text-slate-700"
                       }`}
                     >
-                      {it.aksi}
+                      {AKSI_LABEL[it.aksi] ?? it.aksi}
                     </span>
                     <span className="text-xs font-medium text-slate-600">
                       {MODUL_LABEL[it.modul] ?? it.modul}
@@ -200,11 +217,11 @@ export function AuditLogClient({ initialItems }: { initialItems: AuditLogRow[] }
                     </td>
                     <td className="whitespace-nowrap px-4 py-3">
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           AKSI_BADGE[it.aksi] ?? "bg-slate-100 text-slate-700"
                         }`}
                       >
-                        {it.aksi}
+                        {AKSI_LABEL[it.aksi] ?? it.aksi}
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-xs font-medium text-slate-700">

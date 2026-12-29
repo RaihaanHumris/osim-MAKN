@@ -38,17 +38,30 @@ export function canViewKegiatanItem(
   return true;
 }
 
-/** Cek apakah user boleh mengedit atau menghapus kegiatan tertentu */
+/** Cek apakah user boleh mengedit atau menghapus kegiatan tertentu (hanya admin atau pembuat) */
 export function canModifyKegiatan(
   role: SessionRole,
   userId: number | null,
   item: { id_user: number },
-  action: "edit" | "delete"
+  _action: "edit" | "delete"
 ): boolean {
+  void _action;
   if (role === "admin") return true;
   if (role !== "pengurus" || userId === null) return false;
-  if (action === "edit") return true;
   return item.id_user === userId;
+}
+
+/** Validasi path redirect internal agar kebal terhadap open redirect (//, /\, dll.) */
+export function isSafeNextPath(value: string | null | undefined): boolean {
+  if (!value) return false;
+  if (!value.startsWith("/")) return false;
+  if (value.startsWith("//") || value.startsWith("/\\") || value.includes("\\")) return false;
+  try {
+    const parsed = new URL(value, "http://local.invalid");
+    return parsed.origin === "http://local.invalid" && parsed.pathname.startsWith("/");
+  } catch {
+    return false;
+  }
 }
 
 /** Cek apakah URL gambar aman (path relatif lokal atau https/http) */

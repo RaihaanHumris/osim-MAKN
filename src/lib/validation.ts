@@ -13,6 +13,13 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password wajib diisi.").max(100),
 });
 
+const strongPasswordSchema = z
+  .string()
+  .min(8, "Password minimal 8 karakter.")
+  .max(100, "Password maksimal 100 karakter.")
+  .regex(/[A-Za-z]/, "Password harus mengandung minimal 1 huruf.")
+  .regex(/\d/, "Password harus mengandung minimal 1 angka.");
+
 export const registerSchema = z
   .object({
     nama: z.string().trim().min(2, "Nama minimal 2 karakter.").max(100),
@@ -23,7 +30,7 @@ export const registerSchema = z
       .min(3, "Username minimal 3 karakter.")
       .max(50)
       .regex(/^[a-zA-Z0-9._-]+$/, "Username hanya boleh huruf, angka, titik, garis bawah, atau strip."),
-    password: z.string().min(6, "Password minimal 6 karakter.").max(100),
+    password: strongPasswordSchema,
     confirmPassword: z.string().min(1, "Konfirmasi password wajib diisi."),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -34,7 +41,7 @@ export const registerSchema = z
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, "Password saat ini wajib diisi."),
-    newPassword: z.string().min(6, "Password baru minimal 6 karakter.").max(100),
+    newPassword: strongPasswordSchema,
     confirmPassword: z.string().min(1, "Konfirmasi password wajib diisi."),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
@@ -64,7 +71,7 @@ export const userCreateSchema = z.object({
     .min(3, "Username minimal 3 karakter.")
     .max(50)
     .regex(/^[a-zA-Z0-9._-]+$/, "Username hanya boleh huruf, angka, titik, garis bawah, atau strip."),
-  password: z.string().min(6, "Password minimal 6 karakter.").max(100),
+  password: strongPasswordSchema,
   kelas: z.string().trim().max(20).optional().nullable(),
   periode: periodeSchema,
   role: z.enum(["admin", "pengurus"]),
@@ -79,7 +86,7 @@ export const userUpdateSchema = z.object({
     .min(3, "Username minimal 3 karakter.")
     .max(50)
     .regex(/^[a-zA-Z0-9._-]+$/, "Username hanya boleh huruf, angka, titik, garis bawah, atau strip."),
-  password: z.string().min(6, "Password minimal 6 karakter.").max(100).optional().or(z.literal("")),
+  password: strongPasswordSchema.optional().or(z.literal("")),
   kelas: z.string().trim().max(20).optional().nullable(),
   periode: periodeSchema,
   role: z.enum(["admin", "pengurus"]),

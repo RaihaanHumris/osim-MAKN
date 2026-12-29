@@ -60,7 +60,7 @@ export function ProfilForm() {
           type="password"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
-          placeholder="Minimal 6 karakter"
+          placeholder="Minimal 8 karakter (huruf & angka)"
           className="input-osim"
           required
         />

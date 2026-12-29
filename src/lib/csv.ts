@@ -1,6 +1,7 @@
-/** Ekspor data ke file CSV ramah Microsoft Excel (UTF-8 BOM + quoting RFC 4180) */
+/** Ekspor data ke file CSV ramah Microsoft Excel (UTF-8 BOM + quoting RFC 4180 + proteksi formula injection) */
 function escapeCsvCell(value: unknown): string {
-  const str = value === null || value === undefined ? "" : String(value);
+  const raw = value === null || value === undefined ? "" : String(value);
+  const str = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
   if (/[",\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }

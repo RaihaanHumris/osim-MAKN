@@ -11,10 +11,20 @@ import {
   MEDIA_ROUTE_PREFIX,
 } from "@/lib/upload";
 import { getMissingS3Env, hasS3Config, uploadS3Object } from "@/lib/s3";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   const auth = await requireRole(["admin", "pengurus"]);
   if (auth.error) return auth.error;
+
+  const rl = await checkRateLimit({
+    key: `upload:${auth.user.id_user}`,
+    limit: 20,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return rateLimitResponse(rl.retryAfterSeconds, "Terlalu banyak unggahan. Coba lagi nanti.");
+  }
 
   try {
     const formData = await req.formData();

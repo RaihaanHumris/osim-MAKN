@@ -606,7 +606,7 @@ export function UsersManager({
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimal 6 karakter"
+                  placeholder="Minimal 8 karakter (huruf & angka)"
                   className="input-osim"
                   required={!editingId}
                 />

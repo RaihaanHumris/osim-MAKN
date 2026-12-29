@@ -18,6 +18,17 @@ export async function PATCH(
   if (!id) return NextResponse.json({ error: "ID galeri tidak valid." }, { status: 400 });
 
   try {
+    const existing = await prisma.galeri.findUnique({ where: { id_galeri: id } });
+    if (!existing) {
+      return NextResponse.json({ error: "Foto galeri tidak ditemukan." }, { status: 404 });
+    }
+    if (auth.user.role !== "admin" && existing.id_user !== auth.user.id_user) {
+      return NextResponse.json(
+        { error: "Hanya pengunggah foto atau admin yang dapat mengubah foto ini." },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
     const parsed = galeriSchema.safeParse(body);
     if (!parsed.success) {
@@ -65,6 +76,17 @@ export async function DELETE(
   if (!id) return NextResponse.json({ error: "ID galeri tidak valid." }, { status: 400 });
 
   try {
+    const existing = await prisma.galeri.findUnique({ where: { id_galeri: id } });
+    if (!existing) {
+      return NextResponse.json({ error: "Foto galeri tidak ditemukan." }, { status: 404 });
+    }
+    if (auth.user.role !== "admin" && existing.id_user !== auth.user.id_user) {
+      return NextResponse.json(
+        { error: "Hanya pengunggah foto atau admin yang dapat menghapus foto ini." },
+        { status: 403 }
+      );
+    }
+
     const deleted = await prisma.galeri.delete({ where: { id_galeri: id } });
     await logAudit({
       user: auth.user,

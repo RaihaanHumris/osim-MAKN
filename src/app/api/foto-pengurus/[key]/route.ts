@@ -27,6 +27,8 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": contentType,
+        "Content-Disposition": "inline",
+        "X-Content-Type-Options": "nosniff",
         // Key mengandung UUID unik sehingga aman di-cache permanen sampai foto diganti
         "Cache-Control": "public, max-age=31536000, immutable",
       },

@@ -250,7 +250,7 @@ export function AspirasiPublikClient() {
               type="text"
               value={kodeInput}
               onChange={(e) => setKodeInput(e.target.value.toUpperCase())}
-              placeholder="Contoh: ASP-2026-A1B2C3"
+              placeholder="Contoh: ASP-2026-A1B2C3D4E5F6"
               className="input-osim flex-1 font-mono uppercase"
               maxLength={24}
               required

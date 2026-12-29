@@ -125,6 +125,9 @@ const memoryStore = new Map<string, { body: Uint8Array; contentType: string }>()
 
 export async function uploadS3Object(key: string, body: Uint8Array, contentType: string): Promise<void> {
   if (!hasS3Config()) {
+    if (process.env.NODE_ENV === "production") {
+      getS3Config(); // lempar error jelas bila env S3 belum lengkap di production
+    }
     memoryStore.set(key, { body: new Uint8Array(body), contentType });
     return;
   }
@@ -137,6 +140,9 @@ export async function uploadS3Object(key: string, body: Uint8Array, contentType:
 
 export async function deleteS3Object(key: string): Promise<void> {
   if (!hasS3Config()) {
+    if (process.env.NODE_ENV === "production") {
+      getS3Config();
+    }
     memoryStore.delete(key);
     return;
   }
@@ -149,6 +155,9 @@ export async function deleteS3Object(key: string): Promise<void> {
 
 export async function getS3Object(key: string): Promise<Response> {
   if (!hasS3Config()) {
+    if (process.env.NODE_ENV === "production") {
+      getS3Config();
+    }
     const entry = memoryStore.get(key);
     if (!entry) {
       return new Response("Not Found", { status: 404 });
