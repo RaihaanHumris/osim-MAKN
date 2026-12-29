@@ -130,7 +130,46 @@ export function AuditLogClient({ initialItems }: { initialItems: AuditLogRow[] }
       </div>
 
       <div className="card-osim overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Tampilan kartu untuk layar HP */}
+        <div className="divide-y divide-slate-100 md:hidden">
+          {filtered.length === 0 ? (
+            <div className="px-4 py-10 text-center text-sm text-slate-500">
+              <ScrollText className="mx-auto mb-2 h-6 w-6 text-slate-300" />
+              Belum ada catatan aktivitas yang sesuai filter.
+            </div>
+          ) : (
+            filtered.map((it) => (
+              <div key={it.id_log} className="space-y-1.5 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${
+                        AKSI_BADGE[it.aksi] ?? "bg-slate-100 text-slate-700"
+                      }`}
+                    >
+                      {it.aksi}
+                    </span>
+                    <span className="text-xs font-medium text-slate-600">
+                      {MODUL_LABEL[it.modul] ?? it.modul}
+                    </span>
+                  </div>
+                  <span className="text-[11px] tabular-nums text-slate-500">
+                    {formatDateTimeId(it.created_at)}
+                  </span>
+                </div>
+                <p className="text-sm font-semibold text-slate-900">
+                  {it.nama_user}{" "}
+                  <span className="text-xs font-normal capitalize text-slate-500">
+                    ({it.role_user})
+                  </span>
+                </p>
+                <p className="text-xs leading-relaxed text-slate-600">{it.deskripsi}</p>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[740px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>

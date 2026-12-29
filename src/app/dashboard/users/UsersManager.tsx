@@ -318,7 +318,95 @@ export function UsersManager({
       </div>
 
       <div className="card-osim overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Tampilan kartu untuk layar HP */}
+        <div className="divide-y divide-slate-100 md:hidden">
+          {filtered.length === 0 ? (
+            <p className="px-4 py-10 text-center text-sm text-slate-500">
+              Tidak ada data pengguna.
+            </p>
+          ) : (
+            filtered.map((item) => (
+              <div key={item.id_user} className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-[#ECFDF5] text-xs font-semibold text-[#065F46]">
+                      {item.foto_profil ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.foto_profil}
+                          alt={item.nama}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      ) : (
+                        getInitials(item.nama)
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-slate-900">{item.nama}</p>
+                      <p className="text-xs text-slate-500">
+                        @{item.username} • {item.kelas || "-"}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                      item.role === "admin"
+                        ? "border-violet-200 bg-violet-50 text-violet-700"
+                        : item.role === "pengurus"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          : "border-slate-200 bg-slate-50 text-slate-700"
+                    }`}
+                  >
+                    {ROLE_LABEL[item.role]}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 font-semibold tabular-nums text-[#475569]">
+                      {item.periode}
+                    </span>
+                    {item.jabatan && (
+                      <span className="text-slate-600">
+                        {item.jabatan.nama_jabatan} ({item.jabatan.bidang})
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex gap-1.5">
+                    {item.jabatan && (
+                      <Link
+                        href={`/struktur-osim/${item.id_user}/kartu`}
+                        className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-amber-50 hover:text-[#92400E]"
+                        title="Cetak Kartu Anggota"
+                      >
+                        <Printer className="h-4 w-4" />
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => openEdit(item)}
+                      className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-emerald-50 hover:text-[#059669]"
+                      title="Edit"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    {item.id_user !== currentUserId && (
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(item)}
+                        className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-red-50 hover:text-red-600"
+                        title="Hapus"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[680px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>

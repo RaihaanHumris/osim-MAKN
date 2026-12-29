@@ -182,7 +182,57 @@ export function AspirasiManager({
       </div>
 
       <div className="card-osim overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Tampilan kartu untuk layar HP */}
+        <div className="divide-y divide-slate-100 md:hidden">
+          {filtered.length === 0 ? (
+            <p className="px-4 py-10 text-center text-sm text-slate-500">
+              Tidak ada aspirasi masuk.
+            </p>
+          ) : (
+            filtered.map((item) => (
+              <div key={item.id_aspirasi} className="space-y-2.5 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    {item.kode_lacak && (
+                      <span className="mb-1 inline-block rounded bg-[#ECFDF5] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#065F46]">
+                        {item.kode_lacak}
+                      </span>
+                    )}
+                    <p className="font-semibold text-slate-900">{item.judul}</p>
+                    <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">{item.pesan}</p>
+                  </div>
+                  <StatusAspirasiBadge status={item.status} />
+                </div>
+                <p className="text-xs text-slate-500">
+                  {getPengirimNama(item)} ({getPengirimKelas(item) || "-"}) •{" "}
+                  {formatDateTimeId(item.created_at)}
+                </p>
+                <div className="flex items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => openRespond(item)}
+                    className="btn-outline-brand px-3 py-1.5 text-xs"
+                  >
+                    <MessageSquareReply className="h-3.5 w-3.5" />
+                    Tanggapi
+                  </button>
+                  {currentRole === "admin" && (
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(item)}
+                      className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-red-50 hover:text-red-600"
+                      title="Hapus"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[740px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>
@@ -263,8 +313,8 @@ export function AspirasiManager({
 
       {/* Modal Tanggapi Aspirasi */}
       {activeItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4">
+          <div className="relative my-auto w-full max-w-xl rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-xl font-semibold text-slate-900">
                 Tanggapi Aspirasi

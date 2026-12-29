@@ -117,7 +117,53 @@ export function JabatanManager({ initialItems }: { initialItems: JabatanRow[] })
       </div>
 
       <div className="card-osim overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Tampilan kartu untuk layar HP */}
+        <div className="divide-y divide-slate-100 md:hidden">
+          {items.length === 0 ? (
+            <p className="px-4 py-10 text-center text-sm text-slate-500">
+              Belum ada data jabatan.
+            </p>
+          ) : (
+            items.map((item) => (
+              <div key={item.id_jabatan} className="space-y-2 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-slate-900">{item.nama_jabatan}</p>
+                    <span className="mt-1 inline-block rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-[#047857]">
+                      {item.bidang}
+                    </span>
+                  </div>
+                  <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-500">
+                    {item._count.users} pengurus
+                  </span>
+                </div>
+                {item.deskripsi && (
+                  <p className="line-clamp-2 text-xs text-slate-600">{item.deskripsi}</p>
+                )}
+                <div className="flex justify-end gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(item)}
+                    className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-emerald-50 hover:text-[#059669]"
+                    title="Edit"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(item)}
+                    className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-red-50 hover:text-red-600"
+                    title="Hapus"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>
@@ -177,8 +223,8 @@ export function JabatanManager({ initialItems }: { initialItems: JabatanRow[] })
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4">
+          <div className="relative my-auto w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-xl font-semibold text-slate-900">
                 {editingId ? "Edit Jabatan" : "Tambah Jabatan Baru"}

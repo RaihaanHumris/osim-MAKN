@@ -219,7 +219,48 @@ export function KasManager({ initialItems }: { initialItems: KasRow[] }) {
 
       {/* Tabel */}
       <div className="card-osim overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Tampilan kartu untuk layar HP */}
+        <div className="divide-y divide-slate-100 md:hidden">
+          {filtered.length === 0 ? (
+            <p className="px-4 py-10 text-center text-sm text-slate-500">
+              Belum ada transaksi kas.
+            </p>
+          ) : (
+            filtered.map((it) => (
+              <div key={it.id_kas} className="space-y-2 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-slate-900">{it.keterangan}</p>
+                    <p className="text-xs text-slate-500">
+                      {it.kategori} • {formatDateId(it.tanggal)}
+                    </p>
+                  </div>
+                  <p
+                    className={`shrink-0 text-sm font-bold tabular-nums ${
+                      it.jenis === "masuk" ? "text-[#065F46]" : "text-red-600"
+                    }`}
+                  >
+                    {it.jenis === "masuk" ? "+" : "-"}
+                    {formatRupiah(it.nominal)}
+                  </p>
+                </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-500">dicatat oleh {it.user.nama}</span>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(it)}
+                    className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-red-50 hover:text-red-600"
+                    title="Hapus"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[660px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>

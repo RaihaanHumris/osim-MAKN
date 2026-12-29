@@ -128,7 +128,71 @@ export function DokumenManager({
       </div>
 
       <div className="card-osim overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Tampilan kartu untuk layar HP */}
+        <div className="divide-y divide-slate-100 md:hidden">
+          {items.length === 0 ? (
+            <p className="px-4 py-10 text-center text-sm text-slate-500">
+              Belum ada dokumen PDF yang diunggah.
+            </p>
+          ) : (
+            items.map((doc) => {
+              const canDelete = currentRole === "admin" || doc.id_user === currentUserId;
+              return (
+                <div key={doc.id_dokumen} className="space-y-2.5 p-4">
+                  <div className="flex items-start gap-2.5">
+                    <FileText className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-slate-900">{doc.judul}</p>
+                      <p className="text-xs text-slate-500">
+                        {formatSize(doc.ukuran_bytes)} • {formatDateId(doc.created_at)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-medium text-[#065F46]">
+                        {KATEGORI_LABEL[doc.kategori] ?? doc.kategori}
+                      </span>
+                      {doc.publik ? (
+                        <span className="rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-[11px] font-medium text-[#1E40AF]">
+                          Publik
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-medium text-[#92400E]">
+                          <Lock className="h-3 w-3" />
+                          Internal
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex gap-1.5">
+                      <a
+                        href={`/api/dokumen/${doc.id_dokumen}/file`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-emerald-50 hover:text-[#065F46]"
+                        title="Unduh / Buka PDF"
+                      >
+                        <Download className="h-4 w-4" />
+                      </a>
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(doc)}
+                          className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-red-50 hover:text-red-600"
+                          title="Hapus"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[680px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>

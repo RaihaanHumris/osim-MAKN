@@ -184,7 +184,7 @@ export function Navbar({ user }: { user: SessionUser | null }) {
             aria-label="Kotak Aspirasi"
           >
             <Megaphone className="h-4 w-4" />
-            <span className="hidden sm:inline">Aspirasi</span>
+            <span>Aspirasi</span>
           </Link>
           <button
             type="button"
