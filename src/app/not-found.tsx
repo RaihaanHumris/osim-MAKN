@@ -3,8 +3,8 @@ import { CalendarDays, Home } from "lucide-react";
 
 export default function NotFoundPage() {
   return (
-    <div className="flex min-h-[75vh] flex-col items-center justify-center bg-[#F8FAFC] px-4 py-16 text-center">
-      <div className="w-full max-w-md rounded-xl border border-[#E2E8F0] bg-white p-8 shadow-sm">
+    <div className="flex min-h-[75vh] flex-col items-center justify-center bg-gradient-to-br from-[#FFFDF5] via-[#FBF9F2] to-[#FEF7E6] px-4 py-16 text-center">
+      <div className="w-full max-w-md rounded-2xl border border-[#E7DFCE] bg-[#FFFDF8] p-8 shadow-sm">
         <span className="badge-pill">404</span>
         <h1 className="mt-4 font-heading text-2xl font-bold text-[#0F172A]">
           Halaman Tidak Ditemukan

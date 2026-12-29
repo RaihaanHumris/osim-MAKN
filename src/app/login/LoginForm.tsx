@@ -48,27 +48,29 @@ export function LoginForm() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#F8FAFC] px-4 py-12">
-      {/* Subtle Islamic geometric background accent */}
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#FFFDF5] via-[#FBF9F2] to-[#FEF7E6] px-4 py-12">
+      {/* Ornamen sudut kanan atas & kiri bawah serasi dengan Beranda */}
       <svg
-        className="pointer-events-none absolute right-0 top-0 h-96 w-96 text-[#065F46] opacity-5"
-        viewBox="0 0 200 200"
+        className="pointer-events-none absolute -right-12 -top-12 h-64 w-64"
+        viewBox="0 0 240 240"
         fill="none"
         aria-hidden="true"
       >
-        <pattern id="islamic-geo-login" width="40" height="40" patternUnits="userSpaceOnUse">
-          <path
-            d="M20 0L25 15L40 20L25 25L20 40L15 25L0 20L15 15Z"
-            stroke="currentColor"
-            strokeWidth="1"
-          />
-          <circle cx="20" cy="20" r="6" stroke="currentColor" strokeWidth="0.75" />
-        </pattern>
-        <rect width="200" height="200" fill="url(#islamic-geo-login)" />
+        <path d="M100 0C152 38 198 92 240 165V0H100Z" fill="#059669" fillOpacity="0.9" />
+        <path d="M78 0C132 42 182 102 240 190" stroke="#F59E0B" strokeWidth="7" strokeOpacity="0.85" />
+      </svg>
+      <svg
+        className="pointer-events-none absolute -bottom-10 -left-10 h-48 w-48"
+        viewBox="0 0 180 180"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path d="M0 55C50 82 96 128 130 180H0V55Z" fill="#059669" fillOpacity="0.86" />
+        <path d="M0 35C60 66 112 118 152 180" stroke="#F59E0B" strokeWidth="6" strokeOpacity="0.85" />
       </svg>
 
-      <div className="relative w-full max-w-[420px] overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-lg">
-        <div className="h-1.5 w-full bg-gradient-to-r from-[#065F46] via-[#10B981] to-[#D97706]" />
+      <div className="relative w-full max-w-[420px] overflow-hidden rounded-2xl border border-[#E7DFCE] bg-[#FFFDF8] shadow-xl">
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#16A34A] via-[#059669] to-[#D97706]" />
         <div className="p-7 sm:p-8">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}

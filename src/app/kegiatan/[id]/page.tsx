@@ -71,7 +71,7 @@ export default async function KegiatanDetailPage({
           </div>
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
+        <div className="mt-6 overflow-hidden rounded-2xl border border-[#E7DFCE] bg-[#FFFDF8] shadow-sm">
           <div className="aspect-[16/9] max-h-[460px] w-full overflow-hidden bg-[#F1F5F9]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

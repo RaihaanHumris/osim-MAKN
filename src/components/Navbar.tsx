@@ -5,13 +5,18 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   ArrowRight,
+  CalendarDays,
   ChevronDown,
+  FileText,
+  Home,
+  Images,
   LayoutDashboard,
   LogIn,
   LogOut,
   Megaphone,
   Menu,
   User as UserIcon,
+  Users,
   X,
 } from "lucide-react";
 import type { SessionUser } from "@/lib/auth";
@@ -20,11 +25,11 @@ import { useToast } from "@/components/ToastProvider";
 import { PWAInstallButton } from "@/components/PWAInstallButton";
 
 const NAV_LINKS = [
-  { href: "/", label: "Beranda" },
-  { href: "/struktur-osim", label: "Struktur OSIM" },
-  { href: "/kegiatan", label: "Kegiatan" },
-  { href: "/galeri", label: "Galeri" },
-  { href: "/dokumen", label: "Dokumen" },
+  { href: "/", label: "Beranda", icon: Home },
+  { href: "/struktur-osim", label: "Struktur OSIM", icon: Users },
+  { href: "/kegiatan", label: "Kegiatan", icon: CalendarDays },
+  { href: "/galeri", label: "Galeri", icon: Images },
+  { href: "/dokumen", label: "Dokumen", icon: FileText },
 ];
 
 export function Navbar({ user }: { user: SessionUser | null }) {
@@ -51,33 +56,30 @@ export function Navbar({ user }: { user: SessionUser | null }) {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#E7DFCE] bg-[#FFFDF8]/95 backdrop-blur-md">
-      {/* Top Info Strip Madrasah (hijau tua → emerald → emas hangat) */}
-      <div className="bg-gradient-to-r from-[#064E3B] via-[#065F46] to-[#B45309] text-white">
-        <div className="container-osim flex min-h-8 flex-wrap items-center justify-center gap-x-4 gap-y-1 py-1.5 text-center text-[11px] font-medium sm:justify-between sm:text-xs">
-          <div className="flex items-center gap-2">
-            <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#FEF3C7]">
-              Info Terkini
-            </span>
-            <span className="truncate">
-              Assalamu&apos;alaikum · Kotak Aspirasi Siswa Periode 2026/2027 Terbuka!
-            </span>
-          </div>
+    <header className="sticky top-0 z-50 border-b border-[#E7DFCE] bg-white/95 backdrop-blur-md">
+      {/* Top Info Strip cerah hijau → emerald → emas sesuai referensi */}
+      <div className="bg-gradient-to-r from-[#16A34A] via-[#059669] to-[#D97706] text-white">
+        <div className="container-osim flex min-h-8 flex-wrap items-center justify-center gap-x-3 gap-y-1 py-1.5 text-center text-[11px] font-medium sm:text-xs">
+          <span className="inline-flex items-center gap-1.5 font-semibold">
+            <Megaphone className="h-3.5 w-3.5 text-[#FEF3C7]" aria-hidden="true" />
+            <span>INFO TERKINI: Kotak Aspirasi Siswa Periode 2026/2027 Dibuka!</span>
+          </span>
+          <span className="hidden opacity-60 sm:inline">•</span>
           <Link
             href="/kegiatan"
             className="hidden items-center gap-1 font-semibold text-[#FEF3C7] transition hover:text-white sm:inline-flex"
           >
-            <span>Lihat Agenda &amp; Program</span>
+            <span>Lihat Detail</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>
 
-      <div className="container-osim flex h-[72px] items-center justify-between gap-4">
+      <div className="container-osim flex h-[72px] items-center justify-between gap-3">
         {/* Left: Logo */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
+          className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -86,39 +88,41 @@ export function Navbar({ user }: { user: SessionUser | null }) {
             className="h-11 w-11 shrink-0 rounded-lg bg-white object-contain"
           />
           <div className="flex flex-col leading-tight">
-            <span className="font-heading text-base font-semibold text-[#1C1917]">
+            <span className="font-heading text-base font-bold text-[#0F172A]">
               OSIM MAKN Ende
             </span>
-            <span className="hidden text-xs font-medium text-[#57534E] sm:block">
-              Madrasah Aliyah Kejuruan Negeri
+            <span className="hidden text-[11px] font-medium text-[#57534E] sm:block">
+              Madrasah Aliyah Kejuruan Negeri Ende
             </span>
           </div>
         </Link>
 
-        {/* Center: Menu Links (tanpa duplikat Kotak Aspirasi) */}
-        <nav className="hidden items-center gap-1.5 md:flex" aria-label="Navigasi Utama">
+        {/* Center: Menu Links berikon + pill aktif hijau cerah */}
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigasi Utama">
           {NAV_LINKS.map((link) => {
+            const Icon = link.icon;
             const active = isActive(link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors duration-150 ease-out ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-all duration-150 ease-out ${
                   active
-                    ? "bg-[#065F46] text-white shadow-sm"
-                    : "text-[#44403C] hover:bg-[#E6F4EE] hover:text-[#064E3B]"
+                    ? "bg-[#10B981] text-white shadow-sm"
+                    : "text-[#44403C] hover:bg-[#ECFDF5] hover:text-[#047857]"
                 }`}
               >
-                {link.label}
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{link.label}</span>
               </Link>
             );
           })}
         </nav>
 
         {/* Right: PWA Install + Prominent Amber CTA + Auth */}
-        <div className="hidden items-center gap-2.5 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           <PWAInstallButton variant="navbar" />
-          <Link href="/aspirasi" className="btn-amber px-4 py-2 text-sm">
+          <Link href="/aspirasi" className="btn-amber rounded-xl px-4 py-2 text-sm">
             <Megaphone className="h-4 w-4" />
             <span>Kotak Aspirasi</span>
           </Link>
@@ -199,7 +203,7 @@ export function Navbar({ user }: { user: SessionUser | null }) {
         </div>
 
         {/* Mobile actions */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <Link
             href="/aspirasi"
             className="btn-amber px-3 py-2 text-xs"
@@ -220,22 +224,26 @@ export function Navbar({ user }: { user: SessionUser | null }) {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-[#E2E8F0] bg-white px-4 pb-4 pt-2 md:hidden">
+        <div className="border-t border-[#E7DFCE] bg-[#FFFDF8] px-4 pb-4 pt-2 lg:hidden">
           <nav className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className={`rounded-lg px-3 py-2.5 text-sm font-semibold ${
-                  isActive(link.href)
-                    ? "bg-[#ECFDF5] text-[#065F46]"
-                    : "text-[#475569] hover:bg-[#F1F5F9]"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const Icon = link.icon;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={`inline-flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold ${
+                    isActive(link.href)
+                      ? "bg-[#10B981] text-white"
+                      : "text-[#44403C] hover:bg-[#ECFDF5]"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {link.label}
+                </Link>
+              );
+            })}
             <Link
               href="/aspirasi"
               onClick={() => setMobileOpen(false)}

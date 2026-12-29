@@ -135,7 +135,7 @@ export default async function DetailAnggotaOsimPage({
         </div>
 
         {/* Kartu Profil Utama */}
-        <article className="mt-6 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-sm">
+        <article className="mt-6 overflow-hidden rounded-2xl border border-[#E7DFCE] bg-[#FFFDF8] shadow-sm">
           {/* Banner Slate gelap netral + motif geometris Islami agar serasi dengan pasfoto merah/biru */}
           <div className="relative h-28 w-full overflow-hidden bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#0F172A] sm:h-32">
             <svg

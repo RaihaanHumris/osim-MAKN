@@ -11,8 +11,8 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   return (
-    <div className="flex min-h-[70vh] flex-col items-center justify-center bg-[#F8FAFC] px-4 py-16 text-center">
-      <div className="w-full max-w-md rounded-xl border border-[#E2E8F0] bg-white p-8 shadow-sm">
+    <div className="flex min-h-[70vh] flex-col items-center justify-center bg-gradient-to-br from-[#FFFDF5] via-[#FBF9F2] to-[#FEF7E6] px-4 py-16 text-center">
+      <div className="w-full max-w-md rounded-2xl border border-[#E7DFCE] bg-[#FFFDF8] p-8 shadow-sm">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-red-50 text-red-600">
           <AlertTriangle className="h-7 w-7" />
         </div>

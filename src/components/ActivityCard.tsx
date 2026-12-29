@@ -19,7 +19,7 @@ export function ActivityCard({ item }: { item: ActivityCardItem }) {
   return (
     <Link
       href={`/kegiatan/${item.id_kegiatan}`}
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm transition-shadow duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E7DFCE] bg-[#FFFDF8] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#059669] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
     >
       <div className="relative aspect-video w-full overflow-hidden bg-[#F1F5F9]">
         {/* eslint-disable-next-line @next/next/no-img-element */}

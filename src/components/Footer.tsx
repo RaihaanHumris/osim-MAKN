@@ -3,7 +3,8 @@ import { MapPin } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#E2E8F0] bg-[#0F172A] text-[#F8FAFC]">
+    <footer className="bg-[#0F172A] text-[#F8FAFC]">
+      <div className="h-1.5 w-full bg-gradient-to-r from-[#16A34A] via-[#059669] to-[#D97706]" />
       <div className="container-osim py-12">
         <div className="grid grid-cols-1 gap-8 border-b border-[#475569]/40 pb-8 md:grid-cols-12">
           {/* Brand & Address */}

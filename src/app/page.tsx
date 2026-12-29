@@ -318,6 +318,28 @@ export default async function HomePage() {
                   className="h-full w-full object-cover object-top"
                 />
               </div>
+
+              {/* Mini kolase foto galeri (hanya muncul bila ada foto galeri asli) */}
+              {latestGaleri[0] && (
+                <div className="hidden aspect-video w-36 rotate-3 overflow-hidden rounded-xl border-2 border-white bg-white p-1 shadow-lg sm:absolute sm:-right-5 sm:-top-6 sm:block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={latestGaleri[0].foto}
+                    alt={latestGaleri[0].judul}
+                    className="h-full w-full rounded-lg object-cover"
+                  />
+                </div>
+              )}
+              {latestGaleri[1] && (
+                <div className="hidden aspect-video w-32 -rotate-3 overflow-hidden rounded-xl border-2 border-white bg-white p-1 shadow-lg sm:absolute sm:-bottom-5 sm:-left-6 sm:block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={latestGaleri[1].foto}
+                    alt={latestGaleri[1].judul}
+                    className="h-full w-full rounded-lg object-cover"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Floating Stat Cards: 2 kolom di mobile, melayang di desktop */}
@@ -372,76 +394,76 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
             <Link
               href="/struktur-osim"
-              className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#065F46] to-[#047857] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+              className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#10B981] to-[#059669] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
                 <BadgeCheck className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <p className="font-heading text-lg font-bold leading-tight tabular-nums">
-                  {totalBidang} Sekbid
+                  {totalBidang} Seksi Bidang
                 </p>
-                <p className="truncate text-[11px] text-[#D1FAE5]">Struktur Pengurus</p>
-              </div>
-            </Link>
-
-            <Link
-              href="/struktur-osim"
-              className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#0F766E] to-[#115E59] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
-            >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15">
-                <Users className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <p className="font-heading text-lg font-bold leading-tight tabular-nums">
-                  {totalPengurus} Pengurus
-                </p>
-                <p className="truncate text-[11px] text-[#CCFBF1]">Periode {activePeriode}</p>
+                <p className="truncate text-[11px] text-[#ECFDF5]">Struktur Pengurus Aktif</p>
               </div>
             </Link>
 
             <Link
               href="/kegiatan"
-              className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#D97706] to-[#B45309] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+              className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#14B8A6] to-[#0F766E] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
                 <CalendarDays className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <p className="font-heading text-lg font-bold leading-tight tabular-nums">
-                  {totalKegiatanPublik} Program
+                  {totalKegiatanPublik} Program Kerja
                 </p>
-                <p className="truncate text-[11px] text-[#FEF3C7]">Agenda &amp; Berita</p>
+                <p className="truncate text-[11px] text-[#CCFBF1]">Terencana &amp; Terlaksana</p>
               </div>
             </Link>
 
             <Link
               href="/galeri"
-              className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#064E3B] to-[#065F46] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+              className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#F59E0B] to-[#D97706] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
                 <Images className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <p className="font-heading text-lg font-bold leading-tight tabular-nums">
-                  {totalGaleri} Foto
+                  {totalGaleri} Dokumentasi
                 </p>
-                <p className="truncate text-[11px] text-[#D1FAE5]">Galeri Dokumentasi</p>
+                <p className="truncate text-[11px] text-[#FEF3C7]">Momen &amp; Keseruan Siswa</p>
               </div>
             </Link>
 
             <Link
               href="/aspirasi"
-              className="col-span-2 flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#1E293B] to-[#0F172A] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5 sm:col-span-1"
+              className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#F97316] to-[#EA580C] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#D97706]/25 text-[#FCD34D]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
                 <HeartHandshake className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <p className="font-heading text-lg font-bold leading-tight tabular-nums">
                   {aspirasiPct}% Aspirasi
                 </p>
-                <p className="truncate text-[11px] text-[#CBD5E1]">Ditindaklanjuti</p>
+                <p className="truncate text-[11px] text-[#FFEDD5]">Ditindaklanjuti Cepat</p>
+              </div>
+            </Link>
+
+            <Link
+              href="/struktur-osim"
+              className="col-span-2 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#3B82F6] to-[#2563EB] p-4 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5 sm:col-span-1"
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
+                <Users className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-heading text-lg font-bold leading-tight tabular-nums">
+                  {totalPengurus} Pengurus
+                </p>
+                <p className="truncate text-[11px] text-[#DBEAFE]">Periode {activePeriode}</p>
               </div>
             </Link>
           </div>

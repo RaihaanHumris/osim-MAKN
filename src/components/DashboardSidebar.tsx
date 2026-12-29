@@ -97,8 +97,9 @@ export function DashboardSidebar({
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-white">
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#E2E8F0] px-5">
+    <div className="flex h-full flex-col bg-[#FFFDF8]">
+      <div className="h-1 w-full shrink-0 bg-gradient-to-r from-[#16A34A] via-[#059669] to-[#D97706]" />
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#E7DFCE] px-5">
         <Link
           href="/dashboard"
           className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]/30"
@@ -143,15 +144,15 @@ export function DashboardSidebar({
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46]/30 ${
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]/30 ${
                     active
-                      ? "bg-[#ECFDF5] text-[#065F46]"
-                      : "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                      ? "bg-[#10B981] text-white shadow-sm"
+                      : "text-[#44403C] hover:bg-[#ECFDF5] hover:text-[#047857]"
                   }`}
                 >
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      active ? "text-[#065F46]" : "text-[#64748B]"
+                      active ? "text-white" : "text-[#57534E]"
                     }`}
                   />
                   <span className="flex-1">{item.label}</span>
@@ -227,9 +228,9 @@ export function DashboardSidebar({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC]">
+    <div className="flex min-h-screen bg-[#FBF9F2]">
       {/* Desktop sidebar (248px) */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] border-r border-[#E2E8F0] lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] border-r border-[#E7DFCE] lg:block">
         {sidebarContent}
       </aside>
 
