@@ -685,7 +685,7 @@ export default async function HomePage() {
               description="Dokumentasi kegiatan akan muncul setelah diunggah oleh pengurus."
             />
           ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
               {latestGaleri.map((photo, idx) => (
                 <ScrollReveal key={photo.id_galeri} delay={idx * 60}>
                   <Link
@@ -700,7 +700,7 @@ export default async function HomePage() {
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/10 to-transparent" />
-                    <p className="absolute inset-x-0 bottom-0 truncate px-4 py-3.5 text-sm font-semibold text-white">
+                    <p className="absolute inset-x-0 bottom-0 truncate px-2.5 py-2 text-xs font-semibold text-white sm:px-4 sm:py-3.5 sm:text-sm">
                       {photo.judul}
                     </p>
                   </Link>

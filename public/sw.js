@@ -1,4 +1,4 @@
-const CACHE_NAME = "osim-makn-pwa-v2";
+const CACHE_NAME = "osim-makn-pwa-v4";
 const PRECACHE_URLS = [
   "/",
   "/manifest.webmanifest",

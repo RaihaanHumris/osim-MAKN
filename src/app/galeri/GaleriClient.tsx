@@ -29,6 +29,19 @@ export function GaleriClient({
 }: GaleriClientProps) {
   const [filter, setFilter] = useState(initialKegiatanFilter);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [isPWA, setIsPWA] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(display-mode: standalone)");
+    const update = () => {
+      const iosStandalone =
+        (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+      setIsPWA(mq.matches || iosStandalone);
+    };
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   const filtered = useMemo(() => {
     if (filter === "all") return items;
@@ -97,16 +110,22 @@ export function GaleriClient({
             description="Coba pilih kegiatan lain atau tampilkan semua foto galeri."
           />
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            className={
+              isPWA
+                ? "grid grid-cols-2 gap-3"
+                : "grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3"
+            }
+          >
             {filtered.map((item, idx) => (
               <button
                 key={item.id_galeri}
                 type="button"
                 onClick={() => setLightboxIndex(idx)}
-                className={`group relative overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F1F5F9] text-left shadow-sm transition-all duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46] ${
-                  idx === 0 && filtered.length >= 4
-                    ? "aspect-[4/3] sm:col-span-2 lg:aspect-[16/9]"
-                    : "aspect-[4/3]"
+                className={`group relative aspect-[4/3] overflow-hidden rounded-xl border border-[#E7DFCE] bg-[#F1F5F9] text-left shadow-sm transition-all duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46] ${
+                  !isPWA && idx === 0 && filtered.length >= 4
+                    ? "lg:col-span-2 lg:aspect-[16/9]"
+                    : ""
                 }`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -116,14 +135,34 @@ export function GaleriClient({
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/15 to-transparent opacity-90 transition group-hover:opacity-100" />
-                <span className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-lg bg-white/15 text-white opacity-0 backdrop-blur-md transition group-hover:opacity-100">
-                  <Expand className="h-4 w-4" />
+                <span
+                  className={`absolute flex items-center justify-center rounded-lg bg-white/15 text-white opacity-0 backdrop-blur-md transition group-hover:opacity-100 ${
+                    isPWA
+                      ? "right-2 top-2 h-7 w-7"
+                      : "right-2.5 top-2.5 h-7 w-7 sm:right-4 sm:top-4 sm:h-9 sm:w-9"
+                  }`}
+                >
+                  <Expand className={isPWA ? "h-3.5 w-3.5" : "h-3.5 w-3.5 sm:h-4 sm:w-4"} />
                 </span>
-                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                  <span className="inline-flex rounded-full bg-[#065F46]/90 px-2.5 py-0.5 text-[11px] font-medium text-[#ECFDF5] backdrop-blur-sm">
+                <div
+                  className={`absolute inset-x-0 bottom-0 ${
+                    isPWA ? "p-2.5" : "p-2.5 sm:p-4 lg:p-5"
+                  }`}
+                >
+                  <span
+                    className={`inline-flex max-w-full truncate rounded-full bg-[#065F46]/90 font-medium text-[#ECFDF5] backdrop-blur-sm ${
+                      isPWA
+                        ? "px-2 py-0.5 text-[10px]"
+                        : "px-2 py-0.5 text-[10px] sm:px-2.5 sm:text-[11px]"
+                    }`}
+                  >
                     {item.kegiatan?.judul ?? "Galeri Umum OSIM"}
                   </span>
-                  <h3 className="mt-1.5 line-clamp-1 font-heading text-base font-semibold text-white">
+                  <h3
+                    className={`mt-1 line-clamp-1 font-heading font-semibold text-white ${
+                      isPWA ? "text-xs" : "text-xs sm:mt-1.5 sm:text-base"
+                    }`}
+                  >
                     {item.judul}
                   </h3>
                 </div>
