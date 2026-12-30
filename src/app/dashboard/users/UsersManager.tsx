@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Download, Loader2, Pencil, Plus, Printer, Search, Trash2, X } from "lucide-react";
 import type { Role } from "@prisma/client";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { Pagination } from "@/components/Pagination";
 import { ProfilePhotoUploader } from "@/components/ProfilePhotoUploader";
 import { useToast } from "@/components/ToastProvider";
 import { downloadCsv } from "@/lib/csv";
@@ -56,6 +57,8 @@ interface JabatanOption {
   bidang: string;
 }
 
+const PAGE_SIZE = 10;
+
 export function UsersManager({
   initialItems,
   jabatanOptions,
@@ -71,6 +74,7 @@ export function UsersManager({
   const [query, setQuery] = useState("");
   const [filterRole, setFilterRole] = useState("all");
   const [filterPeriode, setFilterPeriode] = useState("all");
+  const [page, setPage] = useState(1);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -132,6 +136,10 @@ export function UsersManager({
       return true;
     });
   }, [items, query, filterRole, filterPeriode]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   async function refreshJabatanOptions() {
     try {
@@ -288,14 +296,20 @@ export function UsersManager({
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
             placeholder="Cari nama, username, atau kelas..."
             className="input-osim pl-9"
           />
         </div>
         <select
           value={filterRole}
-          onChange={(e) => setFilterRole(e.target.value)}
+          onChange={(e) => {
+            setFilterRole(e.target.value);
+            setPage(1);
+          }}
           className="input-osim sm:w-44"
         >
           <option value="all">Semua Role</option>
@@ -304,7 +318,10 @@ export function UsersManager({
         </select>
         <select
           value={filterPeriode}
-          onChange={(e) => setFilterPeriode(e.target.value)}
+          onChange={(e) => {
+            setFilterPeriode(e.target.value);
+            setPage(1);
+          }}
           className="input-osim sm:w-44"
           aria-label="Filter periode"
         >
@@ -318,14 +335,21 @@ export function UsersManager({
       </div>
 
       <div className="card-osim overflow-hidden">
+        <Pagination
+          page={currentPage}
+          totalItems={filtered.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setPage}
+        />
+
         {/* Tampilan kartu untuk layar HP */}
         <div className="divide-y divide-slate-100 md:hidden">
-          {filtered.length === 0 ? (
+          {paginated.length === 0 ? (
             <p className="px-4 py-10 text-center text-sm text-slate-500">
               Tidak ada data pengguna.
             </p>
           ) : (
-            filtered.map((item) => (
+            paginated.map((item) => (
               <div key={item.id_user} className="space-y-3 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
@@ -419,14 +443,14 @@ export function UsersManager({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filtered.length === 0 ? (
+              {paginated.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
                     Tidak ada data pengguna.
                   </td>
                 </tr>
               ) : (
-                filtered.map((item) => (
+                paginated.map((item) => (
                   <tr key={item.id_user} className="hover:bg-slate-50/70">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">

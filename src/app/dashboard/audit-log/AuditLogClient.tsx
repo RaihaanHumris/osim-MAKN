@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Download, ScrollText, Search } from "lucide-react";
+import { Pagination } from "@/components/Pagination";
 import { downloadCsv } from "@/lib/csv";
 import { formatDateTimeId } from "@/lib/format";
 
@@ -52,10 +53,13 @@ const MODUL_LABEL: Record<string, string> = {
   portofolio: "Portofolio",
 };
 
+const PAGE_SIZE = 10;
+
 export function AuditLogClient({ initialItems }: { initialItems: AuditLogRow[] }) {
   const [query, setQuery] = useState("");
   const [filterModul, setFilterModul] = useState("all");
   const [filterAksi, setFilterAksi] = useState("all");
+  const [page, setPage] = useState(1);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -73,6 +77,10 @@ export function AuditLogClient({ initialItems }: { initialItems: AuditLogRow[] }
       return true;
     });
   }, [initialItems, query, filterModul, filterAksi]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   return (
     <div className="space-y-5">
@@ -113,14 +121,20 @@ export function AuditLogClient({ initialItems }: { initialItems: AuditLogRow[] }
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
             placeholder="Cari nama pengurus atau deskripsi aktivitas..."
             className="input-osim pl-9"
           />
         </div>
         <select
           value={filterModul}
-          onChange={(e) => setFilterModul(e.target.value)}
+          onChange={(e) => {
+            setFilterModul(e.target.value);
+            setPage(1);
+          }}
           className="input-osim sm:w-44"
           aria-label="Filter modul"
         >
@@ -133,7 +147,10 @@ export function AuditLogClient({ initialItems }: { initialItems: AuditLogRow[] }
         </select>
         <select
           value={filterAksi}
-          onChange={(e) => setFilterAksi(e.target.value)}
+          onChange={(e) => {
+            setFilterAksi(e.target.value);
+            setPage(1);
+          }}
           className="input-osim sm:w-40"
           aria-label="Filter aksi"
         >
@@ -147,15 +164,22 @@ export function AuditLogClient({ initialItems }: { initialItems: AuditLogRow[] }
       </div>
 
       <div className="card-osim overflow-hidden">
+        <Pagination
+          page={currentPage}
+          totalItems={filtered.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setPage}
+        />
+
         {/* Tampilan kartu untuk layar HP */}
         <div className="divide-y divide-slate-100 md:hidden">
-          {filtered.length === 0 ? (
+          {paginated.length === 0 ? (
             <div className="px-4 py-10 text-center text-sm text-slate-500">
               <ScrollText className="mx-auto mb-2 h-6 w-6 text-slate-300" />
               Belum ada catatan aktivitas yang sesuai filter.
             </div>
           ) : (
-            filtered.map((it) => (
+            paginated.map((it) => (
               <div key={it.id_log} className="space-y-1.5 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
@@ -198,7 +222,7 @@ export function AuditLogClient({ initialItems }: { initialItems: AuditLogRow[] }
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filtered.length === 0 ? (
+              {paginated.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
                     <ScrollText className="mx-auto mb-2 h-6 w-6 text-slate-300" />
@@ -206,7 +230,7 @@ export function AuditLogClient({ initialItems }: { initialItems: AuditLogRow[] }
                   </td>
                 </tr>
               ) : (
-                filtered.map((it) => (
+                paginated.map((it) => (
                   <tr key={it.id_log} className="hover:bg-slate-50/70">
                     <td className="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-slate-500">
                       {formatDateTimeId(it.created_at)}

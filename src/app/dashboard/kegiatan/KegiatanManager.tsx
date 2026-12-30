@@ -6,6 +6,7 @@ import type { KategoriKegiatan, Role, StatusKegiatan } from "@prisma/client";
 import { KategoriBadge, StatusKegiatanBadge } from "@/components/StatusBadges";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { ImageField } from "@/components/ImageField";
+import { Pagination } from "@/components/Pagination";
 import { useToast } from "@/components/ToastProvider";
 import { downloadCsv } from "@/lib/csv";
 import { formatDateId, toDateInputValue } from "@/lib/format";
@@ -44,7 +45,7 @@ const DEFAULT_FORM: FormState = {
   status: "draft",
 };
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 10;
 
 export function KegiatanManager({
   initialItems,
@@ -83,7 +84,8 @@ export function KegiatanManager({
   }, [items, query, filterKategori, filterStatus]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const currentPage = Math.min(page, totalPages);
+  const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   function openCreate() {
     setEditingId(null);
@@ -248,6 +250,13 @@ export function KegiatanManager({
 
       {/* Table */}
       <div className="card-osim overflow-hidden">
+        <Pagination
+          page={currentPage}
+          totalItems={filtered.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setPage}
+        />
+
         {/* Tampilan kartu untuk layar HP */}
         <div className="divide-y divide-slate-100 md:hidden">
           {paginated.length === 0 ? (
@@ -366,33 +375,6 @@ export function KegiatanManager({
             </tbody>
           </table>
         </div>
-
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-sm">
-            <span className="text-slate-500">
-              Halaman {page} dari {totalPages} ({filtered.length} data)
-            </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-                className="btn-secondary px-3 py-1.5 text-xs"
-              >
-                Sebelumnya
-              </button>
-              <button
-                type="button"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
-                className="btn-secondary px-3 py-1.5 text-xs"
-              >
-                Berikutnya
-              </button>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Add/Edit Modal */}

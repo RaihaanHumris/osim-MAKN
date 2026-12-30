@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Download, FileText, Loader2, Lock, Plus, Trash2, X } from "lucide-react";
 import type { Role } from "@prisma/client";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { Pagination } from "@/components/Pagination";
 import { useToast } from "@/components/ToastProvider";
 import { formatDateId } from "@/lib/format";
 
@@ -32,6 +33,8 @@ function formatSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+const PAGE_SIZE = 10;
+
 export function DokumenManager({
   initialItems,
   currentUserId,
@@ -44,6 +47,7 @@ export function DokumenManager({
   const { showToast } = useToast();
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [items, setItems] = useState<DokumenRow[]>(initialItems);
+  const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [judul, setJudul] = useState("");
   const [kategori, setKategori] = useState("juknis");
@@ -52,6 +56,10 @@ export function DokumenManager({
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<DokumenRow | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = items.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   async function handleUpload(e: React.FormEvent) {
     e.preventDefault();
@@ -128,14 +136,21 @@ export function DokumenManager({
       </div>
 
       <div className="card-osim overflow-hidden">
+        <Pagination
+          page={currentPage}
+          totalItems={items.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setPage}
+        />
+
         {/* Tampilan kartu untuk layar HP */}
         <div className="divide-y divide-slate-100 md:hidden">
-          {items.length === 0 ? (
+          {paginated.length === 0 ? (
             <p className="px-4 py-10 text-center text-sm text-slate-500">
               Belum ada dokumen PDF yang diunggah.
             </p>
           ) : (
-            items.map((doc) => {
+            paginated.map((doc) => {
               const canDelete = currentRole === "admin" || doc.id_user === currentUserId;
               return (
                 <div key={doc.id_dokumen} className="space-y-2.5 p-4">
@@ -204,14 +219,14 @@ export function DokumenManager({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {items.length === 0 ? (
+              {paginated.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
                     Belum ada dokumen PDF yang diunggah.
                   </td>
                 </tr>
               ) : (
-                items.map((doc) => {
+                paginated.map((doc) => {
                   const canDelete = currentRole === "admin" || doc.id_user === currentUserId;
                   return (
                     <tr key={doc.id_dokumen} className="hover:bg-slate-50/70">

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { JenisKas } from "@prisma/client";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { Pagination } from "@/components/Pagination";
 import { useToast } from "@/components/ToastProvider";
 import { downloadCsv } from "@/lib/csv";
 import { formatDateId, toDateInputValue } from "@/lib/format";
@@ -35,10 +36,13 @@ function formatRupiah(value: number): string {
   }).format(value);
 }
 
+const PAGE_SIZE = 10;
+
 export function KasManager({ initialItems }: { initialItems: KasRow[] }) {
   const { showToast } = useToast();
   const [items, setItems] = useState<KasRow[]>(initialItems);
   const [filterJenis, setFilterJenis] = useState<"all" | JenisKas>("all");
+  const [page, setPage] = useState(1);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [jenis, setJenis] = useState<JenisKas>("masuk");
@@ -65,6 +69,10 @@ export function KasManager({ initialItems }: { initialItems: KasRow[] }) {
     if (filterJenis === "all") return items;
     return items.filter((it) => it.jenis === filterJenis);
   }, [items, filterJenis]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -205,7 +213,10 @@ export function KasManager({ initialItems }: { initialItems: KasRow[] }) {
           <button
             key={val}
             type="button"
-            onClick={() => setFilterJenis(val)}
+            onClick={() => {
+              setFilterJenis(val);
+              setPage(1);
+            }}
             className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
               filterJenis === val
                 ? "border-[#065F46] bg-[#065F46] text-white"
@@ -219,14 +230,21 @@ export function KasManager({ initialItems }: { initialItems: KasRow[] }) {
 
       {/* Tabel */}
       <div className="card-osim overflow-hidden">
+        <Pagination
+          page={currentPage}
+          totalItems={filtered.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setPage}
+        />
+
         {/* Tampilan kartu untuk layar HP */}
         <div className="divide-y divide-slate-100 md:hidden">
-          {filtered.length === 0 ? (
+          {paginated.length === 0 ? (
             <p className="px-4 py-10 text-center text-sm text-slate-500">
               Belum ada transaksi kas.
             </p>
           ) : (
-            filtered.map((it) => (
+            paginated.map((it) => (
               <div key={it.id_kas} className="space-y-2 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -273,14 +291,14 @@ export function KasManager({ initialItems }: { initialItems: KasRow[] }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filtered.length === 0 ? (
+              {paginated.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
                     Belum ada transaksi kas.
                   </td>
                 </tr>
               ) : (
-                filtered.map((it) => (
+                paginated.map((it) => (
                   <tr key={it.id_kas} className="hover:bg-slate-50/70">
                     <td className="whitespace-nowrap px-4 py-3 text-slate-600 tabular-nums">
                       {formatDateId(it.tanggal)}

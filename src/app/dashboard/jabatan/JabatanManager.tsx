@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { Pagination } from "@/components/Pagination";
 import { useToast } from "@/components/ToastProvider";
 
 export interface JabatanRow {
@@ -13,9 +14,12 @@ export interface JabatanRow {
   _count: { users: number };
 }
 
+const PAGE_SIZE = 10;
+
 export function JabatanManager({ initialItems }: { initialItems: JabatanRow[] }) {
   const { showToast } = useToast();
   const [items, setItems] = useState<JabatanRow[]>(initialItems);
+  const [page, setPage] = useState(1);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -26,6 +30,10 @@ export function JabatanManager({ initialItems }: { initialItems: JabatanRow[] })
 
   const [deleteTarget, setDeleteTarget] = useState<JabatanRow | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = items.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   function openCreate() {
     setEditingId(null);
@@ -117,14 +125,21 @@ export function JabatanManager({ initialItems }: { initialItems: JabatanRow[] })
       </div>
 
       <div className="card-osim overflow-hidden">
+        <Pagination
+          page={currentPage}
+          totalItems={items.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setPage}
+        />
+
         {/* Tampilan kartu untuk layar HP */}
         <div className="divide-y divide-slate-100 md:hidden">
-          {items.length === 0 ? (
+          {paginated.length === 0 ? (
             <p className="px-4 py-10 text-center text-sm text-slate-500">
               Belum ada data jabatan.
             </p>
           ) : (
-            items.map((item) => (
+            paginated.map((item) => (
               <div key={item.id_jabatan} className="space-y-2 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -175,14 +190,14 @@ export function JabatanManager({ initialItems }: { initialItems: JabatanRow[] })
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {items.length === 0 ? (
+              {paginated.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
                     Belum ada data jabatan.
                   </td>
                 </tr>
               ) : (
-                items.map((item) => (
+                paginated.map((item) => (
                   <tr key={item.id_jabatan} className="hover:bg-slate-50/70">
                     <td className="px-4 py-3 font-medium text-slate-900">{item.nama_jabatan}</td>
                     <td className="px-4 py-3">

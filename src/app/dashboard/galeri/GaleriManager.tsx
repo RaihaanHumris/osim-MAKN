@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Loader2, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { ImageField } from "@/components/ImageField";
+import { Pagination } from "@/components/Pagination";
 import { useToast } from "@/components/ToastProvider";
 import { formatDateId } from "@/lib/format";
 
@@ -17,6 +18,8 @@ export interface GaleriRow {
   user: { id_user: number; nama: string };
 }
 
+const PAGE_SIZE = 10;
+
 export function GaleriManager({
   initialItems,
   kegiatanOptions,
@@ -28,6 +31,7 @@ export function GaleriManager({
   const [items, setItems] = useState<GaleriRow[]>(initialItems);
   const [query, setQuery] = useState("");
   const [filterKegiatan, setFilterKegiatan] = useState("all");
+  const [page, setPage] = useState(1);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -54,6 +58,10 @@ export function GaleriManager({
       return true;
     });
   }, [items, query, filterKegiatan]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   function openCreate() {
     setEditingId(null);
@@ -148,14 +156,20 @@ export function GaleriManager({
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
             placeholder="Cari judul foto..."
             className="input-osim pl-9"
           />
         </div>
         <select
           value={filterKegiatan}
-          onChange={(e) => setFilterKegiatan(e.target.value)}
+          onChange={(e) => {
+            setFilterKegiatan(e.target.value);
+            setPage(1);
+          }}
           className="input-osim sm:w-72"
         >
           <option value="all">Semua Foto</option>
@@ -168,13 +182,25 @@ export function GaleriManager({
         </select>
       </div>
 
+      {filtered.length > PAGE_SIZE && (
+        <div className="overflow-hidden rounded-xl border border-[#E7DFCE] shadow-sm">
+          <Pagination
+            page={currentPage}
+            totalItems={filtered.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setPage}
+            className="border-b-0"
+          />
+        </div>
+      )}
+
       {filtered.length === 0 ? (
         <div className="card-osim p-10 text-center text-sm text-slate-500">
           Belum ada foto galeri yang sesuai filter.
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((item) => (
+          {paginated.map((item) => (
             <div key={item.id_galeri} className="card-osim overflow-hidden">
               <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

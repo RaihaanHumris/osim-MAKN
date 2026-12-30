@@ -5,6 +5,7 @@ import { Download, Loader2, MessageSquareReply, Search, Trash2, X } from "lucide
 import type { Role, StatusAspirasi } from "@prisma/client";
 import { StatusAspirasiBadge } from "@/components/StatusBadges";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { Pagination } from "@/components/Pagination";
 import { useToast } from "@/components/ToastProvider";
 import { downloadCsv } from "@/lib/csv";
 import { formatDateTimeId } from "@/lib/format";
@@ -32,6 +33,8 @@ function getPengirimKelas(item: AspirasiAdminRow): string | null {
   return item.pengirim?.kelas ?? item.kelas_pengirim ?? null;
 }
 
+const PAGE_SIZE = 10;
+
 export function AspirasiManager({
   initialItems,
   currentRole,
@@ -43,6 +46,7 @@ export function AspirasiManager({
   const [items, setItems] = useState<AspirasiAdminRow[]>(initialItems);
   const [query, setQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
+  const [page, setPage] = useState(1);
 
   const [activeItem, setActiveItem] = useState<AspirasiAdminRow | null>(null);
   const [status, setStatus] = useState<StatusAspirasi>("diproses");
@@ -68,6 +72,10 @@ export function AspirasiManager({
       return true;
     });
   }, [items, query, filterStatus]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   function openRespond(item: AspirasiAdminRow) {
     setActiveItem(item);
@@ -163,14 +171,20 @@ export function AspirasiManager({
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
             placeholder="Cari judul, isi pesan, atau nama siswa..."
             className="input-osim pl-9"
           />
         </div>
         <select
           value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
+          onChange={(e) => {
+            setFilterStatus(e.target.value);
+            setPage(1);
+          }}
           className="input-osim sm:w-44"
         >
           <option value="all">Semua Status</option>
@@ -182,14 +196,21 @@ export function AspirasiManager({
       </div>
 
       <div className="card-osim overflow-hidden">
+        <Pagination
+          page={currentPage}
+          totalItems={filtered.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setPage}
+        />
+
         {/* Tampilan kartu untuk layar HP */}
         <div className="divide-y divide-slate-100 md:hidden">
-          {filtered.length === 0 ? (
+          {paginated.length === 0 ? (
             <p className="px-4 py-10 text-center text-sm text-slate-500">
               Tidak ada aspirasi masuk.
             </p>
           ) : (
-            filtered.map((item) => (
+            paginated.map((item) => (
               <div key={item.id_aspirasi} className="space-y-2.5 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -244,14 +265,14 @@ export function AspirasiManager({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filtered.length === 0 ? (
+              {paginated.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
                     Tidak ada aspirasi masuk.
                   </td>
                 </tr>
               ) : (
-                filtered.map((item) => (
+                paginated.map((item) => (
                   <tr key={item.id_aspirasi} className="hover:bg-slate-50/70">
                     <td className="max-w-xs px-4 py-3">
                       {item.kode_lacak && (
