@@ -49,6 +49,19 @@ export const changePasswordSchema = z
     message: "Konfirmasi password baru tidak cocok.",
   });
 
+export const profileUpdateSchema = z.object({
+  nama: z.string().trim().min(2, "Nama minimal 2 karakter.").max(100, "Nama maksimal 100 karakter."),
+  username: z
+    .string()
+    .trim()
+    .min(3, "Username minimal 3 karakter.")
+    .max(50, "Username maksimal 50 karakter.")
+    .regex(
+      /^[a-zA-Z0-9._-]+$/,
+      "Username hanya boleh huruf, angka, titik, garis bawah, atau strip."
+    ),
+});
+
 export const jabatanSchema = z.object({
   nama_jabatan: z.string().trim().min(2, "Nama jabatan minimal 2 karakter.").max(100),
   bidang: z.string().trim().min(2, "Bidang minimal 2 karakter.").max(100),

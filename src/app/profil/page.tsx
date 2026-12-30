@@ -7,6 +7,7 @@ import { ROLE_LABEL } from "@/lib/format";
 import { PublicShell } from "@/components/PublicShell";
 import { PageHeader } from "@/components/PageHeader";
 import { ProfilForm } from "@/app/profil/ProfilForm";
+import { AccountInfoForm } from "@/app/profil/AccountInfoForm";
 import { ProfilePhotoUploader } from "@/components/ProfilePhotoUploader";
 import { PortofolioManager } from "@/components/PortofolioManager";
 
@@ -83,6 +84,14 @@ export default async function ProfilPage() {
                 </div>
               )}
             </div>
+          </div>
+
+          <div className="card-osim p-6">
+            <h3 className="font-heading text-lg font-bold text-[#0F172A]">Ubah Nama &amp; Username</h3>
+            <p className="mb-5 mt-1 text-sm text-[#475569]">
+              Perbarui nama tampilan dan username login akun Anda sendiri.
+            </p>
+            <AccountInfoForm initialNama={user.nama} initialUsername={user.username} />
           </div>
 
           <div className="card-osim p-6">
