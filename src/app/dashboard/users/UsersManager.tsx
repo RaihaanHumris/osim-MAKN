@@ -9,7 +9,7 @@ import { Pagination } from "@/components/Pagination";
 import { ProfilePhotoUploader } from "@/components/ProfilePhotoUploader";
 import { useToast } from "@/components/ToastProvider";
 import { downloadCsv } from "@/lib/csv";
-import { getInitials, ROLE_LABEL } from "@/lib/format";
+import { getInitials, KELAS_GROUPS, KELAS_OPTIONS, ROLE_LABEL } from "@/lib/format";
 
 export interface UserRow {
   id_user: number;
@@ -608,17 +608,29 @@ export function UsersManager({
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                  <label htmlFor="user-kelas" className="mb-1.5 block text-sm font-medium text-slate-700">
                     Kelas (Opsional)
                   </label>
-                  <input
-                    type="text"
+                  <select
+                    id="user-kelas"
                     value={kelas}
                     onChange={(e) => setKelas(e.target.value)}
-                    placeholder="Contoh: XI IPA 1"
                     className="input-osim"
-                    maxLength={20}
-                  />
+                  >
+                    <option value="">— Pilih kelas —</option>
+                    {kelas && !KELAS_OPTIONS.includes(kelas) && (
+                      <option value={kelas}>{kelas} (sebelumnya)</option>
+                    )}
+                    {KELAS_GROUPS.map((group) => (
+                      <optgroup key={group.label} label={group.label}>
+                        {group.options.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
                 </div>
               </div>
 

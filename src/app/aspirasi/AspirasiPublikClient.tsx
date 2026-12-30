@@ -5,7 +5,7 @@ import { Check, Copy, Loader2, Reply, Search, Send } from "lucide-react";
 import type { StatusAspirasi } from "@prisma/client";
 import { StatusAspirasiBadge } from "@/components/StatusBadges";
 import { useToast } from "@/components/ToastProvider";
-import { formatDateTimeId } from "@/lib/format";
+import { formatDateTimeId, KELAS_GROUPS } from "@/lib/format";
 
 interface TrackedAspirasi {
   kode_lacak: string;
@@ -184,15 +184,23 @@ export function AspirasiPublikClient() {
                   <label htmlFor="pub-kelas" className="mb-1.5 block text-sm font-semibold text-[#0F172A]">
                     Kelas (Opsional)
                   </label>
-                  <input
+                  <select
                     id="pub-kelas"
-                    type="text"
                     value={kelas}
                     onChange={(e) => setKelas(e.target.value)}
-                    placeholder="Contoh: XI PPLG 2"
                     className="input-osim"
-                    maxLength={30}
-                  />
+                  >
+                    <option value="">— Pilih kelas —</option>
+                    {KELAS_GROUPS.map((group) => (
+                      <optgroup key={group.label} label={group.label}>
+                        {group.options.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
                 </div>
               </div>
             )}

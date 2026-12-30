@@ -65,3 +65,34 @@ export const ROLE_LABEL: Record<Role, string> = {
   pengurus: "Pengurus",
   siswa: "Siswa",
 };
+
+/** Daftar kelas resmi MAKN Ende (PPLG 1–3 & DKV 1–2 untuk kelas X–XII). */
+export const KELAS_GROUPS: ReadonlyArray<{ label: string; options: ReadonlyArray<string> }> = [
+  {
+    label: "PPLG",
+    options: [
+      "X PPLG 1",
+      "X PPLG 2",
+      "X PPLG 3",
+      "XI PPLG 1",
+      "XI PPLG 2",
+      "XI PPLG 3",
+      "XII PPLG 1",
+      "XII PPLG 2",
+      "XII PPLG 3",
+    ],
+  },
+  {
+    label: "DKV",
+    options: [
+      "X DKV 1",
+      "X DKV 2",
+      "XI DKV 1",
+      "XI DKV 2",
+      "XII DKV 1",
+      "XII DKV 2",
+    ],
+  },
+];
+
+export const KELAS_OPTIONS: ReadonlyArray<string> = KELAS_GROUPS.flatMap((g) => g.options);
