@@ -543,7 +543,7 @@ export default async function HomePage() {
               description="Kegiatan publik terbaru akan ditampilkan di sini setelah dipublikasikan pengurus."
             />
           ) : (
-            <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+            <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-5 md:grid-cols-3">
               {featuredKegiatan.map((item, idx) => (
                 <ScrollReveal key={item.id_kegiatan} delay={idx * 80} className="h-full">
                   <ActivityCard item={item} />
