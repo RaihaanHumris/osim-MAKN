@@ -62,6 +62,16 @@
   .badge-pill {
     @apply inline-flex items-center gap-1.5 rounded-full border border-[#E7DFCE] bg-[#E6F4EE] px-3.5 py-1 text-xs font-medium text-[#064E3B];
   }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @media print {
