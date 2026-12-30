@@ -199,36 +199,36 @@ export function GaleriManager({
           Belum ada foto galeri yang sesuai filter.
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
           {paginated.map((item) => (
             <div key={item.id_galeri} className="card-osim overflow-hidden">
               <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={item.foto} alt={item.judul} className="h-full w-full object-cover" />
               </div>
-              <div className="p-4">
-                <h3 className="line-clamp-1 font-heading text-sm font-semibold text-slate-900">
+              <div className="p-2.5 sm:p-4">
+                <h3 className="line-clamp-1 font-heading text-xs font-semibold text-slate-900 sm:text-sm">
                   {item.judul}
                 </h3>
-                <p className="mt-1 truncate text-xs text-slate-500">
+                <p className="mt-0.5 truncate text-[11px] text-slate-500 sm:mt-1 sm:text-xs">
                   {item.kegiatan?.judul ?? "Galeri Umum"} • {formatDateId(item.created_at)}
                 </p>
-                <div className="mt-3 flex items-center justify-end gap-1.5 border-t border-slate-100 pt-3">
+                <div className="mt-2 flex items-center justify-end gap-1 border-t border-slate-100 pt-2 sm:mt-3 sm:gap-1.5 sm:pt-3">
                   <button
                     type="button"
                     onClick={() => openEdit(item)}
-                    className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-emerald-50 hover:text-[#059669]"
+                    className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-emerald-50 hover:text-[#059669] sm:p-2"
                     title="Edit"
                   >
-                    <Pencil className="h-4 w-4" />
+                    <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(item)}
-                    className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-red-50 hover:text-red-600"
+                    className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-red-50 hover:text-red-600 sm:p-2"
                     title="Hapus"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </button>
                 </div>
               </div>

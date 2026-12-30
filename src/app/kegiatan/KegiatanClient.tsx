@@ -50,6 +50,19 @@ export function KegiatanClient({ initialItems, isStaff }: KegiatanClientProps) {
   });
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
+  const [isPWA, setIsPWA] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(display-mode: standalone)");
+    const update = () => {
+      const iosStandalone =
+        (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+      setIsPWA(mq.matches || iosStandalone);
+    };
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -201,14 +214,20 @@ export function KegiatanClient({ initialItems, isStaff }: KegiatanClientProps) {
       {/* Content */}
       <div className="mt-7">
         {loading ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3].map((n) => (
+          <div
+            className={
+              isPWA
+                ? "grid grid-cols-2 gap-3"
+                : "grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3"
+            }
+          >
+            {[1, 2, 3, 4].map((n) => (
               <div key={n} className="card-osim overflow-hidden">
                 <div className="aspect-video animate-pulse bg-[#F1F5F9]" />
-                <div className="space-y-3 p-6">
-                  <div className="h-4 w-28 animate-pulse rounded bg-[#F1F5F9]" />
-                  <div className="h-5 w-4/5 animate-pulse rounded bg-[#F1F5F9]" />
-                  <div className="h-4 w-1/2 animate-pulse rounded bg-[#F1F5F9]" />
+                <div className={isPWA ? "space-y-2 p-3" : "space-y-2 p-3 sm:space-y-3 sm:p-6"}>
+                  <div className="h-3.5 w-20 animate-pulse rounded bg-[#F1F5F9] sm:h-4 sm:w-28" />
+                  <div className="h-4 w-4/5 animate-pulse rounded bg-[#F1F5F9] sm:h-5" />
+                  <div className="h-3 w-1/2 animate-pulse rounded bg-[#F1F5F9] sm:h-4" />
                 </div>
               </div>
             ))}
@@ -347,19 +366,31 @@ export function KegiatanClient({ initialItems, isStaff }: KegiatanClientProps) {
             description="Coba ubah kata kunci pencarian atau pilih filter status yang berbeda."
           />
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            className={
+              isPWA
+                ? "grid grid-cols-2 gap-3"
+                : "grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3"
+            }
+          >
             {items.map((item) => {
               const countdown =
                 item.status === "published" ? getCountdownLabel(item.tanggal_kegiatan) : null;
               return (
                 <div key={item.id_kegiatan} className="relative flex flex-col">
                   {countdown && (
-                    <span className="pointer-events-none absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-[#D97706] px-2.5 py-1 text-[11px] font-bold text-[#0F172A] shadow-sm">
-                      <Clock className="h-3 w-3" />
+                    <span
+                      className={`pointer-events-none absolute z-10 inline-flex items-center gap-1 rounded-full bg-[#D97706] font-bold text-[#0F172A] shadow-sm ${
+                        isPWA
+                          ? "right-1.5 top-1.5 px-1.5 py-0.5 text-[10px]"
+                          : "right-1.5 top-1.5 px-1.5 py-0.5 text-[10px] sm:right-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[11px]"
+                      }`}
+                    >
+                      <Clock className={isPWA ? "h-2.5 w-2.5" : "h-2.5 w-2.5 sm:h-3 sm:w-3"} />
                       {countdown}
                     </span>
                   )}
-                  <ActivityCard item={item} />
+                  <ActivityCard item={item} compact={isPWA} />
                 </div>
               );
             })}

@@ -35,22 +35,30 @@ function getBidangRank(bidang: string): number {
   return idx === -1 ? BIDANG_ORDER.length : idx;
 }
 
-function useIsPWAStandalone(): boolean {
-  const [isPWA, setIsPWA] = useState(false);
+function useScrollSnapMode(): boolean {
+  const [isSnapMode, setIsSnapMode] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia("(display-mode: standalone)");
+    const standaloneMq = window.matchMedia("(display-mode: standalone)");
+    const mobileMq = window.matchMedia("(max-width: 767px)");
+
     const update = () => {
       const iosStandalone =
         (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-      setIsPWA(mq.matches || iosStandalone);
+      setIsSnapMode(standaloneMq.matches || iosStandalone || mobileMq.matches);
     };
+
     update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+    standaloneMq.addEventListener("change", update);
+    mobileMq.addEventListener("change", update);
+
+    return () => {
+      standaloneMq.removeEventListener("change", update);
+      mobileMq.removeEventListener("change", update);
+    };
   }, []);
 
-  return isPWA;
+  return isSnapMode;
 }
 
 function MemberCard({
@@ -116,15 +124,22 @@ function MemberCard({
 function BidangSection({
   bidang,
   list,
-  isPWA,
+  isSnapMode,
 }: {
   bidang: string;
   list: PengurusItem[];
-  isPWA: boolean;
+  isSnapMode: boolean;
 }) {
   const isBph = bidang.trim().toLowerCase() === "bph";
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    setActiveIndex(0);
+    if (scrollerRef.current) {
+      scrollerRef.current.scrollLeft = 0;
+    }
+  }, [isSnapMode, list.length]);
 
   function handleScroll() {
     const el = scrollerRef.current;
@@ -167,14 +182,14 @@ function BidangSection({
           </span>
         </div>
 
-        {isPWA && list.length > 1 && (
+        {isSnapMode && list.length > 1 && (
           <span className="text-xs font-semibold tabular-nums text-[#64748B]">
             {activeIndex + 1} / {list.length}
           </span>
         )}
       </div>
 
-      {isPWA ? (
+      {isSnapMode ? (
         <div>
           <div
             ref={scrollerRef}
@@ -233,7 +248,7 @@ export function StrukturClient({
   latestPeriode: string;
 }) {
   const router = useRouter();
-  const isPWA = useIsPWAStandalone();
+  const isSnapMode = useScrollSnapMode();
   const isArchive = selectedPeriode !== latestPeriode;
 
   const bidangList = useMemo(() => {
@@ -281,7 +296,7 @@ export function StrukturClient({
       <div className="card-osim flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div
           className={
-            isPWA
+            isSnapMode
               ? "no-scrollbar -mx-1 flex snap-x snap-mandatory flex-nowrap gap-2 overflow-x-auto scroll-px-1 px-1 pb-0.5"
               : "flex flex-wrap gap-2"
           }
@@ -292,7 +307,7 @@ export function StrukturClient({
               type="button"
               onClick={() => setSelectedBidang(bidang)}
               className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors duration-150 ${
-                isPWA ? "shrink-0 snap-start whitespace-nowrap" : ""
+                isSnapMode ? "shrink-0 snap-start whitespace-nowrap" : ""
               } ${
                 selectedBidang === bidang
                   ? "border-[#065F46] bg-[#065F46] text-white shadow-sm"
@@ -347,7 +362,7 @@ export function StrukturClient({
         </div>
       )}
 
-      <div className={isPWA ? "mt-6 space-y-8" : "mt-8 space-y-10"}>
+      <div className={isSnapMode ? "mt-6 space-y-8" : "mt-8 space-y-10"}>
         {grouped.length === 0 ? (
           <EmptyState
             icon={Users}
@@ -356,7 +371,7 @@ export function StrukturClient({
           />
         ) : (
           grouped.map(([bidang, list]) => (
-            <BidangSection key={bidang} bidang={bidang} list={list} isPWA={isPWA} />
+            <BidangSection key={bidang} bidang={bidang} list={list} isSnapMode={isSnapMode} />
           ))
         )}
       </div>
