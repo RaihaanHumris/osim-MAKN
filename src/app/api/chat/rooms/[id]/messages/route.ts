@@ -29,8 +29,17 @@ export async function GET(
         tipe: true,
         bidang: true,
         participants: {
-          where: { id_user: auth.user.id_user },
-          select: { id_participant: true },
+          select: {
+            id_user: true,
+            last_read_at: true,
+            user: {
+              select: {
+                id_user: true,
+                nama: true,
+                foto_profil: true,
+              },
+            },
+          },
         },
       },
     });
@@ -38,7 +47,7 @@ export async function GET(
       return NextResponse.json({ error: "Ruang chat tidak ditemukan." }, { status: 404 });
     }
 
-    const isParticipant = room.participants.length > 0;
+    const isParticipant = room.participants.some((p) => p.id_user === auth.user.id_user);
     if (!canAccessChatRoom(auth.user, room, isParticipant)) {
       return NextResponse.json(
         { error: "Anda tidak memiliki akses ke ruang chat ini." },
@@ -118,8 +127,18 @@ export async function GET(
       user: m.user,
     }));
 
+    const readers = room.participants
+      .filter((p) => p.id_user !== auth.user.id_user)
+      .map((p) => ({
+        id_user: p.user.id_user,
+        nama: p.user.nama,
+        foto_profil: p.user.foto_profil,
+        last_read_at: p.last_read_at,
+      }));
+
     return NextResponse.json({
       messages,
+      readers,
       hasMore: !afterId && rows.length === MESSAGE_BATCH_SIZE,
     });
   } catch (err) {

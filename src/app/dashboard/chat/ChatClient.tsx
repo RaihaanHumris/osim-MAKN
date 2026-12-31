@@ -5,6 +5,8 @@ import {
   ArrowLeft,
   Bell,
   BellOff,
+  Check,
+  CheckCheck,
   Loader2,
   Lock,
   MessageCircle,
@@ -54,6 +56,13 @@ interface ChatMessageItem {
   deleted: boolean;
   created_at: string;
   user: ChatUser;
+}
+
+interface ChatReader {
+  id_user: number;
+  nama: string;
+  foto_profil: string | null;
+  last_read_at: string;
 }
 
 function formatTimeShort(iso: string): string {
@@ -117,6 +126,8 @@ export function ChatClient({
   const [mobileView, setMobileView] = useState<"list" | "chat">("list");
 
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
+  const [readers, setReaders] = useState<ChatReader[]>([]);
+  const [readInfoMsg, setReadInfoMsg] = useState<ChatMessageItem | null>(null);
   const [loadingMsgs, setLoadingMsgs] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [hasMore, setHasMore] = useState(false);
@@ -201,6 +212,8 @@ export function ChatClient({
     let cancelled = false;
     setLoadingMsgs(true);
     setHasMore(false);
+    setReaders([]);
+    setReadInfoMsg(null);
     lastMsgIdRef.current = 0;
 
     async function loadInitial() {
@@ -216,6 +229,7 @@ export function ChatClient({
         if (cancelled) return;
         const list: ChatMessageItem[] = json.messages ?? [];
         setMessages(list);
+        setReaders(Array.isArray(json.readers) ? json.readers : []);
         setHasMore(Boolean(json.hasMore));
         lastMsgIdRef.current = list[list.length - 1]?.id_message ?? 0;
         // Bersihkan badge unread ruang aktif
@@ -249,7 +263,13 @@ export function ChatClient({
           : `/api/chat/rooms/${selectedRoomId}/messages`;
         const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) return;
-        const json = (await res.json()) as { messages?: ChatMessageItem[] };
+        const json = (await res.json()) as {
+          messages?: ChatMessageItem[];
+          readers?: ChatReader[];
+        };
+        if (Array.isArray(json.readers)) {
+          setReaders(json.readers);
+        }
         const incoming = json.messages ?? [];
         if (incoming.length === 0) return;
 
@@ -464,6 +484,35 @@ export function ChatClient({
     }
   }
 
+  const lastOwnMessageId = useMemo(() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i].user.id_user === currentUserId && !messages[i].deleted) {
+        return messages[i].id_message;
+      }
+    }
+    return null;
+  }, [messages, currentUserId]);
+
+  function getReadersForMessage(msg: ChatMessageItem): ChatReader[] {
+    const sentTime = new Date(msg.created_at).getTime();
+    if (Number.isNaN(sentTime)) return [];
+    return readers
+      .filter((r) => new Date(r.last_read_at).getTime() >= sentTime)
+      .sort(
+        (a, b) => new Date(b.last_read_at).getTime() - new Date(a.last_read_at).getTime()
+      );
+  }
+
+  function formatReadBySummary(msgReaders: ChatReader[], isDm: boolean): string {
+    if (msgReaders.length === 0) return isDm ? "Terkirim" : "Belum dibaca";
+    if (isDm) return "Dibaca";
+    const firstNames = msgReaders.slice(0, 2).map((r) => r.nama.split(" ")[0]);
+    const rest = msgReaders.length - firstNames.length;
+    return rest > 0
+      ? `Dibaca oleh ${firstNames.join(", ")} +${rest}`
+      : `Dibaca oleh ${firstNames.join(", ")}`;
+  }
+
   const filteredRooms = useMemo(() => {
     const q = roomSearch.trim().toLowerCase();
     if (!q) return rooms;
@@ -626,11 +675,17 @@ export function ChatClient({
         </div>
       </div>
 
-      {/* Container Chat 2 Kolom */}
-      <div className="grid h-[calc(100dvh-195px)] min-h-[420px] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-2xl border border-[#E7DFCE] bg-[#FFFDF8] shadow-sm lg:grid-cols-12">
+      {/* Container Chat 2 Kolom — di HP mode daftar ruang mengalir penuh agar tidak terpotong */}
+      <div
+        className={`grid overflow-hidden rounded-2xl border border-[#E7DFCE] bg-[#FFFDF8] shadow-sm lg:h-[calc(100dvh-195px)] lg:min-h-[420px] lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] ${
+          mobileView === "chat"
+            ? "h-[calc(100dvh-235px)] min-h-[420px] grid-rows-[minmax(0,1fr)]"
+            : "h-auto"
+        }`}
+      >
         {/* Daftar Ruang */}
         <aside
-          className={`flex h-full min-h-0 flex-col overflow-hidden border-r border-[#E7DFCE] bg-[#FFFDF8] lg:col-span-4 lg:flex ${
+          className={`flex flex-col border-[#E7DFCE] bg-[#FFFDF8] lg:col-span-4 lg:flex lg:h-full lg:min-h-0 lg:overflow-hidden lg:border-r ${
             mobileView === "chat" ? "hidden" : "flex"
           }`}
         >
@@ -647,7 +702,7 @@ export function ChatClient({
             </div>
           </div>
 
-          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
+          <div className="space-y-2 p-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
             {loadingRooms ? (
               <div className="flex items-center justify-center py-12 text-sm text-[#57534E]">
                 <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#065F46]" />
@@ -832,9 +887,40 @@ export function ChatClient({
                             )}
                           </div>
 
-                          <span className="mt-0.5 px-1 text-[10px] tabular-nums text-[#64748B]">
-                            {formatTimeShort(msg.created_at)}
-                          </span>
+                          <div className="mt-0.5 flex items-center gap-1.5 px-1 text-[10px] tabular-nums text-[#64748B]">
+                            <span>{formatTimeShort(msg.created_at)}</span>
+                            {isMine && !msg.deleted && (() => {
+                              const msgReaders = getReadersForMessage(msg);
+                              const isLatestOwn = msg.id_message === lastOwnMessageId;
+                              const isDm = selectedRoom.tipe === "dm";
+                              const hasReaders = msgReaders.length > 0;
+                              return (
+                                <button
+                                  type="button"
+                                  onClick={() => setReadInfoMsg(msg)}
+                                  className={`inline-flex items-center gap-0.5 rounded px-1 py-0.5 transition hover:bg-[#E6F4EE] ${
+                                    hasReaders ? "text-[#065F46]" : "text-[#64748B]"
+                                  }`}
+                                  title={
+                                    hasReaders
+                                      ? `Dibaca oleh: ${msgReaders.map((r) => r.nama).join(", ")}`
+                                      : "Lihat status baca"
+                                  }
+                                >
+                                  {hasReaders ? (
+                                    <CheckCheck className="h-3 w-3 shrink-0" />
+                                  ) : (
+                                    <Check className="h-3 w-3 shrink-0" />
+                                  )}
+                                  {isLatestOwn && (
+                                    <span className="max-w-[180px] truncate font-medium">
+                                      {formatReadBySummary(msgReaders, isDm)}
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })()}
+                          </div>
                         </div>
                       </div>
                     );
@@ -886,6 +972,75 @@ export function ChatClient({
           )}
         </section>
       </div>
+
+      {/* Modal Info Pembaca Pesan */}
+      {readInfoMsg && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="flex max-h-[75vh] w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-[#E7DFCE] bg-[#FFFDF8] shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#E7DFCE] px-5 py-4">
+              <div>
+                <h2 className="font-heading text-base font-bold text-[#0F172A]">Info Pesan</h2>
+                <p className="text-xs text-[#57534E]">
+                  Daftar anggota yang sudah membaca pesan ini.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReadInfoMsg(null)}
+                className="rounded-lg p-1 text-[#64748B] hover:bg-[#F1F5F9]"
+                aria-label="Tutup"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="border-b border-[#E7DFCE] bg-[#FBF9F2] px-5 py-3">
+              <p className="line-clamp-2 text-xs text-[#1C1917]">{readInfoMsg.isi}</p>
+              <p className="mt-1 text-[10px] tabular-nums text-[#64748B]">
+                Dikirim {formatTimeShort(readInfoMsg.created_at)}
+              </p>
+            </div>
+
+            <div className="flex-1 divide-y divide-[#E7DFCE]/60 overflow-y-auto p-2">
+              {(() => {
+                const list = getReadersForMessage(readInfoMsg);
+                if (list.length === 0) {
+                  return (
+                    <p className="px-4 py-8 text-center text-sm text-[#64748B]">
+                      Belum ada anggota lain yang membaca pesan ini.
+                    </p>
+                  );
+                }
+                return list.map((reader) => (
+                  <div key={reader.id_user} className="flex items-center gap-3 px-3 py-2.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#065F46] text-xs font-bold text-white">
+                      {reader.foto_profil ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={reader.foto_profil}
+                          alt={reader.nama}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      ) : (
+                        getInitials(reader.nama)
+                      )}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-[#0F172A]">
+                        {reader.nama}
+                      </p>
+                      <p className="inline-flex items-center gap-1 text-[11px] tabular-nums text-[#065F46]">
+                        <CheckCheck className="h-3.5 w-3.5" />
+                        <span>Terakhir membaca {formatTimeShort(reader.last_read_at)}</span>
+                      </p>
+                    </div>
+                  </div>
+                ));
+              })()}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modal Mulai Chat Pribadi (DM) */}
       {dmModalOpen && (
