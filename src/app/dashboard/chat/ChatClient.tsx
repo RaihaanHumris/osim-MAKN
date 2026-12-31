@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import type { ChatRoomType, Role } from "@prisma/client";
 import { useToast } from "@/components/ToastProvider";
+import { subscribeBrowserToPush } from "@/lib/push-client";
 import { APP_TIMEZONE, getInitials, ROLE_LABEL } from "@/lib/format";
 
 interface ChatUser {
@@ -65,6 +66,11 @@ interface ChatReader {
   last_read_at: string;
 }
 
+interface TypingUser {
+  id_user: number;
+  nama: string;
+}
+
 function formatTimeShort(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
@@ -107,7 +113,8 @@ function Avatar({ user, size = "md" }: { user?: ChatUser | null; size?: "sm" | "
 }
 
 const ROOM_POLL_MS = 12_000;
-const MSG_POLL_MS = 5_000;
+const MSG_POLL_MS = 3_000;
+const TYPING_PING_INTERVAL_MS = 3_000;
 
 export function ChatClient({
   currentUserId,
@@ -127,6 +134,7 @@ export function ChatClient({
 
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [readers, setReaders] = useState<ChatReader[]>([]);
+  const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
   const [readInfoMsg, setReadInfoMsg] = useState<ChatMessageItem | null>(null);
   const [loadingMsgs, setLoadingMsgs] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
@@ -145,6 +153,16 @@ export function ChatClient({
 
   const scrollBoxRef = useRef<HTMLDivElement | null>(null);
   const lastMsgIdRef = useRef<number>(0);
+  const lastTypingPingRef = useRef<number>(0);
+  const typingStopTimerRef = useRef<number | null>(null);
+
+  const sendTypingSignal = useCallback((roomId: number, typing: boolean) => {
+    void fetch(`/api/chat/rooms/${roomId}/typing`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ typing }),
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined" && "Notification" in window) {
@@ -181,7 +199,19 @@ export function ChatClient({
         setRooms(json.rooms ?? []);
         setMembers(json.members ?? []);
         if (selectFirstIfEmpty && json.rooms?.length > 0) {
-          setSelectedRoomId((prev) => prev ?? json.rooms[0].id_room);
+          const params =
+            typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+          const roomParam = Number(params?.get("room"));
+          const matched =
+            Number.isSafeInteger(roomParam) && roomParam > 0
+              ? json.rooms.find((r) => r.id_room === roomParam)
+              : null;
+          if (matched) {
+            setSelectedRoomId(matched.id_room);
+            setMobileView("chat");
+          } else {
+            setSelectedRoomId((prev) => prev ?? json.rooms[0].id_room);
+          }
         }
       } catch {
         // abaikan error polling sesaat
@@ -213,8 +243,10 @@ export function ChatClient({
     setLoadingMsgs(true);
     setHasMore(false);
     setReaders([]);
+    setTypingUsers([]);
     setReadInfoMsg(null);
     lastMsgIdRef.current = 0;
+    lastTypingPingRef.current = 0;
 
     async function loadInitial() {
       try {
@@ -230,6 +262,7 @@ export function ChatClient({
         const list: ChatMessageItem[] = json.messages ?? [];
         setMessages(list);
         setReaders(Array.isArray(json.readers) ? json.readers : []);
+        setTypingUsers(Array.isArray(json.typingUsers) ? json.typingUsers : []);
         setHasMore(Boolean(json.hasMore));
         lastMsgIdRef.current = list[list.length - 1]?.id_message ?? 0;
         // Bersihkan badge unread ruang aktif
@@ -266,9 +299,13 @@ export function ChatClient({
         const json = (await res.json()) as {
           messages?: ChatMessageItem[];
           readers?: ChatReader[];
+          typingUsers?: TypingUser[];
         };
         if (Array.isArray(json.readers)) {
           setReaders(json.readers);
+        }
+        if (Array.isArray(json.typingUsers)) {
+          setTypingUsers(json.typingUsers);
         }
         const incoming = json.messages ?? [];
         if (incoming.length === 0) return;
@@ -382,6 +419,11 @@ export function ChatClient({
       }
       const created: ChatMessageItem = json.message;
       setDraft("");
+      lastTypingPingRef.current = 0;
+      if (typingStopTimerRef.current) {
+        window.clearTimeout(typingStopTimerRef.current);
+        typingStopTimerRef.current = null;
+      }
       setMessages((prev) => {
         if (prev.some((m) => m.id_message === created.id_message)) return prev;
         return [...prev, created];
@@ -468,20 +510,72 @@ export function ChatClient({
 
   async function handleToggleNotification() {
     if (typeof window === "undefined" || !("Notification" in window)) {
-      showToast("Browser ini tidak mendukung notifikasi desktop.", "info");
+      showToast("Browser ini tidak mendukung notifikasi push.", "info");
       return;
     }
-    if (Notification.permission === "granted") {
-      showToast("Notifikasi browser sudah aktif.", "info");
+
+    if (Notification.permission === "default") {
+      const result = await Notification.requestPermission();
+      setNotifPermission(result);
+      if (result === "denied") {
+        showToast("Izin notifikasi ditolak di pengaturan browser.", "error");
+        return;
+      }
+      if (result !== "granted") return;
+    } else if (Notification.permission === "denied") {
+      showToast("Izin notifikasi diblokir. Aktifkan kembali di pengaturan browser.", "error");
       return;
     }
-    const result = await Notification.requestPermission();
-    setNotifPermission(result);
-    if (result === "granted") {
-      showToast("Notifikasi pesan baru diaktifkan!");
-    } else if (result === "denied") {
-      showToast("Izin notifikasi ditolak di pengaturan browser.", "error");
+
+    const subResult = await subscribeBrowserToPush();
+    if (subResult.ok) {
+      setNotifPermission("granted");
+      showToast("Notifikasi push aktif! Pesan baru akan masuk walau layar HP terkunci.");
+    } else if (subResult.reason === "ios_install_required") {
+      showToast("Di iPhone, tambahkan web ke Layar Utama (Add to Home Screen) dulu.", "info");
+    } else if (subResult.reason === "not_configured") {
+      showToast("Notifikasi tab aktif. Server belum diset VAPID key untuk push latar belakang.", "info");
+    } else {
+      showToast("Gagal mendaftarkan perangkat untuk notifikasi push.", "error");
     }
+  }
+
+  function handleDraftChange(nextValue: string) {
+    setDraft(nextValue);
+    if (!selectedRoomId) return;
+
+    if (!nextValue.trim()) {
+      lastTypingPingRef.current = 0;
+      if (typingStopTimerRef.current) {
+        window.clearTimeout(typingStopTimerRef.current);
+        typingStopTimerRef.current = null;
+      }
+      sendTypingSignal(selectedRoomId, false);
+      return;
+    }
+
+    const now = Date.now();
+    if (now - lastTypingPingRef.current >= TYPING_PING_INTERVAL_MS) {
+      lastTypingPingRef.current = now;
+      sendTypingSignal(selectedRoomId, true);
+    }
+
+    if (typingStopTimerRef.current) {
+      window.clearTimeout(typingStopTimerRef.current);
+    }
+    const targetRoomId = selectedRoomId;
+    typingStopTimerRef.current = window.setTimeout(() => {
+      lastTypingPingRef.current = 0;
+      sendTypingSignal(targetRoomId, false);
+    }, 4_500);
+  }
+
+  function formatTypingText(list: TypingUser[]): string {
+    if (list.length === 0) return "";
+    const shortNames = list.map((u) => u.nama.split(" ")[0]);
+    if (shortNames.length === 1) return `${shortNames[0]} sedang mengetik...`;
+    if (shortNames.length === 2) return `${shortNames[0]} dan ${shortNames[1]} sedang mengetik...`;
+    return `${shortNames[0]}, ${shortNames[1]}, dan ${shortNames.length - 2} lainnya sedang mengetik...`;
   }
 
   const lastOwnMessageId = useMemo(() => {
@@ -928,6 +1022,20 @@ export function ChatClient({
                 )}
               </div>
 
+              {/* Indikator Sedang Mengetik */}
+              {typingUsers.length > 0 && (
+                <div className="shrink-0 border-t border-[#E7DFCE]/60 bg-[#FBF9F2] px-4 py-1.5">
+                  <p className="inline-flex items-center gap-2 text-xs font-medium text-[#065F46]">
+                    <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#065F46] [animation-delay:-0.2s]" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#065F46] [animation-delay:-0.1s]" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#065F46]" />
+                    </span>
+                    <span className="truncate">{formatTypingText(typingUsers)}</span>
+                  </p>
+                </div>
+              )}
+
               {/* Input Pesan */}
               <form
                 onSubmit={handleSend}
@@ -938,7 +1046,7 @@ export function ChatClient({
                     <textarea
                       rows={1}
                       value={draft}
-                      onChange={(e) => setDraft(e.target.value)}
+                      onChange={(e) => handleDraftChange(e.target.value)}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" && !e.shiftKey) {
                           e.preventDefault();

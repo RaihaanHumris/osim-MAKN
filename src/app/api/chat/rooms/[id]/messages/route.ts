@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { parsePositiveInt } from "@/lib/auth-rules";
 import { CHAT_USER_SELECT, canAccessChatRoom } from "@/lib/chat";
+import { getRoomTypingUsers, setRoomTyping } from "@/lib/typing";
+import { sendPushToUsers } from "@/lib/web-push";
 import { chatMessageSchema, firstZodError } from "@/lib/validation";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 
@@ -127,18 +129,24 @@ export async function GET(
       user: m.user,
     }));
 
-    const readers = room.participants
-      .filter((p) => p.id_user !== auth.user.id_user)
-      .map((p) => ({
-        id_user: p.user.id_user,
-        nama: p.user.nama,
-        foto_profil: p.user.foto_profil,
-        last_read_at: p.last_read_at,
-      }));
+    const [readers, typingUsers] = await Promise.all([
+      Promise.resolve(
+        room.participants
+          .filter((p) => p.id_user !== auth.user.id_user)
+          .map((p) => ({
+            id_user: p.user.id_user,
+            nama: p.user.nama,
+            foto_profil: p.user.foto_profil,
+            last_read_at: p.last_read_at,
+          }))
+      ),
+      getRoomTypingUsers(roomId, auth.user.id_user),
+    ]);
 
     return NextResponse.json({
       messages,
       readers,
+      typingUsers,
       hasMore: !afterId && rows.length === MESSAGE_BATCH_SIZE,
     });
   } catch (err) {
@@ -184,10 +192,10 @@ export async function POST(
       select: {
         id_room: true,
         tipe: true,
+        nama: true,
         bidang: true,
         participants: {
-          where: { id_user: auth.user.id_user },
-          select: { id_participant: true },
+          select: { id_user: true },
         },
       },
     });
@@ -195,7 +203,7 @@ export async function POST(
       return NextResponse.json({ error: "Ruang chat tidak ditemukan." }, { status: 404 });
     }
 
-    const isParticipant = room.participants.length > 0;
+    const isParticipant = room.participants.some((p) => p.id_user === auth.user.id_user);
     if (!canAccessChatRoom(auth.user, room, isParticipant)) {
       return NextResponse.json(
         { error: "Anda tidak memiliki akses untuk mengirim pesan di ruang ini." },
@@ -234,6 +242,30 @@ export async function POST(
 
       return msg;
     });
+
+    // Bersihkan status sedang mengetik begitu pesan terkirim
+    await setRoomTyping(
+      roomId,
+      { id_user: auth.user.id_user, nama: auth.user.nama },
+      false
+    );
+
+    // Kirim Web Push ke seluruh anggota lain di ruang ini (muncul walau layar HP mati / app ditutup)
+    const recipientIds = room.participants
+      .map((p) => p.id_user)
+      .filter((uid) => uid !== auth.user.id_user);
+    if (recipientIds.length > 0) {
+      const pushTitle =
+        room.tipe === "dm"
+          ? auth.user.nama
+          : `${auth.user.nama} · ${room.nama}`;
+      void sendPushToUsers(recipientIds, {
+        title: pushTitle,
+        body: parsed.data.isi,
+        url: `/dashboard/chat?room=${roomId}`,
+        tag: `osim-chat-room-${roomId}`,
+      });
+    }
 
     return NextResponse.json(
       {

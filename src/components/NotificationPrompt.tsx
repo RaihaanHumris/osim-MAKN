@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
+import {
+  isIosSafariNotInstalled,
+  isPushSupported,
+  subscribeBrowserToPush,
+} from "@/lib/push-client";
 
 const DISMISS_KEY = "osim_notif_prompt_dismissed";
 
@@ -9,7 +14,16 @@ export function NotificationPrompt() {
   const [showBanner, setShowBanner] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !("Notification" in window)) return;
+    if (typeof window === "undefined") return;
+
+    // Jika izin sudah pernah diberikan sebelumnya, pastikan perangkat ini tersubscribe ke Web Push
+    if (isPushSupported() && Notification.permission === "granted") {
+      void subscribeBrowserToPush();
+      return;
+    }
+
+    if (isIosSafariNotInstalled()) return;
+    if (!isPushSupported()) return;
     if (Notification.permission !== "default") return;
     if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
 
@@ -20,7 +34,11 @@ export function NotificationPrompt() {
         // Coba minta izin langsung (bekerja di beberapa browser desktop)
         const result = await Notification.requestPermission();
         if (cancelled) return;
-        // Jika browser memblokir prompt otomatis karena butuh klik user (HP/iOS/Chrome ketat),
+        if (result === "granted") {
+          await subscribeBrowserToPush();
+          return;
+        }
+        // Jika browser memblokir prompt otomatis karena butuh klik user (HP/Chrome ketat),
         // tampilkan kartu kecil agar user bisa tap "Izinkan".
         if (result === "default") {
           setShowBanner(true);
@@ -30,7 +48,6 @@ export function NotificationPrompt() {
       }
     }
 
-    // Beri jeda singkat supaya halaman selesai dirender dulu
     const timer = window.setTimeout(() => {
       void requestOnOpen();
     }, 600);
@@ -42,9 +59,12 @@ export function NotificationPrompt() {
   }, []);
 
   async function handleAllow() {
-    if (typeof window === "undefined" || !("Notification" in window)) return;
+    if (!isPushSupported()) return;
     try {
-      await Notification.requestPermission();
+      const result = await Notification.requestPermission();
+      if (result === "granted") {
+        await subscribeBrowserToPush();
+      }
     } finally {
       setShowBanner(false);
       sessionStorage.setItem(DISMISS_KEY, "1");
@@ -73,7 +93,8 @@ export function NotificationPrompt() {
             Aktifkan Notifikasi Chat?
           </p>
           <p className="mt-0.5 text-xs leading-relaxed text-[#57534E]">
-            Izinkan notifikasi agar Anda langsung tahu saat ada pesan baru dari pengurus OSIM.
+            Izinkan notifikasi agar Anda langsung tahu saat ada pesan baru walau layar HP terkunci
+            atau aplikasi ditutup.
           </p>
           <div className="mt-3 flex items-center gap-2">
             <button
