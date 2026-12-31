@@ -181,6 +181,18 @@ export const aspirasiRespondSchema = z.object({
   tanggapan: z.string().trim().min(3, "Tanggapan minimal 3 karakter.").max(5000),
 });
 
+export const chatMessageSchema = z.object({
+  isi: z
+    .string()
+    .trim()
+    .min(1, "Pesan tidak boleh kosong.")
+    .max(1000, "Pesan maksimal 1000 karakter."),
+});
+
+export const chatDmCreateSchema = z.object({
+  target_user_id: z.number().int().positive("Tujuan pesan tidak valid."),
+});
+
 export function firstZodError(error: z.ZodError): string {
   return error.issues[0]?.message ?? "Input tidak valid.";
 }

@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageCircle,
   MessageSquareText,
   ScrollText,
   UserCog,
@@ -23,6 +24,7 @@ import type { SessionUser } from "@/lib/auth";
 import { getInitials, ROLE_LABEL } from "@/lib/format";
 import { useToast } from "@/components/ToastProvider";
 import { PWAInstallButton } from "@/components/PWAInstallButton";
+import { ChatUnreadBadge } from "@/components/ChatUnreadBadge";
 
 interface NavItem {
   href: string;
@@ -45,6 +47,7 @@ const SIDEBAR_GROUPS: NavGroup[] = [
   {
     title: "Konten & Operasional",
     items: [
+      { href: "/dashboard/chat", label: "Ruang Chat", icon: MessageCircle },
       { href: "/dashboard/kegiatan", label: "Kelola Kegiatan", icon: CalendarDays },
       { href: "/dashboard/galeri", label: "Kelola Galeri", icon: Images },
       { href: "/dashboard/dokumen", label: "Dokumen & Juknis", icon: FileText },
@@ -66,10 +69,12 @@ const SIDEBAR_GROUPS: NavGroup[] = [
 export function DashboardSidebar({
   user,
   pendingAspirasiCount = 0,
+  unreadChatCount = 0,
   children,
 }: {
   user: SessionUser;
   pendingAspirasiCount?: number;
+  unreadChatCount?: number;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -156,6 +161,9 @@ export function DashboardSidebar({
                     }`}
                   />
                   <span className="flex-1">{item.label}</span>
+                  {item.href === "/dashboard/chat" && (
+                    <ChatUnreadBadge initialCount={unreadChatCount} />
+                  )}
                   {item.href === "/dashboard/aspirasi" && pendingAspirasiCount > 0 && (
                     <span className="rounded-full bg-[#B45309] px-2 py-0.5 text-[11px] font-bold tabular-nums text-white">
                       {pendingAspirasiCount}

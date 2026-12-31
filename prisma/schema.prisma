@@ -40,6 +40,12 @@ enum JenisKas {
   keluar
 }
 
+enum ChatRoomType {
+  global
+  sekbid
+  dm
+}
+
 model Jabatan {
   id_jabatan   Int     @id @default(autoincrement())
   nama_jabatan String  @db.VarChar(100)
@@ -72,6 +78,8 @@ model User {
   kas_transaksi      KasTransaksi[]
   audit_logs         AuditLog[]
   portofolio         PortofolioItem[]
+  chat_participants  ChatParticipant[]
+  chat_messages      ChatMessage[]
 
   @@index([id_jabatan])
   @@index([role])
@@ -207,4 +215,51 @@ model PortofolioItem {
 
   @@index([id_user])
   @@map("portofolio")
+}
+
+model ChatRoom {
+  id_room      Int               @id @default(autoincrement())
+  tipe         ChatRoomType
+  kode         String            @unique @db.VarChar(100)
+  nama         String            @db.VarChar(120)
+  bidang       String?           @db.VarChar(100)
+  created_at   DateTime          @default(now())
+  updated_at   DateTime          @updatedAt
+
+  participants ChatParticipant[]
+  messages     ChatMessage[]
+
+  @@index([tipe])
+  @@index([updated_at])
+  @@map("chat_rooms")
+}
+
+model ChatParticipant {
+  id_participant Int      @id @default(autoincrement())
+  id_room        Int
+  id_user        Int
+  last_read_at   DateTime @default(now())
+
+  room           ChatRoom @relation(fields: [id_room], references: [id_room], onDelete: Cascade)
+  user           User     @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
+
+  @@unique([id_room, id_user])
+  @@index([id_user])
+  @@map("chat_participants")
+}
+
+model ChatMessage {
+  id_message Int       @id @default(autoincrement())
+  id_room    Int
+  id_user    Int
+  isi        String    @db.VarChar(1000)
+  created_at DateTime  @default(now())
+  deleted_at DateTime?
+
+  room       ChatRoom  @relation(fields: [id_room], references: [id_room], onDelete: Cascade)
+  user       User      @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
+
+  @@index([id_room, created_at])
+  @@index([id_user])
+  @@map("chat_messages")
 }
