@@ -25,6 +25,7 @@ import { getInitials, ROLE_LABEL } from "@/lib/format";
 import { useToast } from "@/components/ToastProvider";
 import { PWAInstallButton } from "@/components/PWAInstallButton";
 import { ChatUnreadBadge } from "@/components/ChatUnreadBadge";
+import { NotificationPrompt } from "@/components/NotificationPrompt";
 
 interface NavItem {
   href: string;
@@ -271,6 +272,7 @@ export function DashboardSidebar({
 
         <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
+      <NotificationPrompt />
     </div>
   );
 }

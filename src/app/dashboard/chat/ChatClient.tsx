@@ -627,14 +627,14 @@ export function ChatClient({
       </div>
 
       {/* Container Chat 2 Kolom */}
-      <div className="grid h-[calc(100vh-220px)] min-h-[500px] overflow-hidden rounded-2xl border border-[#E7DFCE] bg-[#FFFDF8] shadow-sm lg:grid-cols-12">
+      <div className="grid h-[calc(100dvh-195px)] min-h-[420px] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-2xl border border-[#E7DFCE] bg-[#FFFDF8] shadow-sm lg:grid-cols-12">
         {/* Daftar Ruang */}
         <aside
-          className={`flex flex-col border-r border-[#E7DFCE] bg-[#FFFDF8] lg:col-span-4 lg:flex ${
+          className={`flex h-full min-h-0 flex-col overflow-hidden border-r border-[#E7DFCE] bg-[#FFFDF8] lg:col-span-4 lg:flex ${
             mobileView === "chat" ? "hidden" : "flex"
           }`}
         >
-          <div className="border-b border-[#E7DFCE] p-3">
+          <div className="shrink-0 border-b border-[#E7DFCE] p-3">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
               <input
@@ -647,7 +647,7 @@ export function ChatClient({
             </div>
           </div>
 
-          <div className="flex-1 space-y-2 overflow-y-auto p-2">
+          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
             {loadingRooms ? (
               <div className="flex items-center justify-center py-12 text-sm text-[#57534E]">
                 <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#065F46]" />
@@ -669,7 +669,7 @@ export function ChatClient({
 
         {/* Area Pesan */}
         <section
-          className={`flex min-h-0 flex-col bg-[#FBF9F2] lg:col-span-8 lg:flex ${
+          className={`flex h-full min-h-0 flex-col overflow-hidden bg-[#FBF9F2] lg:col-span-8 lg:flex ${
             mobileView === "list" ? "hidden" : "flex"
           }`}
         >
@@ -738,7 +738,7 @@ export function ChatClient({
               </div>
 
               {/* Daftar Pesan */}
-              <div ref={scrollBoxRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+              <div ref={scrollBoxRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
                 {hasMore && (
                   <div className="flex justify-center pb-1">
                     <button

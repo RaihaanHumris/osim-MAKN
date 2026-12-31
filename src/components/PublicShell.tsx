@@ -2,6 +2,7 @@ import { getSession } from "@/lib/auth";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { NotificationPrompt } from "@/components/NotificationPrompt";
 
 export async function PublicShell({ children }: { children: React.ReactNode }) {
   const user = await getSession();
@@ -11,6 +12,7 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
       <main className="flex-1">{children}</main>
       <Footer />
       <MobileBottomNav />
+      {user && <NotificationPrompt />}
     </div>
   );
 }
